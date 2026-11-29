@@ -214,13 +214,15 @@ export const SCENES = [
       L('haldi-backdrop', 1020, 800, { y: 190, z: 3 }),
       // the groom's forearm is its own picture so his hand can put haldi on her cheek; the cuff sits over its root
       person('haldi-couple', 1000, 677, 20, 70, 5), person('haldi-arm', 1000, 677, 20, 70, 6), person('haldi-cuff', 1000, 677, 20, 70, 6),
-      L('drape-l', 260, 1500, { art: 'haldi-drape', ax: 'l', x: -40, ay: 't', y: -20, z: 7 }),
-      L('drape-r', 260, 1500, { art: 'haldi-drape', ax: 'r', x: -40, ay: 't', y: -20, z: 7, flip: true }),
+      L('drape-l-t', 235, 2019, { art: 'haldi-drape-t', ax: 'l', x: -24, ay: 't', y: -20, z: 7 }),
+      L('drape-r-t', 235, 2019, { art: 'haldi-drape-t', ax: 'r', x: -24, ay: 't', y: -20, z: 7, flip: true }),
+      L('drape-l-w', 235, 1475, { art: 'haldi-drape-w', ax: 'l', x: -24, ay: 't', y: -20, z: 7 }),
+      L('drape-r-w', 235, 1475, { art: 'haldi-drape-w', ax: 'r', x: -24, ay: 't', y: -20, z: 7, flip: true }),
       ...foliage(), ...flowers('flowers-yellow'),
     ],
     play(tl, q, root) {
-      slide(tl, q, 'drape-l', 'left', 0.2, 1.2)
-      slide(tl, q, 'drape-r', 'right', 0.2, 1.2)
+      slide(tl, q, ['drape-l-t', 'drape-l-w'], 'left', 0.2, 1.2)
+      slide(tl, q, ['drape-r-t', 'drape-r-w'], 'right', 0.2, 1.2)
       slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.4, 1.2)
       slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.4, 1)
       for (const id of ['haldi-couple', 'haldi-arm', 'haldi-cuff']) slide(tl, q, id, 'right', 1, 1.2)

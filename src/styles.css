@@ -49,10 +49,10 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   mask: linear-gradient(#000 60%, #0000); }
 /* the dhol and harmonium need the room a laptop gives beside the dancers */
 @container (max-aspect-ratio: 1/1) { #sangeet [data-l='sangeet-music'] { display: none; } }
-/* the Sangeet garden and the Wedding skyline: one way for laptops (-w), another for phones (-t) */
-@container (min-aspect-ratio: 1/1) { :is(#sangeet, #wedding) [data-l$='-t'] { display: none; } }
+/* the Haldi full-length curtains and the Sangeet garden / Wedding skyline: one way for laptops (-w), another for phones (-t) */
+@container (min-aspect-ratio: 1/1) { :is(#haldi, #sangeet, #wedding) [data-l$='-t'] { display: none; } }
 @container (max-aspect-ratio: 1/1) {
-  :is(#sangeet, #wedding) [data-l$='-w'] { display: none; }
+  :is(#haldi, #sangeet, #wedding) [data-l$='-w'] { display: none; }
   /* phones: the moon moves up and out past the words, clear of the lifted skyline */
   #wedding .moon { bottom: calc(1330 * var(--u)) !important; left: calc(50% + 330 * var(--u)) !important; }
   /* phones: clear the hanging garlands above and keep the Sangeet trees below the venue address */
@@ -103,6 +103,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .when .date { font-size: calc(54 * var(--u)); font-weight: 500; }
 .venue { margin-top: calc(18 * var(--u)); font-size: calc(38 * var(--u)); }
 
+#haldi [data-l^='drape-'] { height: calc(100cqh + 30 * var(--u)) !important; }
+#haldi [data-l^='drape-'] img { object-fit: fill !important; }
 .tone-haldi .title { color: #d2235c; }
 .tone-night, .tone-stage, .tone-wedding { color: var(--cream); }
 .tone-night .title, .tone-stage .title { color: #f0e27a; }
