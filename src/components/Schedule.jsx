@@ -176,6 +176,7 @@ export function Events({ c, lang }) {
           )
         })}
       </div>
+      <i className="sch-end" aria-hidden="true" />
     </section>
   )
 }
@@ -268,6 +269,7 @@ export function Timeline({ c, lang }) {
           )
         })}
       </ol>
+      <i className="sch-end" aria-hidden="true" />
     </section>
   )
 }

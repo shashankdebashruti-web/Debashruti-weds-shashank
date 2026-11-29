@@ -77,6 +77,33 @@ export default function App() {
     return () => io.disconnect()
   }, [open])
 
+  // #ceremonies and #before are taller than one screen: relax mandatory snap to proximity while inside them
+  // so guests can scroll freely through every event and date without snapping ahead to Haldi
+  useEffect(() => {
+    const sc = scroller.current
+    if (!sc || !open) return
+    const startEl = document.getElementById('ceremonies')
+    const endEl = document.getElementById('before')
+    if (!startEl || !endEl) return
+    let raf = 0
+    const sync = () => {
+      raf = 0
+      const top = startEl.offsetTop - sc.offsetTop - 12
+      const end = endEl.offsetTop - sc.offsetTop + endEl.offsetHeight - sc.clientHeight + sc.clientHeight * 0.35
+      const y = sc.scrollTop
+      sc.classList.toggle('is-free', y >= top && y <= end)
+    }
+    const queue = () => { if (!raf) raf = requestAnimationFrame(sync) }
+    sync()
+    sc.addEventListener('scroll', queue, { passive: true })
+    window.addEventListener('resize', queue, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      sc.removeEventListener('scroll', queue)
+      window.removeEventListener('resize', queue)
+    }
+  }, [open])
+
   // while the cover fills the screen, the scroll word wears the cover's maroon instead of white
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setOnCover(e.isIntersecting), { root: scroller.current, threshold: 0.55 })

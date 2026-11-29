@@ -17,6 +17,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
 /* ---- sections, one under the other ---- */
 .reel { height: 100svh; overflow: hidden auto; scroll-snap-type: y mandatory; overscroll-behavior: none; scrollbar-width: none; }
+.reel.is-free { scroll-snap-type: y proximity; }
 .reel::-webkit-scrollbar { display: none; }
 .scene { position: relative; height: 100svh; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; contain: paint;
   /* scenes off the screen are not drawn at all, so a phone only works on the one in view */

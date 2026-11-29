@@ -20,8 +20,10 @@
   isolation: isolate;
   overflow: hidden;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
   font-family: var(--f-serif);
 }
+.sch-end { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: end; }
 /* Bangla and Hindi pages: the card's own Bengali and Devanagari faces, and no spaced-out capitals */
 :root:lang(bn) .sch { --f-head: 'Noto Serif Bengali', serif; --f-text: 'Tiro Bangla', serif; --f-caps: 'Tiro Bangla', serif; --f-serif: 'Tiro Bangla', serif; }
 :root:lang(hi) .sch { --f-head: 'Yatra One', serif; --f-text: 'Tiro Devanagari Hindi', serif; --f-caps: 'Tiro Devanagari Hindi', serif; --f-serif: 'Tiro Devanagari Hindi', serif; }
@@ -86,7 +88,7 @@
 /* ---- the arched frames ---- */
 .sch-grid { position: relative; z-index: 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(26px, 2.6vw, 44px); max-width: 1180px; margin: 0 auto; align-items: stretch; perspective: 1400px; }
 /* the slot holds the scroll's resting point and stays put; the card inside it is the one dealt in */
-.ev-slot { scroll-snap-align: center; display: flex; }
+.ev-slot { display: flex; }
 .ev { position: relative; display: flex; flex-direction: column; width: 100%; will-change: transform, opacity; backface-visibility: hidden; }
 .sch-arch { position: relative; --bleed: 24px; height: 100%; display: flex; flex-direction: column; flex: 1; }
 .sch-arch .arch__inner { position: relative; height: 100%; display: flex; flex-direction: column; flex: 1; overflow: hidden; background: linear-gradient(180deg, #fffcf4, #f7ebd2); color: var(--text); box-shadow: 0 0 0 var(--bleed) #f9efd9; }
@@ -119,7 +121,7 @@
 .tl { position: relative; z-index: 5; list-style: none; margin: 0 auto; padding: 0; max-width: 1000px; }
 .tl__line { position: absolute; left: 50%; top: 40px; bottom: 40px; width: 1px; translate: -50% 0; background: rgba(224, 189, 114, .22); }
 .tl__fill { position: absolute; inset: 0; background: linear-gradient(var(--gold-300), var(--rose)); transform-origin: top; transform: scaleY(var(--fill, 0)); }
-.tl__item { position: relative; display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; padding: 30px 0; scroll-snap-align: center; }
+.tl__item { position: relative; display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; padding: 30px 0; }
 .tl__time { font-family: var(--f-caps); font-weight: 600; font-size: 14px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold-300); }
 :root:not(:lang(en)) .tl__time { font-size: 17px; font-weight: 400; letter-spacing: .04em; }
 .tl__node { grid-column: 2; grid-row: 1; justify-self: center; position: relative; width: 70px; height: 70px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, #4a0c18, #250610); box-shadow: inset 0 0 0 1px rgba(224, 189, 114, .55), 0 0 0 5px rgba(60, 8, 18, .6); }
@@ -152,8 +154,8 @@
   .sch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; }
 }
 @media (max-width: 760px) {
-  .sch { padding-top: 104px; padding-bottom: 104px; }
-  .sch-night { padding: calc(48px + 90px) 32px 104px; }
+  .sch { padding-top: 104px; padding-bottom: 124px; }
+  .sch-night { padding: calc(48px + 90px) 32px 136px; }
   .sch-deco { width: 40vw; }
   .sch-strand { width: 20px; left: 0; }
   .sch-strand--r { left: auto; right: 0; }
