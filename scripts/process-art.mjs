@@ -12,7 +12,7 @@ const PREVIEW = 'art/preview'
 const MAX = { default: 1400, wide: 2600 }
 const EDGE = /^(foliage-corner|flowers-|mehendi-window|\w+-drape|date-arch|date-corner|\w+-tile|intro-sky|couple-photo)/ // meant to run off the picture
 // (a small stage stands on its own, so it is not a strip)
-const WIDE = /(-ground|-courtyard|-veranda|-stage(?!-small)|-hall|-seat|-hanging|-hills|sunrise|clouds-horizon|-floor|-garden|-wall|-ledge|-city-art|date-arch-wide|intro-mountains|intro-trees|intro-river|intro-railing|intro-road|intro-howrah-bridge)/
+const WIDE = /(-ground|-courtyard|-veranda|-stage(?!-small)|-hall|-seat|-hanging|-hills|sunrise|clouds-horizon|-floor|-garden|-wall|-ledge|-city-art|wedding-city-t|wedding-bushes-t|date-arch-wide|intro-mountains|intro-trees|intro-river|intro-railing|intro-road|intro-howrah-bridge)/
 // backgrounds a phone shows larger than they were drawn (a wide strip shows only its middle there, at about
 // 1.5 times its pixels): written at twice their size and sharpened, so the ink lines stay crisp on the phone
 // instead of being stretched soft by the browser

@@ -18,7 +18,7 @@ const person = (id, w, h, x, y, z) => L(id, w, h, { x, y, z, kind: 'person' })
 const ground = (id, h, z = 2, w = 2200) => L(id, w, h, { z, full: true, kind: 'ground', fit: 'cover' })
 const petals = (q) => [idle.sway(q, 'fg-l', 0.9, 2.8, '0% 100%'), idle.sway(q, 'fg-r', 0.9, 3.1, '100% 100%')]
 // the corner drapes swing a little from the top
-const drapes = (q) => [idle.sway(q, 'drape-l', 0.8, 3.6, '0% 0%'), idle.sway(q, 'drape-r', 0.8, 4.1, '100% 0%')]
+const drapes = (q) => [idle.sway(q, 'drape-l', 0.8, 3.6, '0% 0%'), idle.sway(q, 'drape-r', 0.8, 4.1, '100% 0%'), idle.sway(q, 'drape-l-t', 0.6, 3.6, '0% 0%'), idle.sway(q, 'drape-r-t', 0.6, 4.1, '100% 0%'), idle.sway(q, 'drape-l-w', 0.6, 3.6, '0% 0%'), idle.sway(q, 'drape-r-w', 0.6, 4.1, '100% 0%')].filter(Boolean)
 const leaves = (q) => [idle.sway(q, 'foliage-l', 1.2, 3.2, '0% 0%'), idle.sway(q, 'foliage-r', 1.2, 2.9, '100% 0%')]
 
 const CALM = 'linear-gradient(#a9cbe0 0%, #bcd6e2 45%, #d9e2dc 75%, #eadfcc 100%)'
@@ -274,13 +274,16 @@ export const SCENES = [
       // laptops: the skyline spans the whole width; phones: the whole skyline, as wide as the screen, lifted above
       // the stage so Howrah Bridge to the Diamond all show, its garden carrying on down behind the stage
       L('city-w', 2200, 605, { art: 'wedding-city-art', y: 300, z: 2, full: true }),
-      L('city-t', 1080, 297, { art: 'wedding-city-art', y: 900, z: 2, full: true, base: '#143310' }),
+      L('bushes-t', 1080, 586, { art: 'wedding-bushes-t', y: 140, z: 2, full: true, base: '#143310' }),
+      L('city-t', 1080, 580, { art: 'wedding-city-t', y: 800, z: 2, full: true }),
       L('wedding-floor', 2200, 330, { z: 2, full: true, kind: 'ground' }),
       // the wedding mandap: banana-stem pillars, the red and gold canopy, kalash at the corners
       L('wedding-mandap', 1120, 666, { y: 300, z: 3 }),
       L('wedding-hanging', 1100, 350, { full: true, ay: 't', y: -24, z: 4 }),
-      L('drape-l', 330, 842, { art: 'wedding-drape', ax: 'l', x: -60, ay: 't', y: -10, z: 3 }),
-      L('drape-r', 330, 842, { art: 'wedding-drape', ax: 'r', x: -60, ay: 't', y: -10, z: 3, flip: true }),
+      L('drape-l-t', 290, 2340, { art: 'wedding-drape-t', ax: 'l', x: -58, ay: 't', y: -15, z: 3 }),
+      L('drape-r-t', 290, 2340, { art: 'wedding-drape-t', ax: 'r', x: -58, ay: 't', y: -15, z: 3, flip: true }),
+      L('drape-l-w', 290, 1469, { art: 'wedding-drape-w', ax: 'l', x: -58, ay: 't', y: -15, z: 3 }),
+      L('drape-r-w', 290, 1469, { art: 'wedding-drape-w', ax: 'r', x: -58, ay: 't', y: -15, z: 3, flip: true }),
       L('banana-l', 280, 438, { art: 'wedding-banana', ax: 'l', x: -90, y: 150, z: 7 }),
       L('banana-r', 280, 438, { art: 'wedding-banana', ax: 'r', x: -90, y: 150, z: 7, flip: true }),
       L('pheras-b', 520, 462, { art: 'wedding-pheras', y: 185, z: 5, kind: 'person', flip: true }),
@@ -293,9 +296,9 @@ export const SCENES = [
     ],
     play(tl, q, root) {
       slide(tl, q, 'wedding-hanging', 'up', 0, 1.1)
-      rise(tl, q, ['city-w', 'city-t'], 0.2, 1.8)
-      slide(tl, q, 'drape-l', 'left', 0.2, 1.2)
-      slide(tl, q, 'drape-r', 'right', 0.2, 1.2)
+      rise(tl, q, ['city-w', 'city-t', 'bushes-t'], 0.2, 1.8)
+      slide(tl, q, ['drape-l-t', 'drape-l-w'], 'left', 0.2, 1.2)
+      slide(tl, q, ['drape-r-t', 'drape-r-w'], 'right', 0.2, 1.2)
       slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.2, 1)
       slide(tl, q, 'banana-l', 'left', 0.4, 1.1)
       slide(tl, q, 'banana-r', 'right', 0.4, 1.1)

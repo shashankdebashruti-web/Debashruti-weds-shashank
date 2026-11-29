@@ -103,8 +103,10 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .when .date { font-size: calc(54 * var(--u)); font-weight: 500; }
 .venue { margin-top: calc(18 * var(--u)); font-size: calc(38 * var(--u)); }
 
-#haldi [data-l^='drape-'] { height: calc(100cqh + 30 * var(--u)) !important; }
-#haldi [data-l^='drape-'] img { object-fit: fill !important; }
+:is(#haldi, #wedding) [data-l^='drape-'] { height: calc(100cqh + 30 * var(--u)) !important; }
+:is(#haldi, #wedding) [data-l^='drape-'] img { object-fit: fill !important; }
+#wedding [data-l='bushes-t'] { height: calc(690 * var(--u)) !important; }
+#wedding [data-l='bushes-t'] img { height: 100% !important; object-fit: cover !important; object-position: center bottom !important; }
 .tone-haldi .title { color: #d2235c; }
 .tone-night, .tone-stage, .tone-wedding { color: var(--cream); }
 .tone-night .title, .tone-stage .title { color: #f0e27a; }
@@ -131,7 +133,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   #sangeet :is([data-l='sangeet-stage-small'], [data-l='sangeet-groom'], [data-l='sangeet-bride'], [data-l^='candle-']),
   #wedding :is([data-l='wedding-mandap'], [data-l='wedding-agni-kund'], [data-l^='agni-flame-'], [data-l^='pheras-'], [data-l^='banana-']) { --u: calc(100cqh / 2010 * .84); }
   #sangeet [data-l='garden-t'] { bottom: calc(470 * var(--u)) !important; }
-  #wedding [data-l='city-t'] { bottom: calc(720 * var(--u)) !important; }
+  #wedding [data-l='bushes-t'] { bottom: calc(140 * var(--u)) !important; }
+  #wedding [data-l='city-t'] { bottom: calc(575 * var(--u)) !important; }
 }
 
 /* ---- wide screens: the words on a card at one side, the picture larger beside it ---- */
