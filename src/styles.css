@@ -107,6 +107,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .title { font-size: calc(104 * var(--u)); }
 #tilak .title { font-size: calc(78 * var(--u)); }
 :is(#haldi, #sangeet, #reception, #aiburobhaat) .title { font-size: calc(86 * var(--u)); }
+#sangeet .title:lang(bn) { font-size: calc(76 * var(--u)); }
 #sangeet .venue { font-size: calc(36 * var(--u)); }
 .tag { font: italic 400 calc(40 * var(--u)) / 1.3 var(--body); margin-top: calc(8 * var(--u)); }
 :lang(hi) .tag { font-style: normal; }
