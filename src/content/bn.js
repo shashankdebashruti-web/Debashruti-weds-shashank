@@ -5,7 +5,7 @@ export default {
   hero: { invocation: '॥ শ্রী প্রজাপতয়ে নমঃ ॥', groom: 'শশাঙ্ক', and: 'ও', bride: 'দেবশ্রুতি', scroll: 'স্ক্রল করুন' },
   schedule: { kicker: '২৫ ও ২৬ জানুয়ারি ২০২৭', title: 'অনুষ্ঠানসূচি', beforeKicker: 'বিয়ের আগে, বাড়িতে', before: 'বিয়ের আগে' },
   family: {
-    title: 'নিমন্ত্রণপত্র',
+    title: 'বিয়ের চিঠি',
     request: ['বড়দের আশীর্বাদ নিয়ে আপনাকে সাদর আমন্ত্রণ', 'এঁদের শুভ পরিণয়ে'],
     groom: 'শশাঙ্ক প্রসাদ',
     groomLines: [

@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Scene from './Scene.jsx'
 import { useArches } from './ornaments.js'
 import { SCENES } from '../scenes/scenes.js'
+import { artUrl } from '../art/index.js'
 import roses from '../opening/roses-corner.webp'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -72,11 +73,6 @@ function Defs() {
         <circle cx="17" cy="17" r="2.6" fill="currentColor" />
         <circle cx="76" cy="3" r="1.8" fill="currentColor" />
         <circle cx="3" cy="76" r="1.8" fill="currentColor" />
-      </symbol>
-      <symbol id="sch-diya" viewBox="0 0 48 30">
-        <path d="M4 14c3 9 11 13 20 13s17-4 20-13c-6 2-13 3-20 3S10 16 4 14z" fill="currentColor" />
-        <path d="M4 14c6 2 13 3 20 3s14-1 20-3" fill="none" stroke="#1a0a06" strokeOpacity=".35" strokeWidth="1" />
-        <path d="M37 13.5c2.5-1 5-2.6 7-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </symbol>
     </svg>
   )
@@ -255,8 +251,12 @@ export function Timeline({ c, lang }) {
               <span className="tl__time">{[e.day, e.time].filter(Boolean).join(' · ')}</span>
               <span className="tl__node" aria-hidden="true">
                 <span className="tl__glow" />
-                <svg className="tl__diya"><use href="#sch-diya" /></svg>
-                <span className="tl__flame" />
+                <span className="tl__lamp">
+                  <img className="tl__diya" src={artUrl('closing-diya')} alt="" draggable="false" />
+                  <span className="tl__flame">
+                    <img src={artUrl('closing-flame-c')} alt="" draggable="false" />
+                  </span>
+                </span>
               </span>
               <div className="tl__card">
                 <h3 className="foil">{e.title}</h3>
