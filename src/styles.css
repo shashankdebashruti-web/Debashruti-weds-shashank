@@ -53,12 +53,23 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 @container (min-aspect-ratio: 1/1) { :is(#haldi, #sangeet, #wedding) [data-l$='-t'] { display: none; } }
 @container (max-aspect-ratio: 1/1) {
   :is(#haldi, #sangeet, #wedding) [data-l$='-w'] { display: none; }
-  /* phones: the moon moves up and out past the words, clear of the lifted skyline */
-  #wedding .moon { bottom: calc(1330 * var(--u)) !important; left: calc(50% + 330 * var(--u)) !important; }
-  /* phones: clear the hanging garlands above and keep the Sangeet trees below the venue address */
-  #sangeet .words { --top: 290 !important; }
+  /* phones: keep crisp contrast on open starry skies even near bright stars */
+  :is(.tone-night, .tone-stage, .tone-wedding) .words { text-shadow: 0 2px 10px rgba(8, 6, 28, .92), 0 0 22px rgba(8, 6, 28, .8); }
+  /* phones: the moon moves up and out past the words, clear of the skyline */
+  #wedding .moon { bottom: calc(1300 * var(--u)) !important; left: calc(50% + 330 * var(--u)) !important; }
+  /* phones: lift the garlands slightly and keep the words cleanly in the open dark sky above landmarks/trees */
+  #sangeet .words { top: calc(120 * var(--u) + max(0px, (100cqh - 1920 * var(--u)) / 5)) !important; }
   #sangeet [data-l='garden-t'] { bottom: calc(640 * var(--u)) !important; }
-  #reception .words { --top: 415 !important; }
+  #wedding [data-l='wedding-hanging'] { margin-top: calc(-50 * var(--u)); }
+  #wedding .words { top: calc(255 * var(--u) + max(0px, (100cqh - 1920 * var(--u)) / 5)) !important; }
+  #wedding .title { font-size: calc(92 * var(--u)); }
+  #wedding .when { margin-top: calc(18 * var(--u)); font-size: calc(39 * var(--u)); }
+  #wedding .when .date { font-size: calc(49 * var(--u)); }
+  #wedding .venue { margin-top: calc(12 * var(--u)); font-size: calc(35 * var(--u)); line-height: 1.25; }
+  #reception [data-l='reception-hanging'] { margin-top: calc(-35 * var(--u)); }
+  #reception .words { top: calc(335 * var(--u) + max(0px, (100cqh - 1920 * var(--u)) / 5)) !important; }
+  #reception .when { margin-top: calc(18 * var(--u)); }
+  #reception .venue { margin-top: calc(12 * var(--u)); }
 }
 .layer .base { position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 100cqh; }
 .moon { position: absolute; aspect-ratio: 1; border-radius: 50%; background: #fffbe8; box-shadow: 0 0 calc(60 * var(--u)) calc(18 * var(--u)) #fff2c488; }
@@ -117,24 +128,22 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* ---- short phones: everything a little smaller, so words and picture stay apart ---- */
 @container (min-aspect-ratio: 53/100) and (max-aspect-ratio: 1/1) {
   .world { --u: calc(100cqh / 2010); }
-  /* Sangeet: the flower strands hang a little higher, the words sit a little lower */
-  #sangeet [data-l='sangeet-hanging'] { margin-top: calc(-70 * var(--u)); }
-  #sangeet .words { --top: 280 !important; }
+  /* Sangeet: words sit cleanly in the upper open sky, well clear of the trees */
+  #sangeet .words { top: calc(105 * var(--u)) !important; }
   /* Reception: lift the garland slightly so words stay clear on compact phones */
-  #reception [data-l='reception-hanging'] { margin-top: calc(-50 * var(--u)); }
-  #reception .words { --top: 405 !important; }
-  /* Wedding: the toran hangs a little higher and the words sit a little lower, so the bells stay clear of
-     them; no sky is left for the moon and clouds */
-  #wedding [data-l='wedding-hanging'] { margin-top: calc(-70 * var(--u)); }
-  #wedding .words { --top: 290 !important; }
+  #reception [data-l='reception-hanging'] { margin-top: calc(-65 * var(--u)); }
+  #reception .words { top: calc(315 * var(--u)) !important; }
+  /* Wedding: lift the toran and sit words high in the open sky above the skyline; no sky left for moon/clouds */
+  #wedding [data-l='wedding-hanging'] { margin-top: calc(-85 * var(--u)); }
+  #wedding .words { top: calc(230 * var(--u)) !important; }
   #wedding :is(.moon, [data-l^='cloud-']) { display: none; }
   /* the garden and the skyline need room between the words and the stage: the stage and the people stand a
-     little smaller here, and the backdrop sits just under the words */
+     little smaller here, and the backdrop sits under the words */
   #sangeet :is([data-l='sangeet-stage-small'], [data-l='sangeet-groom'], [data-l='sangeet-bride'], [data-l^='candle-']),
   #wedding :is([data-l='wedding-mandap'], [data-l='wedding-agni-kund'], [data-l^='agni-flame-'], [data-l^='pheras-'], [data-l^='banana-']) { --u: calc(100cqh / 2010 * .84); }
-  #sangeet [data-l='garden-t'] { bottom: calc(470 * var(--u)) !important; }
-  #wedding [data-l='bushes-t'] { bottom: calc(140 * var(--u)) !important; }
-  #wedding [data-l='city-t'] { bottom: calc(575 * var(--u)) !important; }
+  #sangeet [data-l='garden-t'] { bottom: calc(435 * var(--u)) !important; }
+  #wedding [data-l='bushes-t'] { bottom: calc(130 * var(--u)) !important; height: calc(560 * var(--u)) !important; }
+  #wedding [data-l='city-t'] { bottom: calc(505 * var(--u)) !important; }
 }
 
 /* ---- wide screens: the words on a card at one side, the picture larger beside it ---- */

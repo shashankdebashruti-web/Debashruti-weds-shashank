@@ -275,7 +275,7 @@ export const SCENES = [
       // the stage so Howrah Bridge to the Diamond all show, its garden carrying on down behind the stage
       L('city-w', 2200, 605, { art: 'wedding-city-art', y: 300, z: 2, full: true }),
       L('bushes-t', 1080, 586, { art: 'wedding-bushes-t', y: 140, z: 2, full: true, base: '#143310' }),
-      L('city-t', 1080, 580, { art: 'wedding-city-t', y: 800, z: 2, full: true }),
+      L('city-t', 1080, 580, { art: 'wedding-city-t', y: 690, z: 2, full: true }),
       L('wedding-floor', 2200, 330, { z: 2, full: true, kind: 'ground' }),
       // the wedding mandap: banana-stem pillars, the red and gold canopy, kalash at the corners
       L('wedding-mandap', 1120, 666, { y: 300, z: 3 }),

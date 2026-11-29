@@ -14,10 +14,10 @@ export function drive(t, el) {
   const dur = t.duration()
   // resting points, as progress: the start, every `rest` label in the timeline, the end
   const rests = [...new Set([0, ...Object.entries(t.labels).filter(([k]) => k.startsWith('rest')).map(([, v]) => v / dur), 1])].sort((a, b) => a - b)
-  const aligned = () => Math.abs(sc.scrollTop - el.offsetTop) < 3
+  const aligned = () => Math.abs(sc.scrollTop - el.offsetTop) < 10
   const open = () => t.progress() > 0.999
-  // the card takes the guest's touches only while it fills the screen and has pages left to turn
-  const grab = () => el.classList.toggle('grab', aligned() && !open())
+  // the card takes the guest's touches while it fills the screen so both forward and backward swipes turn its pages
+  const grab = () => el.classList.toggle('grab', aligned())
   let tw = null
 
   const to = (p, duration, ease) => {
@@ -36,6 +36,7 @@ export function drive(t, el) {
   }
   const step = (dy) => (dy / el.clientHeight) * PER_SCREEN / dur
   const back = () => { const prev = el.previousElementSibling; if (prev) sc.scrollTo({ top: prev.offsetTop, behavior: 'smooth' }) }
+  const next = () => { const nxt = el.nextElementSibling; if (nxt) sc.scrollTo({ top: nxt.offsetTop, behavior: 'smooth' }) }
 
   // touch
   let y0 = 0; let y = 0; let p0 = 0; let v = 0; let ts = 0; let mine = false
@@ -50,9 +51,10 @@ export function drive(t, el) {
     e.preventDefault()
     const ny = e.touches[0].clientY
     v = 0.7 * v + 0.3 * ((y - ny) / Math.max(1, e.timeStamp - ts)); y = ny; ts = e.timeStamp
-    // pulling back past the closed envelope: let go to the scene above on release
-    if (p0 <= 0.001 && y0 - y < 0) return
-    scrub(p0 + step(y0 - y))
+    // pulling past either end (closed envelope or last page): release cleanly to the neighbor scene on finger lift
+    const dy = y0 - y
+    if ((p0 <= 0.001 && dy < 0) || (p0 >= 0.999 && dy > 0)) return
+    scrub(p0 + step(dy))
   }
   const end = () => {
     if (!mine) return
@@ -60,6 +62,7 @@ export function drive(t, el) {
     const dy = y0 - y
     if (Math.abs(dy) < 8) return // a tap
     if (p0 <= 0.001 && dy < -40) { back(); return }
+    if (p0 >= 0.999 && dy > 40) { next(); return }
     settle(Math.sign(dy + v * 120))
   }
 
@@ -69,7 +72,7 @@ export function drive(t, el) {
     const fresh = e.timeStamp - wheel > 200
     wheel = e.timeStamp
     if (fresh) { wp0 = t.progress(); wAll = 0 }
-    if (!aligned() || wp0 > 0.999 || (wp0 <= 0.001 && e.deltaY < 0 && wAll <= 0)) return
+    if (!aligned() || (wp0 >= 0.999 && e.deltaY > 0 && wAll >= 0) || (wp0 <= 0.001 && e.deltaY < 0 && wAll <= 0)) return
     e.preventDefault()
     const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? el.clientHeight : 1)
     wAll += d
@@ -79,9 +82,9 @@ export function drive(t, el) {
   }
 
   const onKey = (e) => {
-    if (!aligned() || open() || e.target.closest?.('button,a,input')) return
+    if (!aligned() || e.target.closest?.('button,a,input')) return
     const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0
-    if (!dir || (dir < 0 && t.progress() <= 0.001)) return
+    if (!dir || (dir > 0 && open()) || (dir < 0 && t.progress() <= 0.001)) return
     e.preventDefault()
     settle(dir)
   }
@@ -99,6 +102,7 @@ export function drive(t, el) {
   el.addEventListener('wheel', onWheel, { passive: false })
   window.addEventListener('keydown', onKey)
   sc.addEventListener('scroll', onScroll, { passive: true })
+  sc.addEventListener('scrollend', onScroll, { passive: true })
   grab()
 
   return {
@@ -125,6 +129,7 @@ export function drive(t, el) {
       el.removeEventListener('wheel', onWheel)
       window.removeEventListener('keydown', onKey)
       sc.removeEventListener('scroll', onScroll)
+      sc.removeEventListener('scrollend', onScroll)
     },
   }
 }

@@ -9,14 +9,12 @@ export default {
     request: ['With the blessings of our elders, we invite you', 'to the wedding of'],
     groom: 'Shashank Prasad',
     groomLines: [
-      ['Son of', 'Mrs. Indu Kumari & Mr. Bindeshwar Prasad'],
-      ['Grandson of', 'Late Manmati Devi & Late Deonandan Sao'],
+      ['Son of', 'Mrs. Indu Kumari\n& Mr. Bindeshwar Prasad'],
     ],
     and: 'AND',
     bride: 'Debashruti Bhattacharjee',
     brideLines: [
       ['Daughter of', 'Mrs. Sanjukta Bhattacharjee\n& Mr. Kalyan Bhattacharjee'],
-      ['Granddaughter of', 'Mrs. Anima Bhattacharjee\n& Mr. Arun Baran Bhattacharjee'],
     ],
   },
   side: { bride: "Bride's family", groom: "Groom's family", both: 'Both families' },
