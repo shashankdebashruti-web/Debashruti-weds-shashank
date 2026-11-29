@@ -51,8 +51,8 @@
 .sch-edge__c--bl { left: -1px; bottom: -1px; transform: scaleY(-1); }
 .sch-edge__c--br { right: -1px; bottom: -1px; transform: scale(-1, -1); }
 
-/* rose sprays in the corners */
-.sch-deco { position: absolute; z-index: 4; width: clamp(180px, 25vw, 440px); pointer-events: none; }
+/* marigold sprays in the corners (generous lush framing on desktop & mobile) */
+.sch-deco { position: absolute; z-index: 4; width: clamp(230px, 31vw, 520px); pointer-events: none; }
 .sch-deco img { display: block; width: 100%; height: auto; max-width: none; filter: drop-shadow(0 16px 20px rgba(15, 1, 4, .42)); }
 .sch-deco[data-deco='tl'] { left: -3%; top: -3%; }
 .sch-deco[data-deco='tr'] { right: -3%; top: -3%; }
@@ -65,22 +65,14 @@
 /* rosette frieze along the top of the night page */
 .sch-frieze { position: absolute; left: 0; right: 0; top: 0; height: 48px; z-index: 2; background: var(--rosette) center / 64px 44px repeat-x, linear-gradient(var(--maroon-800), var(--maroon-800)); border-top: 2px solid #c0964a; border-bottom: 2px solid #c0964a; box-shadow: 0 1px 0 #6b4a17, 0 -1px 0 #6b4a17, 0 10px 18px rgba(10, 1, 3, .35); }
 
-/* rose and rajnigandha strings hanging down the sides of the night page */
-.sch-strand { position: absolute; top: 46px; bottom: 6%; z-index: 3; width: clamp(40px, 4.6vw, 78px); pointer-events: none; background: url('./opening/garland-v.webp') 50% 0 / 100% auto repeat-y; filter: drop-shadow(0 10px 12px rgba(15, 1, 4, .5)); transform-origin: 50% 0; animation: schSway 7s ease-in-out infinite; }
-.sch-strand--l { left: clamp(10px, 2.4vw, 46px); }
-.sch-strand--r { right: clamp(10px, 2.4vw, 46px); animation-delay: -3.5s; }
-@keyframes schSway { 0%, 100% { rotate: -.5deg; } 50% { rotate: .5deg; } }
+/* vertical marigold strings hanging full-height along the left and right edges of Before the Wedding */
+.sch-strand { position: absolute; top: 12px; bottom: 0; z-index: 3; width: clamp(28px, 3.2vw, 46px); pointer-events: none; background: url('./art/gate-mala-beads.webp') 50% 0 / 100% auto repeat-y; filter: drop-shadow(0 8px 12px rgba(15, 1, 4, .45)); transform-origin: 50% 0; animation: schSway 7s ease-in-out infinite; }
+.sch-strand--l { left: 0; }
+.sch-strand--r { right: 0; transform: scaleX(-1); animation-delay: -3.5s; }
+@keyframes schSway { 0%, 100% { rotate: -.35deg; } 50% { rotate: .35deg; } }
 
-/* Madhubani floral garland straddling the border above "Before the Wedding", spreading from center to both sides */
-.sch-seam { position: relative; z-index: 6; height: 0; pointer-events: none; }
-.sch-garland { position: absolute; left: 0; right: 0; top: 18px; translate: 0 -50%; height: clamp(86px, 14vw, 134px); display: flex; align-items: center; justify-content: center; overflow: hidden; filter: drop-shadow(0 8px 14px rgba(15, 1, 4, .44)); will-change: clip-path; }
-.sch-garland__center { position: relative; z-index: 1; flex: none; height: 100%; width: auto; max-width: none; display: block; margin: 0 -16px; }
-.sch-garland__wing { flex: 1 1 0; height: 100%; background: url('./opening/garland-h-tile.webp') 0 50% / auto 100% repeat-x; }
-.sch-garland__wing--l { transform: scaleX(-1); }
-@media (max-width: 520px) {
-  .sch-garland__wing { display: none; }
-  .sch-garland__center { width: 103%; height: auto; margin: 0; }
-}
+/* scalloped orange & yellow marigold toran across the top of Before the Wedding, spreading outward from center */
+.sch-garland { position: absolute; left: 0; right: 0; top: 0; z-index: 6; height: 112px; pointer-events: none; background: url('./opening/marigold-toran-tile.webp') 50% 0 / auto 100% repeat-x; filter: drop-shadow(0 6px 12px rgba(15, 1, 4, .46)); will-change: clip-path; }
 
 /* section titles */
 .sch-head { position: relative; z-index: 5; text-align: center; max-width: 960px; margin: 0 auto clamp(54px, 7vw, 96px); display: flex; flex-direction: column; align-items: center; }
@@ -135,8 +127,8 @@
 .scene.mini .layer { backface-visibility: hidden; }
 
 /* ---- the diya timeline ---- */
-.sch-night { padding-top: calc(48px + clamp(90px, 10vw, 150px)); }
-.sch-night .sch-edge { top: calc(48px + var(--edge)); }
+.sch-night { padding-top: calc(48px + clamp(90px, 10vw, 150px)); border-top: 2px solid #c0964a; }
+.sch-night .sch-edge { top: var(--edge); }
 .tl { position: relative; z-index: 5; list-style: none; margin: 0 auto; padding: 0; max-width: 1000px; }
 .tl__line { position: absolute; left: 50%; top: 40px; bottom: 40px; width: 1px; translate: -50% 0; background: rgba(224, 189, 114, .22); }
 .tl__fill { position: absolute; inset: 0; background: linear-gradient(var(--gold-300), var(--rose)); transform-origin: top; transform: scaleY(var(--fill, 0)); }
@@ -175,8 +167,9 @@
 @media (max-width: 760px) {
   .sch { padding-top: 104px; padding-bottom: 124px; }
   .sch-night { padding: calc(48px + 90px) 32px 136px; }
-  .sch-deco { width: 40vw; }
-  .sch-strand { width: 20px; left: 0; }
+  .sch-deco { width: 54vw; }
+  .sch-garland { height: auto; aspect-ratio: 995 / 301; background: url('./opening/marigold-toran.webp') 50% 0 / 100% 100% no-repeat; }
+  .sch-strand { width: clamp(20px, 5.2vw, 25px); left: 0; top: 24px; }
   .sch-strand--r { left: auto; right: 0; }
   .sch-grid { grid-template-columns: 1fr; max-width: min(300px, 100% - 36px); gap: 56px; }
   .tl__line { left: 35px; }

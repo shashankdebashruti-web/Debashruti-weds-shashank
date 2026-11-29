@@ -91,9 +91,17 @@ export default function Gate({ c, lang, langs, names, setLang }) {
       .to({}, { duration: 0.1 })
     gsap.set(doors, { autoAlpha: 0 })
 
+    let ready = false
     let opening = null
     const sc = el.closest('.reel')
+    const setReady = (on) => {
+      ready = on
+      el.dataset.lock = on ? 'door' : ''
+      doors.classList.toggle('is-ready', on)
+    }
     const open = () => {
+      if (!ready || opening) return
+      setReady(false)
       // the reel steps on to the next page behind the closed doors, then they swing open on it
       const next = el.nextElementSibling
       if (next) sc.scrollTo({ top: next.offsetTop, behavior: 'instant' })
@@ -103,22 +111,57 @@ export default function Gate({ c, lang, langs, names, setLang }) {
         .fromTo(doors.querySelector('.g-light'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.2)
         .to(doors, { autoAlpha: 0, duration: 0.4 }, 1.5)
     }
+    const closeBack = () => {
+      if (!ready || opening) return
+      setReady(false)
+      gsap.to(t, { progress: 1.9 / t.duration(), duration: 0.85, ease: 'power2.out', overwrite: true })
+    }
     t.eventCallback('onUpdate', () => {
-      if (t.progress() > 0.999 && !opening) { gsap.killTweensOf(t); open() }
+      if (opening) return
+      const done = t.progress() > 0.998
+      if (done !== ready) setReady(done)
     })
+    let doorY0 = null
+    const onDoorTouchStart = (e) => { doorY0 = e.touches[0]?.clientY ?? null }
+    const onDoorTouchEnd = (e) => {
+      const y = e.changedTouches[0]?.clientY
+      if (doorY0 != null && y != null && y - doorY0 > 35) closeBack()
+      doorY0 = null
+    }
+    const onDoorWheel = (e) => { if (ready && e.deltaY < -10) { e.preventDefault(); closeBack() } }
+    const onDoorClick = () => open()
+    const onDoorKey = (e) => { if (ready && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open() } }
+    doors.addEventListener('click', onDoorClick)
+    doors.addEventListener('touchstart', onDoorTouchStart, { passive: true })
+    doors.addEventListener('touchend', onDoorTouchEnd, { passive: true })
+    doors.addEventListener('wheel', onDoorWheel, { passive: false })
+    window.addEventListener('keydown', onDoorKey)
     const d = drive(t, el)
-    return () => { d.off(); opening?.kill(); t.kill(); gsap.set(doors, { clearProps: 'all' }) }
+    return () => {
+      d.off()
+      doors.classList.remove('is-ready')
+      el.dataset.lock = ''
+      doors.removeEventListener('click', onDoorClick)
+      doors.removeEventListener('touchstart', onDoorTouchStart)
+      doors.removeEventListener('touchend', onDoorTouchEnd)
+      doors.removeEventListener('wheel', onDoorWheel)
+      window.removeEventListener('keydown', onDoorKey)
+      opening?.kill()
+      t.kill()
+      gsap.set(doors, { clearProps: 'all' })
+    }
   }, [])
 
   return (
     <section className="gate" id="cover" ref={root}>
       {createPortal(
-        <div className="g-doorway" ref={way} aria-hidden="true">
+        <div className="g-doorway" ref={way} role="button" tabIndex={0} aria-label={c.gate.tap}>
           <div className="g-doors">
             <div className="g-light" />
             <div className="g-door g-door-l"><i className="g-panel" /><i className="g-panel" /><b className="g-knock" /></div>
             <div className="g-door g-door-r"><i className="g-panel" /><i className="g-panel" /><b className="g-knock" /></div>
           </div>
+          <p className="g-door-tap" lang={lang}><i /><span>{c.gate.tap}</span><i /></p>
         </div>,
         document.body,
       )}

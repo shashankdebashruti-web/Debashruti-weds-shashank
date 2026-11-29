@@ -208,6 +208,11 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .g-langs [lang='en'] { font-family: 'EB Garamond', serif; } .g-langs [lang='hi'] { font-family: 'Tiro Devanagari Hindi', serif; } .g-langs [lang='bn'] { font-family: 'Tiro Bangla', serif; }
 .g-hint { position: relative; z-index: 5; margin-top: 1.4svh; min-height: 40px; padding: 6px 14px; font-size: 16px; color: var(--crimson); }
 .g-doorway { position: fixed; inset: 0; z-index: 38; visibility: hidden; pointer-events: none; }
+.g-doorway.is-ready { pointer-events: auto; cursor: pointer; }
+.g-door-tap { position: absolute; z-index: 3; left: 50%; top: 61%; translate: -50% -50%; display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px; background: rgba(15, 46, 42, .86); border: 1px solid rgba(244, 195, 90, .65); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); color: #fbe6bd; font-size: clamp(14px, 3.8vw, 17px); letter-spacing: .04em; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+.g-door-tap i { flex: none; width: 9px; height: 9px; background: #f3c96a; rotate: 45deg; }
+.g-doorway.is-ready .g-door-tap { opacity: 1; animation: doorTap 1.8s ease-in-out infinite; }
+@keyframes doorTap { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 .gate.grab { touch-action: none; }
 .g-doors { position: absolute; inset: 0; z-index: 1; display: flex; perspective: 1500px; pointer-events: none; }
 .g-light { position: absolute; inset: 0; z-index: 2; visibility: hidden; background: radial-gradient(40% 60% at 50% 50%, #fff4cfcc, #ffe3a000 70%); }

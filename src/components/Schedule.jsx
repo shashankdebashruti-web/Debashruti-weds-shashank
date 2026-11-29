@@ -5,8 +5,7 @@ import Scene from './Scene.jsx'
 import { useArches } from './ornaments.js'
 import { SCENES } from '../scenes/scenes.js'
 import { artUrl } from '../art/index.js'
-import roses from '../opening/roses-corner.webp'
-import garlandH from '../opening/garland-h.webp'
+import cornerFlower from '../opening/marigold-corner.webp'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -87,7 +86,7 @@ const Edge = () => (
 )
 
 const Deco = ({ at }) => (
-  <div className="sch-deco" data-deco={at} aria-hidden="true"><img src={roses} alt="" loading="lazy" decoding="async" /></div>
+  <div className="sch-deco" data-deco={at} aria-hidden="true"><img src={cornerFlower} alt="" loading="lazy" decoding="async" /></div>
 )
 
 const Head = ({ kicker, title }) => (
@@ -196,19 +195,18 @@ export function Timeline({ c, lang }) {
     const pos = (el) => el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
     const cap = () => pos(root.current) + root.current.offsetHeight - scroller.clientHeight - 2
     const line = (el) => pos(el) - scroller.clientHeight * 0.62
-    const seam = root.current.previousElementSibling
-    const garland = seam?.querySelector('.sch-garland')
+    const garland = root.current.querySelector('.sch-garland')
     const ctx = gsap.context(() => {
       if (garland) {
         gsap.fromTo(garland, { clipPath: 'inset(0% 50% 0% 50%)' }, {
           clipPath: 'inset(0% 0% 0% 0%)', ease: 'power1.out',
-          scrollTrigger: { trigger: root.current, scroller, start: 'top 92%', end: 'top 42%', scrub: 0.9 },
+          scrollTrigger: { trigger: root.current, scroller, start: 'top 90%', end: 'top 42%', scrub: 0.8 },
         })
       }
-      // as on the red-rose card: the rose strings unroll down from the frieze with the scroll as the page comes in
+      // both Madhubani vertical garlands unroll symmetrically down from the top frieze together
       gsap.fromTo('.sch-strand', { clipPath: 'inset(0% 0% 100% 0%)' }, {
-        clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', stagger: 0.08,
-        scrollTrigger: { trigger: root.current, scroller, start: 'top 75%', end: () => Math.min(pos(root.current) + scroller.clientHeight * 0.6, cap()), scrub: 1.2 },
+        clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', stagger: 0,
+        scrollTrigger: { trigger: root.current, scroller, start: 'top 84%', end: () => Math.min(pos(root.current) + scroller.clientHeight * 0.45, cap()), scrub: 0.8 },
       })
       ScrollTrigger.create({
         trigger: tl, scroller, start: () => line(tl), end: () => Math.min(line(tl) + tl.offsetHeight, cap()), scrub: true,
@@ -245,16 +243,8 @@ export function Timeline({ c, lang }) {
   }, [lang])
 
   return (
-    <>
-      <div className="sch-seam" aria-hidden="true">
-        <div className="sch-garland">
-          <i className="sch-garland__wing sch-garland__wing--l" />
-          <img className="sch-garland__center" src={garlandH} alt="" loading="lazy" decoding="async" />
-          <i className="sch-garland__wing sch-garland__wing--r" />
-        </div>
-      </div>
-      <section className="sch sch-maroon sch-night" id="before" ref={root}>
-      <div className="sch-frieze" aria-hidden="true" />
+    <section className="sch sch-maroon sch-night" id="before" ref={root}>
+      <div className="sch-garland" aria-hidden="true" />
       <Edge />
       <Deco at="bl" />
       <Deco at="br" />
@@ -289,6 +279,5 @@ export function Timeline({ c, lang }) {
       </ol>
       <i className="sch-end" aria-hidden="true" />
     </section>
-    </>
   )
 }

@@ -15,7 +15,7 @@ export function drive(t, el) {
   // resting points, as progress: the start, every `rest` label in the timeline, the end
   const rests = [...new Set([0, ...Object.entries(t.labels).filter(([k]) => k.startsWith('rest')).map(([, v]) => v / dur), 1])].sort((a, b) => a - b)
   const aligned = () => Math.abs(sc.scrollTop - el.offsetTop) < 10
-  const open = () => t.progress() > 0.999
+  const open = () => t.progress() > 0.999 && el.dataset.lock !== 'door'
   // the card takes the guest's touches while it fills the screen so both forward and backward swipes turn its pages
   const grab = () => el.classList.toggle('grab', aligned())
   let tw = null
@@ -62,7 +62,7 @@ export function drive(t, el) {
     const dy = y0 - y
     if (Math.abs(dy) < 8) return // a tap
     if (p0 <= 0.001 && dy < -40) { back(); return }
-    if (p0 >= 0.999 && dy > 40) { next(); return }
+    if (p0 >= 0.999 && dy > 40 && el.dataset.lock !== 'door') { next(); return }
     settle(Math.sign(dy + v * 120))
   }
 
@@ -72,7 +72,7 @@ export function drive(t, el) {
     const fresh = e.timeStamp - wheel > 200
     wheel = e.timeStamp
     if (fresh) { wp0 = t.progress(); wAll = 0 }
-    if (!aligned() || (wp0 >= 0.999 && e.deltaY > 0 && wAll >= 0) || (wp0 <= 0.001 && e.deltaY < 0 && wAll <= 0)) return
+    if (!aligned() || (wp0 >= 0.999 && e.deltaY > 0 && wAll >= 0 && el.dataset.lock !== 'door') || (wp0 <= 0.001 && e.deltaY < 0 && wAll <= 0)) return
     e.preventDefault()
     const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? el.clientHeight : 1)
     wAll += d
