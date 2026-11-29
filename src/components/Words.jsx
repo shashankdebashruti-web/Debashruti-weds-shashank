@@ -471,27 +471,70 @@ export function DatePage({ c, lang }) {
   )
 }
 
-// days, hours, minutes and seconds left; while the lamp is being lit they roll up from nothing (k 0 to 1)
-function Countdown({ c, lang, k }) {
-  const [now, setNow] = useState(Date.now())
-  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i) }, [])
-  const left = Math.max(0, WEDDING_AT - now)
-  const n = [left / 864e5, (left / 36e5) % 24, (left / 6e4) % 60, (left / 1e3) % 60].map((v) => Math.floor(Math.floor(v) * k))
-  const f = new Intl.NumberFormat({ bn: 'bn-IN-u-nu-beng', hi: 'hi-IN-u-nu-deva' }[lang] || 'en-IN', { minimumIntegerDigits: 2 })
+// days, hours, minutes and seconds left; while the lamp is being lit they roll up imperatively without re-rendering Closing
+const NUM_FMT = {
+  en: new Intl.NumberFormat('en-IN', { minimumIntegerDigits: 2 }),
+  bn: new Intl.NumberFormat('bn-IN-u-nu-beng', { minimumIntegerDigits: 2 }),
+  hi: new Intl.NumberFormat('hi-IN-u-nu-deva', { minimumIntegerDigits: 2 }),
+}
+const splitTime = (left) => [left / 864e5, (left / 36e5) % 24, (left / 6e4) % 60, (left / 1e3) % 60].map(Math.floor)
+
+function Countdown({ c, lang, lit }) {
+  const [now, setNow] = useState(Date.now)
   const box = useRef(null)
-  const was = useRef(n)
-  // a number that changes drops into its tile
-  useLayoutEffect(() => {
-    if (k < 1) { was.current = n; return }
-    box.current.querySelectorAll('b').forEach((b, i) => {
-      if (was.current[i] !== n[i]) gsap.fromTo(b, { yPercent: -45, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: 'back.out(1.8)' })
+  const kRef = useRef(0)
+  const was = useRef(null)
+  const fmt = NUM_FMT[lang] || NUM_FMT.en
+  const left = Math.max(0, WEDDING_AT - now)
+  const target = splitTime(left)
+
+  useEffect(() => {
+    if (!lit) return
+    setNow(Date.now())
+    const i = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(i)
+  }, [lit])
+
+  useEffect(() => {
+    if (!lit || !box.current) { kRef.current = 0; return }
+    const cells = [...box.current.querySelectorAll('b')]
+    const obj = { k: 0 }
+    const tw = gsap.to(obj, {
+      k: 1,
+      delay: 1.35,
+      duration: 1.3,
+      ease: 'power2.out',
+      onUpdate() {
+        kRef.current = obj.k
+        const cur = splitTime(Math.max(0, WEDDING_AT - Date.now()))
+        cells.forEach((b, i) => { b.textContent = fmt.format(Math.floor(cur[i] * obj.k)) })
+      },
+      onComplete() {
+        kRef.current = 1
+        const cur = splitTime(Math.max(0, WEDDING_AT - Date.now()))
+        was.current = cur
+        cells.forEach((b, i) => { b.textContent = fmt.format(cur[i]) })
+      },
     })
-    was.current = n
+    return () => tw.kill()
+  }, [lit, fmt])
+
+  // a number that changes drops into its tile after roll-up finishes
+  useLayoutEffect(() => {
+    if (!lit || kRef.current < 1 || !box.current) { was.current = target; return }
+    box.current.querySelectorAll('b').forEach((b, i) => {
+      if (was.current && was.current[i] !== target[i]) {
+        gsap.fromTo(b, { yPercent: -35, opacity: 0.25 }, { yPercent: 0, opacity: 1, duration: 0.35, ease: 'back.out(1.6)', overwrite: true })
+      }
+    })
+    was.current = target
   })
+
   if (!left) return null
+  const shown = target.map((v) => Math.floor(v * kRef.current))
   return (
     <div className="cl-count" data-r ref={box}>
-      {n.map((v, i) => <p key={i}><span className="cl-tile"><b>{f.format(v)}</b></span><span className="cl-unit">{c.closing.units[i]}</span></p>)}
+      {shown.map((v, i) => <p key={i}><span className="cl-tile"><b>{fmt.format(v)}</b></span><span className="cl-unit">{c.closing.units[i]}</span></p>)}
     </div>
   )
 }
@@ -507,12 +550,14 @@ const NICHES = [441, 576, 713, 848, 985, 1120, 1256, 1391, 1528].flatMap((y) => 
 
 export function Closing({ c, lang }) {
   const k = c.closing
+  const wide = useWide()
   const [lit, setLit] = useState(false)
-  const [roll, setRoll] = useState(0)
   const root = useRef(null)
   const light = () => setLit(true)
-  // a tap on the lamp lights it, and petals float up from the flame (lighting itself, it sends none)
-  const tap = () => {
+  // a tap on the lamp (or anywhere on the unlit arch) lights it, and petals float up from the flame
+  const tap = (e) => {
+    e?.stopPropagation()
+    if (lit) return
     const r = root.current.querySelector('.cl-lamp').getBoundingClientRect()
     shower(r.left + r.width / 2, r.top + r.height * 0.3, 14)
     light()
@@ -523,13 +568,19 @@ export function Closing({ c, lang }) {
     ['closing-arch-night', 'closing-arch-warm'].forEach((n) => { const i = new Image(); i.src = artUrl(n); i.decode?.().catch(() => {}) })
   }, [])
 
-  // nobody tapped: the lamp lights itself after a while on screen
+  // nobody tapped: the lamp lights itself reliably after a short dwell inside the .reel scroller
   useEffect(() => {
     if (lit) return
+    const el = root.current
+    if (!el) return
     let t
-    const io = new IntersectionObserver(([e]) => { clearTimeout(t); if (e.isIntersecting) t = setTimeout(light, 7000) }, { threshold: 0.6 })
-    io.observe(root.current)
-    return () => { clearTimeout(t); io.disconnect() }
+    const start = () => { clearTimeout(t); t = setTimeout(light, 4500) }
+    const stop = () => clearTimeout(t)
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()),
+      { root: el.closest('.reel') || null, threshold: 0.35 })
+    io.observe(el)
+    if (el.closest('.scene')?.classList.contains('is-live')) start()
+    return () => { stop(); io.disconnect() }
   }, [lit])
 
   useLayoutEffect(() => {
@@ -537,25 +588,19 @@ export function Closing({ c, lang }) {
     const el = root.current
     const $ = (s) => el.querySelector(s)
     const $$ = (s) => [...el.querySelectorAll(s)]
-    const count = { k: 0 }
     const tl = gsap.timeline()
-      .to($('.cl-hint'), { autoAlpha: 0, duration: 0.3 }, 0)
-      .fromTo($$('.cl-flame'), { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.7, ease: 'back.out(2.4)', stagger: 0.12 }, 0)
-      .fromTo($('.cl-glow'), { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 1.6, ease: 'power2.out' }, 0.1)
-      // the warm arch fades in over the night one, which stays underneath the whole time, so the frame never
-      // goes blank: only the see-through changes, which a phone does not have to draw again (a growing mask did,
-      // and on a phone the big arch showed empty while it was redrawn)
-      .fromTo($$('.cl-warm'), { opacity: 0.001 }, { opacity: 1, duration: 1.8, ease: 'power1.inOut' }, 0.25)
-      .fromTo($$('.cl-niche'), { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(2)', stagger: { each: 0.07, from: 'end' } }, 0.5)
-      .fromTo($$('.cl-lantern'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 1.6)
-      .fromTo($$('.cl-body [data-r]'), { autoAlpha: 0, y: 14, filter: 'blur(6px)' },
-        { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: 'power2.out', stagger: 0.28, clearProps: 'all' }, 1.2)
-      .to(count, { k: 1, duration: 1.6, ease: 'power2.out', onUpdate: () => setRoll(count.k) }, 1.6)
-      .add(() => el.dispatchEvent(new CustomEvent('scratched', { bubbles: true })), 2.4)
-    // the flame never stands quite still
-    const flick = $$('.cl-flame img').map((f, i) => gsap.fromTo(f, { scaleY: 0.94, scaleX: 1.03, skewX: -2 },
-      { scaleY: 1.08, scaleX: 0.95, skewX: 2, duration: 0.16 + i * 0.03, repeat: -1, yoyo: true, ease: 'sine.inOut' }))
-    return () => { tl.kill(); flick.forEach((f) => f.kill()) }
+      .to($('.cl-hint'), { autoAlpha: 0, duration: 0.28 }, 0)
+      .fromTo($$('.cl-flame'), { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.65, ease: 'back.out(2.4)', stagger: 0.12 }, 0)
+      .fromTo($('.cl-glow'), { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 1.4, ease: 'power2.out' }, 0.1)
+      // the warm arch fades in over the night one using GPU opacity only
+      .fromTo($$('.cl-warm'), { opacity: 0.001 }, { opacity: 1, duration: 1.5, ease: 'power1.inOut' }, 0.2)
+      .fromTo($$('.cl-niche'), { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'back.out(2)', stagger: { each: 0.055, from: 'end' } }, 0.4)
+      .fromTo($$('.cl-lantern'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, 1.35)
+      // transform + opacity only (no filter: blur() so mobile Safari & Android Chrome stay smooth)
+      .fromTo($$('.cl-body [data-r]'), { autoAlpha: 0, y: 12 },
+        { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.16, clearProps: 'transform,opacity,visibility' }, 0.95)
+      .add(() => el.dispatchEvent(new CustomEvent('scratched', { bubbles: true })), 2.0)
+    return () => { tl.kill() }
   }, [lit])
 
   const kin = (
@@ -573,14 +618,14 @@ export function Closing({ c, lang }) {
     <i className="cl-face cl-night" style={{ borderImageSource: `url(${artUrl('closing-arch-night')})` }} />
     <i className="cl-face cl-warm" style={{ borderImageSource: `url(${artUrl('closing-arch-warm')})` }} />
     {['l', 'r'].map((x) => <i key={x} className={`cl-lantern is-${x}`} />)}
-    {NICHES.map(([x, y]) => <i key={`${x}-${y}`} className="cl-niche" style={{ '--nx': x, '--ny': y.toFixed(4) }} />)}
+    {NICHES.map(([x, y], i) => <i key={`${x}-${y}`} className="cl-niche" style={{ '--nx': x, '--ny': y.toFixed(4), '--nd': `${((i * 0.19) % 0.9).toFixed(2)}s`, '--nt': `${(1.1 + (i % 5) * 0.22).toFixed(2)}s` }} />)}
     <div className="iv-sparks">{GLINTS.map(([x, y, sz]) => <i key={`${x}-${y}`} className="iv-spark" style={{ left: `${x}%`, top: `${y}%`, '--s': sz }} />)}</div>
   </>
   return (
-    <div className={`cl${lit ? ' is-lit' : ''}`} ref={root}>
+    <div className={`cl${lit ? ' is-lit' : ''}`} ref={root} onClick={(e) => { if (!lit && !e.target.closest('a,button')) tap(e) }}>
       {/* on a wide screen the arch is one of a row, like a palace colonnade */}
       <i className="cl-floor" />
-      {[-2, -1, 1, 2].map((o) => <div key={o} className="cl-wing" style={{ '--o': o }} aria-hidden="true">{face}</div>)}
+      {wide && [-2, -1, 1, 2].map((o) => <div key={o} className="cl-wing" style={{ '--o': o }} aria-hidden="true">{face}</div>)}
       <div className="cl-arch" data-l="cl-arch">
         <i className="cl-glow" />
         {face}
@@ -590,11 +635,11 @@ export function Closing({ c, lang }) {
           <img className="cl-lamp-art" src={artUrl('closing-diya')} alt="" draggable="false" />
           <span className="cl-flame"><img src={artUrl('closing-flame-c')} alt="" draggable="false" /></span>
         </button>
-        <p className="cl-hint"><i />{c.ui.light}<i /></p>
+        <p className="cl-hint"><span className="cl-hint-in"><i />{c.ui.light}<i /></span></p>
       </div>
       <div className="cl-body" aria-hidden={!lit}>
         <p className="cl-line" data-r>{k.lines.map((l) => <span key={l}>{l}</span>)}</p>
-        <Countdown c={c} lang={lang} k={roll} />
+        <Countdown c={c} lang={lang} lit={lit} />
         <p className="cl-until" data-r>{k.until}</p>
         {kin}
         {/* on a phone these follow on under the names; on a wide screen they stand at the two sides of the arch */}

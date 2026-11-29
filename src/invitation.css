@@ -1115,9 +1115,14 @@
   --ah: 100cqh;
   --top: 0px;
   --f: calc((100cqw / 1064 + 100cqh / 1800) / 2);
-  --bt: calc(190 * var(--f));
-  --bb: calc(470 * var(--f));
-  --k: min(calc((var(--aw) - 300 * var(--f)) / 255), calc((var(--ah) - var(--bt) - var(--bb)) / 440), 1.3px);
+  --bt: calc(182 * var(--f));
+  --bb: calc(435 * var(--f));
+  --k: min(calc((var(--aw) - 300 * var(--f)) / 270), calc((var(--ah) - var(--bt) - var(--bb)) / 500), 1.3px);
+}
+
+:lang(bn) .cl,
+:lang(hi) .cl {
+  --k: min(calc((var(--aw) - 300 * var(--f)) / 270), calc((var(--ah) - var(--bt) - var(--bb)) / 545), 1.25px);
 }
 
 .cl-wing {
@@ -1185,7 +1190,6 @@
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(closest-side, #ffcf7a70, #ff9a3a38 28%, #ff7a2a14 55%, #0000);
-  filter: brightness(var(--g, 1));
   visibility: hidden;
 }
 
@@ -1201,7 +1205,6 @@
   pointer-events: none;
   visibility: hidden;
   background: radial-gradient(closest-side, #fff1c4cc, #ffc4588a 35%, #ff9a3a2a 65%, #0000);
-  mix-blend-mode: screen;
 }
 
 .cl-lantern.is-r {
@@ -1219,7 +1222,14 @@
   left: calc(98 * var(--f) + var(--nx) * (100% - 196 * var(--f)));
   top: calc(380 * var(--f) + var(--ny) * (100% - 440 * var(--f)));
   background: radial-gradient(closest-side, #fffbe6 0 20%, #ffd067 36%, #ff9a3a77 60%, #0000);
-  filter: brightness(var(--f2, 1));
+}
+
+.scene.is-live .cl.is-lit .cl-niche {
+  animation: clNiche var(--nt, 1.4s) ease-in-out var(--nd, 0s) infinite alternate;
+}
+
+@keyframes clNiche {
+  to { scale: .84; }
 }
 
 /* the marble ledge across the foot of the arch, warmed by the flame once it burns */
@@ -1247,10 +1257,10 @@
   opacity: 1;
 }
 
-/* the pradeep stands on the ledge, its foot just behind the ledge's edge */
+/* the pradeep stands on the ledge, above the ledge layer so the full diya is tappable */
 .cl-lamp {
   position: absolute;
-  z-index: 1;
+  z-index: 6;
   left: 50%;
   bottom: calc(178 * var(--f));
   width: calc(270 * var(--f));
@@ -1262,15 +1272,45 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.cl-lamp::before {
+  content: "";
+  position: absolute;
+  inset: -20% -14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffd27a55, #ffb45a1e 55%, #0000);
+  pointer-events: none;
+  opacity: .35;
+}
+
+.cl-lamp::after {
+  content: "";
+  position: absolute;
+  inset: -18px -28px -14px;
+}
+
+.scene.is-live .cl:not(.is-lit) .cl-lamp::before {
+  animation: clHalo 1.3s ease-in-out infinite alternate;
+}
+
+.cl.is-lit .cl-lamp::before {
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+
+@keyframes clHalo {
+  from { opacity: .2; }
+  to { opacity: .9; }
+}
+
 .cl-lamp:disabled {
   cursor: default;
 }
 
 .cl-lamp-art {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 calc(6 * var(--f)) calc(10 * var(--f)) #05031a99) drop-shadow(0 0 calc(var(--halo, 0) * 10px) #ffd27aaa);
 }
 
 .cl-lamp:focus-visible {
@@ -1299,6 +1339,15 @@
   transform-origin: 50% 92%;
 }
 
+.scene.is-live .cl.is-lit .cl-flame img {
+  animation: clFlame .34s ease-in-out infinite alternate;
+}
+
+@keyframes clFlame {
+  from { transform: scaleY(.94) scaleX(1.03) skewX(-2deg); }
+  to { transform: scaleY(1.08) scaleX(.95) skewX(2deg); }
+}
+
 .cl-flame::before {
   content: "";
   position: absolute;
@@ -1313,18 +1362,21 @@
 
 .cl-hint {
   position: absolute;
-  z-index: 3;
+  z-index: 6;
   left: 10%;
   right: 10%;
-  bottom: calc(480 * var(--f));
-  display: flex;
+  bottom: calc(395 * var(--f));
+  text-align: center;
+  pointer-events: none;
+}
+
+.cl-hint-in {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: calc(10 * var(--k));
   font-size: calc(16 * var(--k));
   color: #fbe6bd;
-  text-align: center;
-  pointer-events: none;
 }
 
 .cl-hint i {
@@ -1336,7 +1388,10 @@
 }
 
 .cl.is-lit .cl-hint {
-  visibility: hidden;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none;
+  transition: opacity .28s ease, visibility 0s linear .28s;
 }
 
 /* the words, inside the arch above the lamp; nothing shows until the lamp is lit */
@@ -1351,8 +1406,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
-  gap: calc(6 * var(--k));
+  gap: calc(5 * var(--k));
   text-align: center;
+  pointer-events: none;
 }
 
 .cl:not(.is-lit) .cl-body [data-r] {
@@ -1370,7 +1426,7 @@
 }
 
 .cl-line {
-  font: 400 calc(27 * var(--k)) / 1.18 var(--display);
+  font: 400 calc(24.5 * var(--k)) / 1.18 var(--display);
   color: #f6d38a;
   text-shadow: 0 2px 12px #0b062a;
 }
@@ -1460,22 +1516,23 @@
   display: grid;
   justify-items: center;
   gap: calc(3 * var(--k));
-  margin-top: calc(7 * var(--k));
-  font-size: calc(15 * var(--k));
+  margin-top: calc(6 * var(--k));
+  font-size: calc(14 * var(--k));
   line-height: 1.3;
   color: #fff3dc;
 }
 
 .cl-names span {
   text-align: center;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .cl-pair {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: calc(9 * var(--k));
+  gap: calc(8 * var(--k));
 }
 
 .cl-pair b {
@@ -1498,9 +1555,9 @@
 
 .cl-side {
   display: grid;
-  gap: calc(6 * var(--k));
+  gap: calc(5 * var(--k));
   font-size: calc(11.5 * var(--k));
-  line-height: 1.38;
+  line-height: 1.34;
   color: #f3e6cc;
 }
 
@@ -1513,6 +1570,7 @@
 .cl-side a {
   color: #ffd98a;
   text-underline-offset: 3px;
+  pointer-events: auto;
 }
 
 .cl-side .shloka {
@@ -1523,7 +1581,9 @@
 }
 
 @container (min-aspect-ratio: 1/1) {
-  .cl {
+  .cl,
+  :lang(bn) .cl,
+  :lang(hi) .cl {
     --aw: calc(100cqh * 1064 / 1800);
     --ah: 100cqh;
     --f: calc(100cqh / 1800);
@@ -1587,5 +1647,12 @@
 
 .cl-warm {
   opacity: .001;
-  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene.is-live .cl:not(.is-lit) .cl-lamp::before,
+  .scene.is-live .cl.is-lit .cl-flame img,
+  .scene.is-live .cl.is-lit .cl-niche {
+    animation: none;
+  }
 }
