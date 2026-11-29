@@ -6,6 +6,7 @@ import { useArches } from './ornaments.js'
 import { SCENES } from '../scenes/scenes.js'
 import { artUrl } from '../art/index.js'
 import roses from '../opening/roses-corner.webp'
+import garlandH from '../opening/garland-h.webp'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -134,7 +135,7 @@ export function Events({ c, lang }) {
         gsap.fromTo(ev,
           { z: -760, rotateX: 38, y: 190, autoAlpha: 0, transformOrigin: '50% 100%' },
           { z: 0, rotateX: 0, y: 0, autoAlpha: 1, ease: 'power2.out',
-            scrollTrigger: { trigger: ev.parentElement, scroller, start: `top ${102 - k * 5}%`, end: `top ${52 - k * 5}%`, scrub: 1 },
+            scrollTrigger: { trigger: ev.parentElement, scroller, start: `top ${100 - k * 4}%`, end: `top ${66 - k * 4}%`, scrub: 0.45 },
             // the card has landed: its scenery may start (once it is also on screen)
             onUpdate() {
               const down = this.progress() > 0.92
@@ -195,7 +196,15 @@ export function Timeline({ c, lang }) {
     const pos = (el) => el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
     const cap = () => pos(root.current) + root.current.offsetHeight - scroller.clientHeight - 2
     const line = (el) => pos(el) - scroller.clientHeight * 0.62
+    const seam = root.current.previousElementSibling
+    const garland = seam?.querySelector('.sch-garland')
     const ctx = gsap.context(() => {
+      if (garland) {
+        gsap.fromTo(garland, { clipPath: 'inset(0% 50% 0% 50%)' }, {
+          clipPath: 'inset(0% 0% 0% 0%)', ease: 'power1.out',
+          scrollTrigger: { trigger: root.current, scroller, start: 'top 92%', end: 'top 42%', scrub: 0.9 },
+        })
+      }
       // as on the red-rose card: the rose strings unroll down from the frieze with the scroll as the page comes in
       gsap.fromTo('.sch-strand', { clipPath: 'inset(0% 0% 100% 0%)' }, {
         clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', stagger: 0.08,
@@ -229,13 +238,22 @@ export function Timeline({ c, lang }) {
     const again = () => { clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 150) }
     const ro = new ResizeObserver(again)
     ro.observe(root.current)
-    if (root.current.previousElementSibling) ro.observe(root.current.previousElementSibling)
+    const prev = document.getElementById('ceremonies')
+    if (prev) ro.observe(prev)
     document.fonts?.ready.then(again)
     return () => { clearTimeout(t); ro.disconnect() }
   }, [lang])
 
   return (
-    <section className="sch sch-maroon sch-night" id="before" ref={root}>
+    <>
+      <div className="sch-seam" aria-hidden="true">
+        <div className="sch-garland">
+          <i className="sch-garland__wing sch-garland__wing--l" />
+          <img className="sch-garland__center" src={garlandH} alt="" loading="lazy" decoding="async" />
+          <i className="sch-garland__wing sch-garland__wing--r" />
+        </div>
+      </div>
+      <section className="sch sch-maroon sch-night" id="before" ref={root}>
       <div className="sch-frieze" aria-hidden="true" />
       <Edge />
       <Deco at="bl" />
@@ -271,5 +289,6 @@ export function Timeline({ c, lang }) {
       </ol>
       <i className="sch-end" aria-hidden="true" />
     </section>
+    </>
   )
 }

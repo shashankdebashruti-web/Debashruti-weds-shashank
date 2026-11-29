@@ -21,6 +21,7 @@ export default function Gate({ c, lang, langs, names, setLang }) {
 
   useLayoutEffect(() => {
     if (still()) return
+    const idles = []
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ delay: 0.15 })
       tl.from('.g-garland', { yPercent: -100, duration: 1, ease: 'power3.out' }, 0)
@@ -33,14 +34,21 @@ export default function Gate({ c, lang, langs, names, setLang }) {
       tl.from('.g-title span', { y: 14, autoAlpha: 0, duration: 0.7, stagger: 0.18, ease: 'power2.out' }, 1.1)
       tl.from('.g-bed-l', { xPercent: -110, duration: 1.3, ease: 'power3.out' }, 1.1)
       tl.from('.g-bed-r', { xPercent: 110, duration: 1.3, ease: 'power3.out' }, 1.25)
-      gsap.to('.g-mala', { rotation: 1.2, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 1.6, stagger: 0.7 })
       tl.from(['.g-ganesh', '.g-inv', '.g-names', '.g-date'], { y: 14, autoAlpha: 0, duration: 0.8, stagger: 0.15, ease: 'power2.out' }, 1.4)
       tl.from('.g-langs', { autoAlpha: 0, duration: 0.8 }, 2)
       tl.from('.g-alp', { autoAlpha: 0, duration: 1.6 }, 0.8)
-      gsap.to('.g-alp img', { rotation: 360, duration: 80, ease: 'none', repeat: -1 })
-      gsap.to('.g-ring', { rotation: 360, duration: 120, ease: 'none', repeat: -1 })
+      idles.push(
+        gsap.to('.g-mala', { rotation: 1.2, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 1.6, stagger: 0.7 }),
+        gsap.to('.g-alp img', { rotation: 360, duration: 80, ease: 'none', repeat: -1 }),
+        gsap.to('.g-ring', { rotation: 360, duration: 120, ease: 'none', repeat: -1 }),
+      )
     }, root)
-    return () => ctx.revert()
+    // pause the spinning rings/alponas and swaying malas once #cover scrolls off screen
+    const io = new IntersectionObserver(([e]) => idles.forEach((tw) => (e.isIntersecting ? tw.play() : tw.pause())), {
+      root: root.current?.closest('.reel') || null, threshold: 0.05,
+    })
+    if (root.current) io.observe(root.current)
+    return () => { io.disconnect(); ctx.revert() }
   }, [])
 
   // the opening, scrubbed by the guest's scroll: the sindoor spreads (a resting point once the screen is red),
@@ -71,8 +79,8 @@ export default function Gate({ c, lang, langs, names, setLang }) {
       .to($$('.g-alp'), { autoAlpha: 0, duration: 0.8 }, 0.2)
       .to($$('.g-names, .g-weds'), { color: '#f1cf7c', duration: 0.5 }, 0.8)
       .to($$('.g-inv, .g-date'), { color: '#fff1d6', duration: 0.5 }, 0.8)
-      // the maroon Ganesh mark and the scroll word turn gold on the red
-      .fromTo($('.g-ganesh'), { filter: 'brightness(1) sepia(0) saturate(1)' }, { filter: 'brightness(2.6) sepia(1) saturate(1.6)', duration: 0.5, immediateRender: false }, 0.8)
+      // the maroon Ganesh mark snaps to gold once flooded instead of scrubbing a 3-stage CSS filter per frame
+      .set($('.g-ganesh'), { filter: 'brightness(2.6) sepia(1) saturate(1.6)' }, 1.1)
       .fromTo(document.querySelectorAll('.scroll-mark'), { '--mark-cover': '#8a1430' }, { '--mark-cover': '#f6d38a', duration: 0.5, immediateRender: false }, 0.8)
       .to($('.g-seal'), { scale: 1.08, duration: 1.6, ease: 'power1.inOut' }, 0.2)
       .addLabel('rest-red', 1.9)

@@ -5,13 +5,13 @@ import { gsap } from 'gsap'
 export function playDate(tl, root) {
   const $ = (s) => root.querySelector(s)
   const $$ = (s) => [...root.querySelectorAll(s)]
-  tl.fromTo('.dt-glow', { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 1.6, ease: 'power2.out' }, 0)
-    .fromTo($('.dt-arch'), { autoAlpha: 0, scale: 1.04 }, { autoAlpha: 1, scale: 1, duration: 1.3, ease: 'power2.out' }, 0)
-    .fromTo($('.dt-ledge'), { yPercent: 100 }, { yPercent: 0, duration: 1.1, ease: 'power3.out' }, 0.2)
-    .fromTo($('.dt-title'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 0.4)
-    .fromTo($('.dt-orn'), { autoAlpha: 0, scaleX: 0.2 }, { autoAlpha: 1, scaleX: 1, duration: 0.8, ease: 'power2.out' }, 0.7)
-    .fromTo($('.dt-hint'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power1.out' }, 1.0)
-    .fromTo($$('.dt-col'), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.14 }, 1.3)
+  tl.fromTo('.dt-glow', { autoAlpha: 0, scale: 0.85 }, { autoAlpha: 1, scale: 1, duration: 0.8, ease: 'power2.out' }, 0)
+    .fromTo($('.dt-arch'), { autoAlpha: 0, scale: 1.03 }, { autoAlpha: 1, scale: 1, duration: 0.7, ease: 'power2.out' }, 0)
+    .fromTo($('.dt-ledge'), { yPercent: 100 }, { yPercent: 0, duration: 0.6, ease: 'power3.out' }, 0.1)
+    .fromTo($('.dt-title'), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0.2)
+    .fromTo($('.dt-orn'), { autoAlpha: 0, scaleX: 0.2 }, { autoAlpha: 1, scaleX: 1, duration: 0.45, ease: 'power2.out' }, 0.35)
+    .fromTo($('.dt-hint'), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power1.out' }, 0.45)
+    .fromTo($$('.dt-col'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'back.out(1.6)', stagger: 0.08 }, 0.55)
 }
 
 // while the page is on screen: the light breathes, the glints twinkle

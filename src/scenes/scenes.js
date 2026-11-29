@@ -92,16 +92,16 @@ export const SCENES = [
       ...flowers('flowers-yellow', 17),
     ],
     play(tl, q, root) {
-      rise(tl, q, ['mountains-t', 'mountains-w'], 0, 1.3)
-      rise(tl, q, ['victoria-t', 'victoria-w', 'steel-t', 'steel-w'], 0.12, 1.2)
-      rise(tl, q, ['howrah-t', 'howrah-w', 'school-t', 'school-w', 'diamond-t', 'diamond-w'], 0.22, 1.2)
-      rise(tl, q, ['trees-t', 'trees-w'], 0.2, 1.1)
-      for (const id of ['river-t', 'river-w', 'boat-a-t', 'boat-b-t', 'boat-a-w', 'boat-b-w']) slide(tl, q, id, 'down', 0.3, 1.0)
-      for (const id of ['road-t', 'road-w', 'lamp-1-t', 'lamp-2-t', 'lamp-1-w', 'lamp-2-w', 'lamp-3-w', 'tram-t', 'tram-w', 'taxi-t', 'wheel-r-t', 'wheel-f-t', 'taxi-w', 'wheel-r-w', 'wheel-f-w']) slide(tl, q, id, 'down', 0.4, 1.0)
-      for (const id of ['railing-t', 'railing-w']) slide(tl, q, id, 'down', 0.5, 0.95)
-      slide(tl, q, 'hero-groom', 'left', 1.5, 1.1)
-      slide(tl, q, 'hero-bride', 'right', 1.5, 1.1)
-      lines(tl, root, 3, { step: 0.55 })
+      rise(tl, q, ['mountains-t', 'mountains-w'], 0, 0.65)
+      rise(tl, q, ['victoria-t', 'victoria-w', 'steel-t', 'steel-w'], 0.06, 0.6)
+      rise(tl, q, ['howrah-t', 'howrah-w', 'school-t', 'school-w', 'diamond-t', 'diamond-w'], 0.1, 0.6)
+      rise(tl, q, ['trees-t', 'trees-w'], 0.1, 0.55)
+      for (const id of ['river-t', 'river-w', 'boat-a-t', 'boat-b-t', 'boat-a-w', 'boat-b-w']) slide(tl, q, id, 'down', 0.14, 0.55)
+      for (const id of ['road-t', 'road-w', 'lamp-1-t', 'lamp-2-t', 'lamp-1-w', 'lamp-2-w', 'lamp-3-w', 'tram-t', 'tram-w', 'taxi-t', 'wheel-r-t', 'wheel-f-t', 'taxi-w', 'wheel-r-w', 'wheel-f-w']) slide(tl, q, id, 'down', 0.2, 0.55)
+      for (const id of ['railing-t', 'railing-w']) slide(tl, q, id, 'down', 0.24, 0.5)
+      slide(tl, q, 'hero-groom', 'left', 0.35, 0.65)
+      slide(tl, q, 'hero-bride', 'right', 0.35, 0.65)
+      lines(tl, root, 0.5, { step: 0.16 })
     },
     idle: (q) => [
       idle.glow(q, 'sun-t', 3.6), idle.glow(q, 'sun-w', 3.6),
@@ -146,10 +146,10 @@ export const SCENES = [
       ...foliage(), ...flowers('flowers-white'),
     ],
     play(tl, q, root) {
-      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.2, 1)
-      slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.3, 1.2)
-      slide(tl, q, 'briddhi-family', 'down', 0.9, 1.1)
-      lines(tl, root, 2.5)
+      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.05, 0.55)
+      slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.1, 0.6)
+      slide(tl, q, 'briddhi-family', 'down', 0.25, 0.6)
+      lines(tl, root, 0.45)
     },
     idle: (q) => [...cloudIdle(q), ...petals(q), ...leaves(q), idle.breathe(q, 'briddhi-family')],
   },
@@ -163,11 +163,11 @@ export const SCENES = [
       ...flowers('flowers-yellow'),
     ],
     play(tl, q, root) {
-      slide(tl, q, 'tilak-madwa', 'down', 0.2, 1.2)
-      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.5, 1)
-      slide(tl, q, 'tilak-groom', 'right', 1.3, 0.95)
-      slide(tl, q, 'tilak-elder', 'left', 1.5, 0.95)
-      lines(tl, root, 2.7)
+      slide(tl, q, 'tilak-madwa', 'down', 0.05, 0.6)
+      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.15, 0.55)
+      slide(tl, q, 'tilak-groom', 'right', 0.28, 0.6)
+      slide(tl, q, 'tilak-elder', 'left', 0.34, 0.6)
+      lines(tl, root, 0.45)
     },
     idle: (q) => [...cloudIdle(q), ...petals(q), idle.lean(q, 'tilak-elder', 1, 1.6), idle.breathe(q, 'tilak-groom')],
   },
@@ -183,10 +183,10 @@ export const SCENES = [
       ...foliage(7), ...flowers('flowers-white').map((f) => ({ ...f, y: -90 })),
     ],
     play(tl, q, root) {
-      slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.3, 1.3)
-      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.4, 1)
-      slide(tl, q, 'mehendi-couple', 'right', 1.1, 1.2)
-      lines(tl, root, 2.7)
+      slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.05, 0.6)
+      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.1, 0.55)
+      slide(tl, q, 'mehendi-couple', 'right', 0.25, 0.65)
+      lines(tl, root, 0.45)
     },
     idle: (q) => [...cloudIdle(q), ...petals(q), ...leaves(q), idle.breathe(q, 'mehendi-couple')],
   },
@@ -199,10 +199,10 @@ export const SCENES = [
       ...foliage(), ...flowers('flowers-white'),
     ],
     play(tl, q, root) {
-      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.2, 1)
-      slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.4, 1.2)
-      slide(tl, q, 'aibur-family', 'right', 1, 1.2)
-      lines(tl, root, 3)
+      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.05, 0.55)
+      slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.1, 0.6)
+      slide(tl, q, 'aibur-family', 'right', 0.25, 0.65)
+      lines(tl, root, 0.45)
     },
     idle: (q) => [...cloudIdle(q), ...petals(q), ...leaves(q), idle.breathe(q, 'aibur-family')],
   },
@@ -221,12 +221,12 @@ export const SCENES = [
       ...foliage(), ...flowers('flowers-yellow'),
     ],
     play(tl, q, root) {
-      slide(tl, q, ['drape-l-t', 'drape-l-w'], 'left', 0.2, 1.2)
-      slide(tl, q, ['drape-r-t', 'drape-r-w'], 'right', 0.2, 1.2)
-      slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.4, 1.2)
-      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.4, 1)
-      for (const id of ['haldi-couple', 'haldi-arm', 'haldi-cuff']) slide(tl, q, id, 'right', 1, 1.2)
-      lines(tl, root, 2.6)
+      slide(tl, q, ['drape-l-t', 'drape-l-w'], 'left', 0.05, 0.6)
+      slide(tl, q, ['drape-r-t', 'drape-r-w'], 'right', 0.05, 0.6)
+      slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.1, 0.6)
+      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.1, 0.55)
+      for (const id of ['haldi-couple', 'haldi-arm', 'haldi-cuff']) slide(tl, q, id, 'right', 0.25, 0.65)
+      lines(tl, root, 0.45)
     },
     idle: (q) => [...cloudIdle(q), ...petals(q), ...leaves(q), ...['haldi-couple', 'haldi-arm', 'haldi-cuff'].map((id) => idle.breathe(q, id)), idle.haldi(q, 'haldi-arm')],
   },
@@ -251,14 +251,14 @@ export const SCENES = [
       ...flowers('flowers-white'),
     ],
     play(tl, q, root) {
-      rise(tl, q, ['garden-w', 'garden-t'], 0.2, 1.8)
-      slide(tl, q, 'sangeet-music', 'left', 0.6, 1.1)
-      slide(tl, q, ['candle-l'], 'left', 0.1, 1.1)
-      slide(tl, q, ['candle-r'], 'right', 0.1, 1.1)
-      slide(tl, q, 'sangeet-bride', 'right', 0.3, 1.3)
-      slide(tl, q, 'sangeet-groom', 'left', 0.5, 1.3)
-      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.1, 1.2)
-      lines(tl, root, 2.7)
+      rise(tl, q, ['garden-w', 'garden-t'], 0.05, 0.75)
+      slide(tl, q, 'sangeet-music', 'left', 0.2, 0.6)
+      slide(tl, q, ['candle-l'], 'left', 0.05, 0.55)
+      slide(tl, q, ['candle-r'], 'right', 0.05, 0.55)
+      slide(tl, q, 'sangeet-bride', 'right', 0.15, 0.65)
+      slide(tl, q, 'sangeet-groom', 'left', 0.22, 0.65)
+      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.05, 0.55)
+      lines(tl, root, 0.45)
     },
     idle: (q) => [...petals(q), idle.lean(q, 'sangeet-groom', 2.2, 0.75), idle.lean(q, 'sangeet-bride', -2.2, 0.75)],
   },
@@ -295,17 +295,17 @@ export const SCENES = [
       ...flowers('flowers-yellow'),
     ],
     play(tl, q, root) {
-      slide(tl, q, 'wedding-hanging', 'up', 0, 1.1)
-      rise(tl, q, ['city-w', 'city-t', 'bushes-t'], 0.2, 1.8)
-      slide(tl, q, ['drape-l-t', 'drape-l-w'], 'left', 0.2, 1.2)
-      slide(tl, q, ['drape-r-t', 'drape-r-w'], 'right', 0.2, 1.2)
-      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.2, 1)
-      slide(tl, q, 'banana-l', 'left', 0.4, 1.1)
-      slide(tl, q, 'banana-r', 'right', 0.4, 1.1)
-      slide(tl, q, ['wedding-mandap'], 'up', 0.3, 1.2)
-      slide(tl, q, ['wedding-agni-kund', 'agni-flame-a', 'agni-flame-b'], 'down', 0.65, 1.1)
-      slide(tl, q, ['pheras-f', 'pheras-b'], 'down', 0.8, 1.2)
-      lines(tl, root, 2.8)
+      slide(tl, q, 'wedding-hanging', 'up', 0, 0.55)
+      rise(tl, q, ['city-w', 'city-t', 'bushes-t'], 0.05, 0.75)
+      slide(tl, q, ['drape-l-t', 'drape-l-w'], 'left', 0.05, 0.6)
+      slide(tl, q, ['drape-r-t', 'drape-r-w'], 'right', 0.05, 0.6)
+      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.05, 0.55)
+      slide(tl, q, 'banana-l', 'left', 0.15, 0.55)
+      slide(tl, q, 'banana-r', 'right', 0.15, 0.55)
+      slide(tl, q, ['wedding-mandap'], 'up', 0.1, 0.6)
+      slide(tl, q, ['wedding-agni-kund', 'agni-flame-a', 'agni-flame-b'], 'down', 0.25, 0.55)
+      slide(tl, q, ['pheras-f', 'pheras-b'], 'down', 0.3, 0.65)
+      lines(tl, root, 0.45)
     },
     idle: (q) => [...cloudIdle(q), ...petals(q), ...drapes(q), idle.sway(q, 'banana-l', 1, 3.4, '50% 100%'), idle.sway(q, 'banana-r', 1, 3.8, '50% 100%'), idle.fire(q, 'agni-flame-a', 'agni-flame-b'), idle.pheras(q, 'pheras-f', 'pheras-b', 22, 5.5)],
   },
@@ -328,15 +328,15 @@ export const SCENES = [
       ...flowers('flowers-white'),
     ],
     play(tl, q, root) {
-      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.3, 1)
-      slide(tl, q, 'reception-hanging', 'up', 0, 1.1)
-      slide(tl, q, 'reception-drape', 'up', 0.2, 1.2)
-      slide(tl, q, 'urn-l', 'left', 0.4, 1.1)
-      slide(tl, q, 'urn-r', 'right', 0.4, 1.1)
-      slide(tl, q, 'reception-bride', 'right', 0.8, 1.1)
-      slide(tl, q, 'reception-groom', 'left', 1, 1.1)
-      slide(tl, q, 'reception-table', 'down', 1.6, 0.9)
-      lines(tl, root, 2.7)
+      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.08, 0.55)
+      slide(tl, q, 'reception-hanging', 'up', 0, 0.55)
+      slide(tl, q, 'reception-drape', 'up', 0.08, 0.6)
+      slide(tl, q, 'urn-l', 'left', 0.15, 0.55)
+      slide(tl, q, 'urn-r', 'right', 0.15, 0.55)
+      slide(tl, q, 'reception-bride', 'right', 0.25, 0.6)
+      slide(tl, q, 'reception-groom', 'left', 0.3, 0.6)
+      slide(tl, q, 'reception-table', 'down', 0.4, 0.55)
+      lines(tl, root, 0.45)
     },
     idle: (q) => [...petals(q), idle.breathe(q, 'reception-groom'), idle.lean(q, 'reception-bride', -0.7, 2)],
   },

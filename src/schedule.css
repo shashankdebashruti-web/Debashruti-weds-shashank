@@ -71,6 +71,17 @@
 .sch-strand--r { right: clamp(10px, 2.4vw, 46px); animation-delay: -3.5s; }
 @keyframes schSway { 0%, 100% { rotate: -.5deg; } 50% { rotate: .5deg; } }
 
+/* Madhubani floral garland straddling the border above "Before the Wedding", spreading from center to both sides */
+.sch-seam { position: relative; z-index: 6; height: 0; pointer-events: none; }
+.sch-garland { position: absolute; left: 0; right: 0; top: 18px; translate: 0 -50%; height: clamp(86px, 14vw, 134px); display: flex; align-items: center; justify-content: center; overflow: hidden; filter: drop-shadow(0 8px 14px rgba(15, 1, 4, .44)); will-change: clip-path; }
+.sch-garland__center { position: relative; z-index: 1; flex: none; height: 100%; width: auto; max-width: none; display: block; margin: 0 -16px; }
+.sch-garland__wing { flex: 1 1 0; height: 100%; background: url('./opening/garland-h-tile.webp') 0 50% / auto 100% repeat-x; }
+.sch-garland__wing--l { transform: scaleX(-1); }
+@media (max-width: 520px) {
+  .sch-garland__wing { display: none; }
+  .sch-garland__center { width: 103%; height: auto; margin: 0; }
+}
+
 /* section titles */
 .sch-head { position: relative; z-index: 5; text-align: center; max-width: 960px; margin: 0 auto clamp(54px, 7vw, 96px); display: flex; flex-direction: column; align-items: center; }
 .sch-head__kicker { display: inline-flex; align-items: center; gap: 16px; font-family: var(--f-caps); font-size: 12px; font-weight: 600; letter-spacing: .36em; text-transform: uppercase; color: var(--gold-300); }
@@ -94,7 +105,15 @@
 .sch-arch .arch__inner { position: relative; height: 100%; display: flex; flex-direction: column; flex: 1; overflow: hidden; background: linear-gradient(180deg, #fffcf4, #f7ebd2); color: var(--text); box-shadow: 0 0 0 var(--bleed) #f9efd9; }
 /* the cusped shoulders bulge outside the box, so once the outline clips it the picture and the paper run under them */
 .sch-arch .arch__inner[style*='clip-path'] { overflow: visible; }
-.sch-arch .arch__frame { position: absolute; z-index: 2; overflow: visible; pointer-events: none; filter: drop-shadow(0 22px 30px rgba(15, 1, 4, .45)); }
+.sch-arch .arch__frame { position: absolute; z-index: 2; overflow: visible; pointer-events: none; }
+@media (min-width: 901px) {
+  .sch-arch .arch__frame { filter: drop-shadow(0 18px 26px rgba(15, 1, 4, .4)); }
+}
+@media (max-width: 900px) {
+  .sch-deco img,
+  .sch-strand,
+  .sch-garland { filter: none; }
+}
 .ev__media { position: relative; margin: 0 calc(-1 * var(--bleed)); aspect-ratio: 1080 / 1120; flex-shrink: 0; overflow: hidden; isolation: isolate; transform: translateZ(0); background: radial-gradient(circle at 50% 38%, #6e1525, #2a0911 76%); }
 .ev__media::after { content: ''; position: absolute; z-index: 30; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #8a6326, #f1d796, #b4873c, #f1d796, #8a6326); }
 .ev__body { padding: 20px 16px 24px; min-height: clamp(116px, 11vw, 150px); text-align: center; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }

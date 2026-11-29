@@ -83,7 +83,7 @@ export function playInvitation(tl, root) {
 export function idleInvitation(q) {
   const room = q('iv-decor')
   if (!room) return []
-  const $ = (s) => [...room.querySelectorAll(s)]
+  const $ = (s) => [...room.querySelectorAll(s)].filter((el) => getComputedStyle(el.closest('.iv-alpona') || el).display !== 'none')
   return [
     ...$('.iv-alpona-art').map((a, i) => gsap.to(a, { rotation: i ? -360 : 360, duration: 120, ease: 'none', repeat: -1 })),
     gsap.fromTo(room.querySelector('.iv-chand'), { rotation: -0.8 }, { rotation: 0.8, duration: 3.5, yoyo: true, repeat: -1, ease: 'sine.inOut' }),

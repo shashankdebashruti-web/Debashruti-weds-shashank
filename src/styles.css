@@ -19,9 +19,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .reel { height: 100svh; overflow: hidden auto; scroll-snap-type: y mandatory; overscroll-behavior: none; scrollbar-width: none; }
 .reel.is-free { scroll-snap-type: y proximity; }
 .reel::-webkit-scrollbar { display: none; }
-.scene { position: relative; height: 100svh; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; contain: paint;
-  /* scenes off the screen are not drawn at all, so a phone only works on the one in view */
-  content-visibility: auto; contain-intrinsic-size: auto 100svh; }
+.scene { position: relative; height: 100svh; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; contain: layout paint; }
 .ghost { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
 .stage { position: absolute; inset: 0; container-type: size; }
 /* 1 unit = 1/1080 of the film's width, or of its height on wide screens */

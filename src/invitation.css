@@ -165,6 +165,12 @@
 }
 
 @container (max-aspect-ratio: 1/1) {
+  .iv-drape,
+  .iv-tassel,
+  .iv-chand {
+    filter: none;
+  }
+
   .iv-chand {
     width: 74px;
     margin-left: -37px;

@@ -6,6 +6,7 @@ import Gate from './components/Gate.jsx'
 import { Events, Timeline, FRAMED } from './components/Schedule.jsx'
 import { Hero, Family, DatePage, EventWords, Closing } from './components/Words.jsx'
 import { SCENES } from './scenes/scenes.js'
+import { artUrl } from './art/index.js'
 import en from './content/en.js'
 import hi from './content/hi.js'
 import bn from './content/bn.js'
@@ -103,6 +104,35 @@ export default function App() {
       window.removeEventListener('resize', queue)
     }
   }, [open])
+
+  // preload and decode artwork for upcoming scenes ahead of scroll so fast swiping never catches blank pages
+  useEffect(() => {
+    const cache = window.__preloadedArt || (window.__preloadedArt = new Set())
+    const warm = (url) => {
+      if (!url || cache.has(url)) return
+      cache.add(url)
+      const img = new Image()
+      img.src = url
+      img.decode?.().catch(() => {})
+    }
+    const wide = window.innerWidth >= window.innerHeight
+    const order = [REEL[at], REEL[at + 1], REEL[at + 2], REEL[at + 3], ...SCENES].filter(Boolean)
+    let dead = false
+    const run = () => {
+      if (dead) return
+      for (const s of order) {
+        if (s.stars) warm(artUrl('sky-sparkle-tile'))
+        for (const l of s.layers || []) {
+          if (wide ? l.id.endsWith('-t') : (l.id.endsWith('-w') || l.id === 'sangeet-music')) continue
+          const name = l.art || l.id
+          warm(artUrl(name))
+          if (l.kind === 'person') ['', 2, 3, 4].forEach((n) => warm(artUrl(`${name}-blink${n}`)))
+        }
+      }
+    }
+    const id = window.requestIdleCallback ? requestIdleCallback(run, { timeout: 600 }) : setTimeout(run, 120)
+    return () => { dead = true; window.cancelIdleCallback ? cancelIdleCallback(id) : clearTimeout(id) }
+  }, [at])
 
   // while the cover fills the screen, the scroll word wears the cover's maroon instead of white
   useEffect(() => {
