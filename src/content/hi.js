@@ -6,6 +6,8 @@ export default {
   schedule: { kicker: '२५ और २६ जनवरी २०२७', title: 'कार्यक्रम', beforeKicker: 'शादी से पहले, घर पर', before: 'शादी से पहले' },
   family: {
     title: 'निमंत्रण पत्र',
+    tapOpen: 'खोलने के लिए छुएँ',
+    tapNext: 'अगले पृष्ठ के लिए छुएँ',
     request: ['बड़ों के आशीर्वाद से आप सादर आमंत्रित हैं', 'इनके शुभ विवाह में'],
     groom: 'चि. शशांक प्रसाद',
     groomLines: [

@@ -1,22 +1,16 @@
 import { gsap } from 'gsap'
 
-// The invitation card turns with the guest's own swipe, wheel or arrow keys, the way a scroll would,
-// but its section stays one screen tall like every other scene. (A section several screens tall,
-// pinned inside the snapping reel, stuttered and stuck on phones.)
-// While the finger moves, the card moves with it; on release it glides on to the next resting point:
-// the card out of the envelope and facing you, then each page turned. Once the last page is down,
-// the page scrolls on as usual.
-const PER_SCREEN = 2.4 // seconds of the card per screen height of finger travel
+// The opening cover (#cover, Gate.jsx) scrubs continuously with the guest's scroll/swipe/wheel/keys,
+// resting at every `rest` label. Once scrolled to the closed doors, a tap opens them onto #hero.
+const PER_SCREEN = 2.4 // seconds per screen height of finger travel
 const clamp = gsap.utils.clamp(0, 1)
 
 export function drive(t, el) {
   const sc = el.closest('.reel')
   const dur = t.duration()
-  // resting points, as progress: the start, every `rest` label in the timeline, the end
   const rests = [...new Set([0, ...Object.entries(t.labels).filter(([k]) => k.startsWith('rest')).map(([, v]) => v / dur), 1])].sort((a, b) => a - b)
   const aligned = () => Math.abs(sc.scrollTop - el.offsetTop) < 10
   const open = () => t.progress() > 0.999 && el.dataset.lock !== 'door'
-  // the card takes the guest's touches while it fills the screen so both forward and backward swipes turn its pages
   const grab = () => el.classList.toggle('grab', aligned())
   let tw = null
 
@@ -26,7 +20,6 @@ export function drive(t, el) {
     return tw
   }
   const scrub = (p) => to(clamp(p), 0.28, 'power3.out')
-  // glide to the next resting point in the swipe's direction (or back to the nearest one)
   const settle = (dir, speed = 1.8) => {
     const p = t.progress()
     const r = dir > 0 ? rests.find((x) => x > p + 1e-4) ?? 1
@@ -38,7 +31,6 @@ export function drive(t, el) {
   const back = () => { const prev = el.previousElementSibling; if (prev) sc.scrollTo({ top: prev.offsetTop, behavior: 'smooth' }) }
   const next = () => { const nxt = el.nextElementSibling; if (nxt) sc.scrollTo({ top: nxt.offsetTop, behavior: 'smooth' }) }
 
-  // touch
   let y0 = 0; let y = 0; let p0 = 0; let v = 0; let ts = 0; let mine = false
   const start = (e) => {
     mine = e.touches.length === 1 && el.classList.contains('grab')
@@ -51,7 +43,6 @@ export function drive(t, el) {
     e.preventDefault()
     const ny = e.touches[0].clientY
     v = 0.7 * v + 0.3 * ((y - ny) / Math.max(1, e.timeStamp - ts)); y = ny; ts = e.timeStamp
-    // pulling past either end (closed envelope or last page): release cleanly to the neighbor scene on finger lift
     const dy = y0 - y
     if ((p0 <= 0.001 && dy < 0) || (p0 >= 0.999 && dy > 0)) return
     scrub(p0 + step(dy))
@@ -60,13 +51,12 @@ export function drive(t, el) {
     if (!mine) return
     mine = false
     const dy = y0 - y
-    if (Math.abs(dy) < 8) return // a tap
+    if (Math.abs(dy) < 8) return
     if (p0 <= 0.001 && dy < -40) { back(); return }
     if (p0 >= 0.999 && dy > 40 && el.dataset.lock !== 'door') { next(); return }
     settle(Math.sign(dy + v * 120))
   }
 
-  // wheel and trackpad: one gesture is a run of events less than 200 ms apart
   let wheel = 0; let quiet = 0; let wp0 = 0; let wAll = 0
   const onWheel = (e) => {
     const fresh = e.timeStamp - wheel > 200
@@ -89,7 +79,6 @@ export function drive(t, el) {
     settle(dir)
   }
 
-  // after the guest has gone back above the card, it is a closed envelope again
   const onScroll = () => {
     if (sc.scrollTop <= el.offsetTop - el.clientHeight + 2 && t.progress() > 0) { gsap.killTweensOf(t); t.progress(0) }
     grab()
@@ -106,16 +95,15 @@ export function drive(t, el) {
   grab()
 
   return {
-    // autoplay: the card at its own pace, a breath at every resting point, then `done`
     run(done) {
       let wait = null
-      const next = () => {
+      const nextStep = () => {
         if (open()) { done(); return }
         const p = t.progress()
         const r = rests.find((x) => x > p + 1e-4) ?? 1
-        to(r, (r - p) * dur, 'none').eventCallback('onComplete', () => { grab(); wait = gsap.delayedCall(r < 1 ? 1.1 : 0, next) })
+        to(r, (r - p) * dur, 'none').eventCallback('onComplete', () => { grab(); wait = gsap.delayedCall(r < 1 ? 1.1 : 0, nextStep) })
       }
-      wait = gsap.delayedCall(0.6, next)
+      wait = gsap.delayedCall(0.6, nextStep)
       return () => { wait?.kill(); if (tw?.vars.ease === 'none') tw.kill() }
     },
     off() {
@@ -126,6 +114,169 @@ export function drive(t, el) {
       el.removeEventListener('touchmove', move)
       el.removeEventListener('touchend', end)
       el.removeEventListener('touchcancel', end)
+      el.removeEventListener('wheel', onWheel)
+      window.removeEventListener('keydown', onKey)
+      sc.removeEventListener('scroll', onScroll)
+      sc.removeEventListener('scrollend', onScroll)
+    },
+  }
+}
+
+// Tap-driven invitation card (#family ONLY): each tap advances cleanly to the next resting point
+// (closed envelope -> cover facing you -> each page turn -> final page).
+// While the card still has unread pages, downward scroll is paused and the "Tap" prompt guides the guest;
+// once the final page rests open, the card releases scroll and the bottom "SCROLL" watermark pops up.
+export function driveTap(t, el) {
+  const sc = el.closest('.reel')
+  const dur = t.duration()
+  // resting points, as progress: 0 (closed envelope), rest-out (cover open), each rest-<i> page, 1 (final page)
+  const rests = [...new Set([0, ...Object.entries(t.labels).filter(([k]) => k.startsWith('rest')).map(([, v]) => v / dur), 1])].sort((a, b) => a - b)
+  const aligned = () => Math.abs(sc.scrollTop - el.offsetTop) < 30 || (el.classList.contains('is-live') && Math.abs(sc.scrollTop - el.offsetTop) < el.clientHeight * 0.35)
+  const open = () => t.progress() > 0.999 && el.dataset.lock !== 'door'
+  let tw = null
+  let targetP = t.progress()
+
+  const stageOf = (p) => (p <= 0.001 ? 'closed' : p >= 0.999 ? 'done' : 'pages')
+  const emit = (p = t.progress()) => {
+    const done = p >= 0.999
+    const stage = stageOf(p)
+    el.dataset.invStage = stage
+    el.classList.toggle('grab', aligned() && !done)
+    el.dispatchEvent(new CustomEvent('card-state', { detail: { done, stage }, bubbles: true }))
+  }
+  const pulseHint = () => {
+    const h = el.querySelector('.inv-hint')
+    if (!h || open()) return
+    gsap.fromTo(h, { scale: 1 }, { scale: 1.09, duration: 0.18, yoyo: true, repeat: 1, ease: 'power1.out' })
+  }
+
+  const to = (p, duration, ease) => {
+    targetP = p
+    el.dataset.back = p < t.progress() ? '1' : '0'
+    tw = gsap.to(t, {
+      progress: p,
+      duration,
+      ease,
+      overwrite: true,
+      onComplete: () => emit(p),
+    })
+    return tw
+  }
+
+  // Advance to the next resting step on tap
+  let lastAdvance = 0
+  const advance = () => {
+    const now = performance.now()
+    if (now - lastAdvance < 320) return
+    if (open()) return
+    lastAdvance = now
+    const base = tw?.isActive() ? targetP : t.progress()
+    const nextRest = rests.find((x) => x > base + 1e-4) ?? 1
+    const span = Math.abs(nextRest - t.progress()) * dur
+    // first opening glide (~4.5s timeline span) runs crisply in ~2.4s; individual page turns run in ~1.05s
+    const animDur = base <= 0.001 ? Math.min(2.6, Math.max(1.2, span * 0.6)) : Math.min(1.3, Math.max(0.75, span * 0.85))
+    emit(Math.min(nextRest, 0.5)) // immediately switch closed -> "Tap for next page" once tap starts opening
+    to(nextRest, animDur, 'power2.inOut')
+  }
+
+  const back = () => { const prev = el.previousElementSibling; if (prev) sc.scrollTo({ top: prev.offsetTop, behavior: 'smooth' }) }
+
+  // Touch handling: intercept downward scroll while unread; allow upward swipe back to Hero; treat taps as advance()
+  let x0 = 0; let y0 = 0; let y = 0; let mine = false; let lastTouchTap = 0
+  const start = (e) => {
+    if (e.touches.length !== 1 || open() || !aligned()) return
+    if (e.target.closest('a,button,.bar')) return
+    mine = true
+    x0 = e.touches[0].clientX
+    y0 = y = e.touches[0].clientY
+  }
+  const move = (e) => {
+    if (!mine) return
+    e.preventDefault()
+    y = e.touches[0].clientY
+  }
+  const end = (e) => {
+    if (!mine) return
+    mine = false
+    const dy = y0 - (e.changedTouches[0]?.clientY ?? y)
+    const dx = x0 - (e.changedTouches[0]?.clientX ?? x0)
+    if (Math.abs(dy) < 12 && Math.abs(dx) < 12) {
+      lastTouchTap = performance.now()
+      advance()
+      return
+    }
+    if (dy < -36) { back(); return }
+    if (dy > 24 && !open()) pulseHint()
+  }
+
+  // Desktop click / tap
+  const onClick = (e) => {
+    if (performance.now() - lastTouchTap < 480) return
+    if (!aligned() || open() || e.target.closest('a,button,.bar')) return
+    advance()
+  }
+
+  // Wheel / trackpad: block downward skip while card isn't finished; allow scrolling UP cleanly back to Hero
+  const onWheel = (e) => {
+    if (!aligned() || open()) return
+    if (e.deltaY > 0) {
+      e.preventDefault()
+      pulseHint()
+    }
+  }
+
+  // Keyboard: Space / Enter / ArrowDown advances card step; ArrowUp / PageUp at start scrolls up cleanly
+  const onKey = (e) => {
+    if (!aligned() || e.target.closest?.('button,a,input')) return
+    if (!open() && ['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
+      e.preventDefault()
+      advance()
+    }
+  }
+
+  // After scrolling back above the card to Hero, reset card back to a closed envelope
+  const onScroll = () => {
+    if (sc.scrollTop <= el.offsetTop - el.clientHeight + 2 && t.progress() > 0) {
+      gsap.killTweensOf(t)
+      t.progress(0)
+      targetP = 0
+    }
+    emit()
+  }
+
+  el.addEventListener('touchstart', start, { passive: true })
+  el.addEventListener('touchmove', move, { passive: false })
+  el.addEventListener('touchend', end)
+  el.addEventListener('touchcancel', end)
+  el.addEventListener('click', onClick)
+  el.addEventListener('wheel', onWheel, { passive: false })
+  window.addEventListener('keydown', onKey)
+  sc.addEventListener('scroll', onScroll, { passive: true })
+  sc.addEventListener('scrollend', onScroll, { passive: true })
+  emit()
+
+  return {
+    sync: () => emit(),
+    // autoplay: walks through envelope open -> every page turn cleanly, then calls `done`
+    run(done) {
+      let wait = null
+      const next = () => {
+        if (open()) { emit(1); done(); return }
+        const p = t.progress()
+        const r = rests.find((x) => x > p + 1e-4) ?? 1
+        to(r, (r - p) * dur, 'none').eventCallback('onComplete', () => { emit(r); wait = gsap.delayedCall(r < 1 ? 1.1 : 0, next) })
+      }
+      wait = gsap.delayedCall(0.6, next)
+      return () => { wait?.kill(); if (tw?.vars.ease === 'none') tw.kill() }
+    },
+    off() {
+      gsap.killTweensOf(t)
+      el.classList.remove('grab')
+      el.removeEventListener('touchstart', start)
+      el.removeEventListener('touchmove', move)
+      el.removeEventListener('touchend', end)
+      el.removeEventListener('touchcancel', end)
+      el.removeEventListener('click', onClick)
       el.removeEventListener('wheel', onWheel)
       window.removeEventListener('keydown', onKey)
       sc.removeEventListener('scroll', onScroll)

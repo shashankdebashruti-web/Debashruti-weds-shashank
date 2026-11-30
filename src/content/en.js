@@ -6,6 +6,8 @@ export default {
   schedule: { kicker: '25 & 26 January 2027', title: 'The Ceremonies', beforeKicker: 'At home, before the wedding', before: 'Before the Wedding' },
   family: {
     title: 'The Invitation',
+    tapOpen: 'Tap to open',
+    tapNext: 'Tap for next page',
     request: ['With the blessings of our elders, we invite you', 'to the wedding of'],
     groom: 'Shashank Prasad',
     groomLines: [

@@ -191,6 +191,8 @@
 .scroll-mark i::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 12px; background: #fff; animation: schDrip 1.8s cubic-bezier(.65, 0, .35, 1) infinite; }
 @keyframes schDrip { 0% { translate: 0 -14px; } 100% { translate: 0 30px; } }
 .scroll-mark.off { opacity: 0; }
+.scroll-mark.pop { animation: schPop .65s cubic-bezier(.22, 1.35, .36, 1) both; }
+@keyframes schPop { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.86); } to { opacity: .94; transform: translate3d(0, 0, 0) scale(1); } }
 /* on a phone the language and sound buttons sit along the bottom edge, so the word rides just above them */
 @media (max-width: 600px) { .scroll-mark { bottom: calc(64px + env(safe-area-inset-bottom)); } }
 .scroll-mark.on-cover { color: var(--mark-cover, #8a1430); opacity: .9; text-shadow: 0 0 10px rgba(255, 246, 226, .9); }

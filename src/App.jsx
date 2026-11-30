@@ -54,6 +54,7 @@ export default function App() {
   const [sound, setSound] = useState(true)
   const [at, setAt] = useState(0)
   const [onCover, setOnCover] = useState(true)
+  const [cardDone, setCardDone] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const scroller = useRef(null)
   const scenes = useRef([])
   const audio = useRef(null)
@@ -142,6 +143,15 @@ export default function App() {
     const io = new IntersectionObserver(([e]) => setOnCover(e.isIntersecting), { root: scroller.current, threshold: 0.55 })
     io.observe(document.getElementById('cover'))
     return () => io.disconnect()
+  }, [])
+
+  // sync tap-based invitation card state so the "SCROLL" watermark stays hidden while tapping pages and pops up at the end
+  useEffect(() => {
+    const sc = scroller.current
+    if (!sc) return
+    const onCard = (e) => setCardDone(!!e.detail?.done)
+    sc.addEventListener('card-state', onCard)
+    return () => sc.removeEventListener('card-state', onCard)
   }, [])
 
   // nothing moves on by itself: the guest scrolls through every page; the keys scroll it too
@@ -257,9 +267,9 @@ export default function App() {
             onClick={() => (sound && !playing ? startSound() : setSound(!sound))}><i className="eq"><b /><b /><b /><b /></i></button>}
         </nav>
       )}
-      {/* a faint word at the foot of every page, so the guest knows there is more below; gone on the last page */}
+      {/* a faint word at the foot of every page, so the guest knows there is more below; gone on the last page and during unread card pages */}
       {open && (
-        <div className={`scroll-mark${at === REEL.length - 1 ? ' off' : ''}${onCover ? ' on-cover' : ''}`} lang={lang} aria-hidden="true">
+        <div className={`scroll-mark${(at === REEL.length - 1 || (REEL[at]?.scroll && !cardDone)) ? ' off' : ''}${REEL[at]?.scroll && cardDone ? ' pop' : ''}${onCover ? ' on-cover' : ''}`} lang={lang} aria-hidden="true">
           <span>{c.hero.scroll}</span><i />
         </div>
       )}

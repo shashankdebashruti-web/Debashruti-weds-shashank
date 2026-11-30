@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Layer from './Layer.jsx'
 import { artUrl } from '../art/index.js'
 import { makeQ } from '../scenes/motion.js'
-import { drive } from './drive.js'
+import { driveTap } from './drive.js'
 
 // every few seconds each person shuts their eyes for a moment (the closed lids are drawn over the figure),
 // each on their own beat, now and then twice in a row
@@ -65,9 +65,9 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
       idles.current = still() ? [] : [...scene.idle(makeQ(root.current)).filter(Boolean), ...blinks(root.current)]
       if (!live.current) idles.current.forEach((i) => i.pause())
     }, root)
-    // the card turns with the guest's own swipe (components/drive.js)
+    // the invitation card (#family) turns one step per tap (components/drive.js driveTap)
     let off = () => {}
-    if (scene.scroll && !still()) { const d = drive(tl.current, root.current); driver.current = d; off = () => { d.off(); driver.current = null } }
+    if (scene.scroll && !still()) { const d = driveTap(tl.current, root.current); driver.current = d; off = () => { d.off(); driver.current = null } }
     return () => { off(); ctx.revert() }
   }, [scene, lang, size]) // a new language swaps the words, so the text tweens are rebuilt
 
@@ -78,6 +78,7 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
     enter(restart) {
       live.current = true
       root.current.classList.add('is-live')
+      driver.current?.sync?.()
       idles.current.forEach((i) => i.play())
       if (follows) return
       if (restart) tl.current.restart()

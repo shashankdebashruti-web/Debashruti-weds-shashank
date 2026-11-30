@@ -55,8 +55,18 @@ export function Family({ c, lang }) {
   const f = c.family
   const wide = useWide()
   const inv = useRef(null)
+  const [stage, setStage] = useState('closed')
   // the couple's picture inside the card arch, once art/raw/couple-photo.png has been through `npm run art`
   const photo = artUrl('couple-photo')
+
+  useEffect(() => {
+    const sc = inv.current?.closest('.scene')
+    if (!sc) return
+    const sync = (e) => setStage(e.detail?.stage || sc.dataset.invStage || 'closed')
+    if (sc.dataset.invStage) setStage(sc.dataset.invStage)
+    sc.addEventListener('card-state', sync)
+    return () => sc.removeEventListener('card-state', sync)
+  }, [])
 
   const frame = <><i className="cp-frame" /><i className="cp-c cp-c-tl" /><i className="cp-c cp-c-tr" /><i className="cp-c cp-c-bl" /><i className="cp-c cp-c-br" /></>
   const kin = (rows) => rows.map(([k, v]) => <p className="kin" key={k}><em>{k}</em><span>{v}</span></p>)
@@ -160,6 +170,9 @@ export function Family({ c, lang }) {
           <div className="env-seal"><Mono /></div>
         </div>
       </div>
+      <p className={`inv-hint${stage === 'done' ? ' is-done' : ''}`} aria-live="polite">
+        <i /><span>{stage === 'closed' ? f.tapOpen : f.tapNext}</span><i />
+      </p>
     </div>
   )
 }
