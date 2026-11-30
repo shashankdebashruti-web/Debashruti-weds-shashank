@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { gsap } from 'gsap'
 import { artUrl } from '../art/index.js'
@@ -14,10 +14,24 @@ const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matche
 // scroll (swipe, wheel or keys, components/drive.js) spreads the sindoor over the screen; scrolling on, the red
 // page lifts away on a pair of carved doors, which then swing open on the invitation.
 // The doors live outside the reel (a portal), so they can open over the next page.
-export default function Gate({ c, lang, langs, names, setLang }) {
+export default function Gate({ c, lang, selected, langs, names, setLang }) {
   const root = useRef(null)
   const way = useRef(null)
+  const hasLang = !!selected
   const q = (s) => root.current.querySelector(s)
+
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    el.dataset.lockLang = hasLang ? '' : '1'
+    if (hasLang) return
+    const pulse = () => {
+      const box = el.querySelector('.g-lang-box')
+      if (box) gsap.fromTo(box, { scale: 1 }, { scale: 1.06, duration: 0.16, yoyo: true, repeat: 1, ease: 'power1.out', overwrite: 'auto' })
+    }
+    el.addEventListener('need-lang', pulse)
+    return () => el.removeEventListener('need-lang', pulse)
+  }, [hasLang])
 
   useLayoutEffect(() => {
     if (still()) return
@@ -35,7 +49,7 @@ export default function Gate({ c, lang, langs, names, setLang }) {
       tl.from('.g-bed-l', { xPercent: -110, duration: 1.3, ease: 'power3.out' }, 1.1)
       tl.from('.g-bed-r', { xPercent: 110, duration: 1.3, ease: 'power3.out' }, 1.25)
       tl.from(['.g-ganesh', '.g-inv', '.g-names', '.g-date'], { y: 14, autoAlpha: 0, duration: 0.8, stagger: 0.15, ease: 'power2.out' }, 1.4)
-      tl.from('.g-langs', { autoAlpha: 0, duration: 0.8 }, 2)
+      tl.from('.g-lang-box', { autoAlpha: 0, duration: 0.8 }, 2)
       tl.from('.g-alp', { autoAlpha: 0, duration: 1.6 }, 0.8)
       idles.push(
         gsap.to('.g-mala', { rotation: 1.2, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 1.6, stagger: 0.7 }),
@@ -69,7 +83,7 @@ export default function Gate({ c, lang, langs, names, setLang }) {
       return (far * 2.15) / flood.offsetWidth
     }
     const t = gsap.timeline({ paused: true })
-      .to($('.g-langs'), { autoAlpha: 0, duration: 0.3 }, 0)
+      .to($('.g-lang-box'), { autoAlpha: 0, duration: 0.3 }, 0)
       .fromTo(flood, { scale: 1 }, { scale: cover, duration: 1.6, ease: 'power1.in', immediateRender: false }, 0.1)
       .to($('.g-garland'), { yPercent: -110, duration: 1, ease: 'power2.in' }, 0.2)
       .to($$('.g-mala'), { yPercent: -110, duration: 1, ease: 'power2.in' }, 0.2)
@@ -203,8 +217,11 @@ export default function Gate({ c, lang, langs, names, setLang }) {
           </div>
           <h1 className="g-names">{names.map((n, i) => <span key={i} className={i === 1 ? 'g-weds' : undefined}>{n}</span>)}</h1>
           <p className="g-date">{c.gate.date}</p>
-          <div className="g-langs" role="group" aria-label={c.gate.choose}>
-            {langs.map(([l, label]) => <button key={l} lang={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{label}</button>)}
+          <div className={`g-lang-box${hasLang ? ' is-chosen' : ''}`}>
+            <p className="g-choose">{c.gate.choose}</p>
+            <div className="g-langs" role="group" aria-label={c.gate.choose}>
+              {langs.map(([l, label]) => <button key={l} type="button" lang={l} aria-pressed={l === selected} onClick={() => setLang(l)}>{label}</button>)}
+            </div>
           </div>
         </div>
       </div>

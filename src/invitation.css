@@ -636,6 +636,52 @@
   color: #8a4a33;
 }
 
+.cp-request .cp-in {
+  inset: 25px 22px;
+  gap: 5.5px;
+  line-height: 1.28;
+}
+
+.cp-request .shloka {
+  font-size: 11px;
+  line-height: 1.42;
+}
+
+.cp-request .req {
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+.cp-request .nm {
+  font-size: 20px;
+  line-height: 1.16;
+}
+
+.cp-request .amp2 {
+  font-size: 12px;
+  margin: 1px 0;
+}
+
+:lang(bn) .cp-request .amp2,
+:lang(hi) .cp-request .amp2 {
+  font-size: 14px;
+}
+
+.cp-request .kin {
+  font-size: 11.8px;
+  line-height: 1.28;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.cp-request .kin em {
+  font-style: italic;
+  font-size: .88em;
+  line-height: 1.25;
+  color: #8a4a33;
+  margin-bottom: 1px;
+}
+
 .cp-word {
   font-size: 13.5px;
   line-height: 1.25;
@@ -2527,13 +2573,6 @@
   margin-top: calc(2 * var(--k));
 }
 
-.cl-shloka .shloka {
-  margin: calc(4 * var(--k)) 0 0;
-  font-size: calc(12.5 * var(--k));
-  line-height: 1.45;
-  color: #ffd9a8;
-}
-
 @container (min-aspect-ratio: 1/1) {
 
   .cl,
@@ -2564,10 +2603,6 @@
 
   .cl-wing .cl-lantern {
     display: none;
-  }
-
-  .cl-shloka .shloka {
-    font-size: calc(14 * var(--k));
   }
 }
 

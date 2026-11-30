@@ -70,6 +70,10 @@ button {
   scroll-snap-type: none;
 }
 
+.reel.lock-lang {
+  overflow-y: hidden;
+}
+
 .reel::-webkit-scrollbar {
   display: none;
 }
@@ -96,16 +100,9 @@ button {
   container-type: size;
 }
 
-/* a pinned page (Save the Date): ~50svh of extra scroll (2-3 swipes) while its scene builds cleanly */
+/* a pinned page (Save the Date): ~55svh of smooth travel (2 gentle scrolls) with zero snap pull while inside */
 .scene.pin {
-  height: 150svh;
-  overflow: clip;
-  contain: layout;
-}
-
-/* a pinned page (Save the Date): ~105svh of smooth travel (3 gentle scrolls) with zero snap pull while inside */
-.scene.pin {
-  height: 205svh;
+  height: 155svh;
   overflow: clip;
   contain: layout;
 }
@@ -862,7 +859,7 @@ button {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 15svh 20px calc(var(--bed) * 0.86 + 2svh);
+  padding: 14svh 20px calc(var(--bed) * 0.96 + 2svh);
 }
 
 .g-inv {
@@ -948,7 +945,7 @@ button {
 .g-names {
   position: relative;
   z-index: 3;
-  margin-top: 2.4svh;
+  margin-top: 1.8svh;
   font: 400 clamp(24px, 6.6vw, 46px) / 1.08 var(--display);
   color: var(--crimson);
 }
@@ -977,12 +974,32 @@ button {
   color: var(--ink);
 }
 
-.g-langs {
+.g-lang-box {
   position: relative;
   z-index: 5;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1.6svh;
+}
+
+.g-choose {
+  font-size: clamp(13px, 3.4vw, 15px);
+  letter-spacing: .04em;
+  color: var(--crimson);
+  font-style: italic;
+  transition: opacity .25s ease, color .25s ease;
+}
+
+.g-lang-box.is-chosen .g-choose {
+  color: var(--ink);
+  opacity: .72;
+}
+
+.g-langs {
+  display: flex;
   gap: 8px;
-  margin-top: 2.2svh;
+  margin-top: 6px;
 }
 
 .g-langs button {

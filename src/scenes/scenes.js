@@ -209,30 +209,6 @@ export const SCENES = [
     idle: (q) => [...cloudIdle(q), ...petals(q), ...leaves(q), idle.breathe(q, 'aibur-family')],
   },
   {
-    id: 'haldi', sky: RIVER, tone: 'haldi', text: { top: 225 }, leave: 'fade', hold: 4,
-    layers: [
-      L('sunrise', 1500, 620, { y: 400, z: 1, full: true, kind: 'ground', fit: 'cover' }),
-      ...clouds(), L('hero-ground', 2200, 880, { z: 2, full: true, kind: 'ground', fit: 'cover' }),
-      L('haldi-backdrop', 1020, 800, { y: 190, z: 3 }),
-      // the groom's forearm is its own picture so his hand can put haldi on her cheek; the cuff sits over its root
-      person('haldi-couple', 1000, 677, 20, 70, 5), person('haldi-arm', 1000, 677, 20, 70, 6), person('haldi-cuff', 1000, 677, 20, 70, 6),
-      L('drape-l-t', 235, 2019, { art: 'haldi-drape-t', ax: 'l', x: -24, ay: 't', y: -20, z: 7 }),
-      L('drape-r-t', 235, 2019, { art: 'haldi-drape-t', ax: 'r', x: -24, ay: 't', y: -20, z: 7, flip: true }),
-      L('drape-l-w', 235, 1475, { art: 'haldi-drape-w', ax: 'l', x: -24, ay: 't', y: -20, z: 7 }),
-      L('drape-r-w', 235, 1475, { art: 'haldi-drape-w', ax: 'r', x: -24, ay: 't', y: -20, z: 7, flip: true }),
-      ...foliage(), ...flowers('flowers-yellow'),
-    ],
-    play(tl, q, root) {
-      slide(tl, q, ['drape-l-t', 'drape-l-w'], 'left', 0.05, 0.6)
-      slide(tl, q, ['drape-r-t', 'drape-r-w'], 'right', 0.05, 0.6)
-      slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.1, 0.6)
-      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.1, 0.55)
-      for (const id of ['haldi-couple', 'haldi-arm', 'haldi-cuff']) slide(tl, q, id, 'right', 0.25, 0.65)
-      lines(tl, root, 0.45)
-    },
-    idle: (q) => [...cloudIdle(q), ...petals(q), ...leaves(q), ...['haldi-couple', 'haldi-arm', 'haldi-cuff'].map((id) => idle.breathe(q, id)), idle.haldi(q, 'haldi-arm')],
-  },
-  {
     // the reference film's Sangeet, laid out like Haldi and Mehendi: a purple night, strands of flowers and lights
     // hanging from the top, lavender drapes at the two top corners, the client's lavender-and-gold stage drawn small
     // at the bottom, candle stands at the sides, the couple dancing in front
@@ -263,6 +239,30 @@ export const SCENES = [
       lines(tl, root, 0.45)
     },
     idle: (q) => [...petals(q), idle.lean(q, 'sangeet-groom', 2.2, 0.75), idle.lean(q, 'sangeet-bride', -2.2, 0.75)],
+  },
+  {
+    id: 'haldi', sky: RIVER, tone: 'haldi', text: { top: 225 }, leave: 'fade', hold: 4,
+    layers: [
+      L('sunrise', 1500, 620, { y: 400, z: 1, full: true, kind: 'ground', fit: 'cover' }),
+      ...clouds(), L('hero-ground', 2200, 880, { z: 2, full: true, kind: 'ground', fit: 'cover' }),
+      L('haldi-backdrop', 1020, 800, { y: 190, z: 3 }),
+      // the groom's forearm is its own picture so his hand can put haldi on her cheek; the cuff sits over its root
+      person('haldi-couple', 1000, 677, 20, 70, 5), person('haldi-arm', 1000, 677, 20, 70, 6), person('haldi-cuff', 1000, 677, 20, 70, 6),
+      L('drape-l-t', 235, 2019, { art: 'haldi-drape-t', ax: 'l', x: -24, ay: 't', y: -20, z: 7 }),
+      L('drape-r-t', 235, 2019, { art: 'haldi-drape-t', ax: 'r', x: -24, ay: 't', y: -20, z: 7, flip: true }),
+      L('drape-l-w', 235, 1475, { art: 'haldi-drape-w', ax: 'l', x: -24, ay: 't', y: -20, z: 7 }),
+      L('drape-r-w', 235, 1475, { art: 'haldi-drape-w', ax: 'r', x: -24, ay: 't', y: -20, z: 7, flip: true }),
+      ...foliage(), ...flowers('flowers-yellow'),
+    ],
+    play(tl, q, root) {
+      slide(tl, q, ['drape-l-t', 'drape-l-w'], 'left', 0.05, 0.6)
+      slide(tl, q, ['drape-r-t', 'drape-r-w'], 'right', 0.05, 0.6)
+      slide(tl, q, ['foliage-l', 'foliage-r'], 'up', 0.1, 0.6)
+      slide(tl, q, ['fg-l', 'fg-r'], 'down', 0.1, 0.55)
+      for (const id of ['haldi-couple', 'haldi-arm', 'haldi-cuff']) slide(tl, q, id, 'right', 0.25, 0.65)
+      lines(tl, root, 0.45)
+    },
+    idle: (q) => [...cloudIdle(q), ...petals(q), ...leaves(q), ...['haldi-couple', 'haldi-arm', 'haldi-cuff'].map((id) => idle.breathe(q, id)), idle.haldi(q, 'haldi-arm')],
   },
   {
     // the reference film's Wedding, laid out like Haldi and Mehendi: a moonlit night, a marigold toran across the top,

@@ -62,6 +62,12 @@ export function Family({ c, lang }) {
   }, [])
 
   const frame = <><i className="cp-frame" /><i className="cp-c cp-c-tl" /><i className="cp-c cp-c-tr" /><i className="cp-c cp-c-bl" /><i className="cp-c cp-c-br" /></>
+  const kin = (lines) => lines?.map(([k, v]) => (
+    <p className="kin" key={k}>
+      {k && <em>{k}</em>}
+      <span>{v}</span>
+    </p>
+  ))
   const pages = {
     cover: (
       <div className="cp cp-cover">
@@ -94,14 +100,16 @@ export function Family({ c, lang }) {
       </div>
     ),
     request: (
-      <div className="cp">
+      <div className="cp cp-request">
         <div className="cp-in">
           <Shloka id="family" lang={lang} />
           <i className="cp-orn" />
           <p className="req">{f.request.map((l) => <span key={l}>{l}</span>)}</p>
           <h3 className="nm">{f.bride}</h3>
+          {kin(f.brideLines)}
           <p className="amp2">{f.and}</p>
           <h3 className="nm">{f.groom}</h3>
+          {kin(f.groomLines)}
           <i className="cp-orn" />
         </div>
         {frame}
@@ -812,11 +820,6 @@ export function Closing({ c, lang }) {
         <Countdown c={c} lang={lang} lit={lit} />
         <p className="cl-until" data-r>{k.until}</p>
         {kin}
-        {SHLOKAS[lang]?.closing && (
-          <div className="cl-shloka" data-r>
-            <Shloka id="closing" t="0" lang={lang} />
-          </div>
-        )}
       </div>
     </div>
   )

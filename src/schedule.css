@@ -1011,10 +1011,6 @@
   }
 }
 
-.scroll-mark.off {
-  opacity: 0;
-}
-
 .scroll-mark.pop {
   animation: schPop .65s cubic-bezier(.22, 1.35, .36, 1) both;
 }
@@ -1036,17 +1032,29 @@
   .scroll-mark {
     bottom: calc(64px + env(safe-area-inset-bottom));
   }
+
+  .scroll-mark.on-cover {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    translate: -50% 0;
+  }
+
+  .scroll-mark.on-cover span {
+    background: #fbf2ddd9;
+    padding: 2px 10px;
+    border-radius: 99px;
+  }
 }
 
 .scroll-mark.on-cover {
   color: var(--mark-cover, #8a1430);
   opacity: .9;
   text-shadow: 0 0 10px rgba(255, 246, 226, .9);
+  gap: 4px;
 }
 
-.scroll-mark.on-cover {
-  gap: 4px;
-  translate: -50% 18px;
+.scroll-mark.off {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .scroll-mark.on-cover i {

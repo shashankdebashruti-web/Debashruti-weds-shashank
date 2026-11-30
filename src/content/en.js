@@ -6,7 +6,7 @@ const TELCO = ['Telco Club', 'K42, Cross Road Number 14,', 'Telco Colony, Jamshe
 export default {
   lang: 'English',
   title: 'Debashruti Weds Shashank',
-  gate: { line: 'The wedding of', date: '27 January 2027 · Jamshedpur', open: 'Open the invitation', seal: ['Shubh', 'Vivaah'], tap: 'Tap on the screen', choose: 'Choose your language' },
+  gate: { line: 'The wedding of', date: '27 January 2027 · Jamshedpur', open: 'Open the invitation', seal: ['Shubh', 'Vivaah'], tap: 'Tap on the screen', choose: 'Select a language' },
   hero: { invocation: '॥ Om Shri Ganeshaya Namah ॥', groom: 'Shashank', and: 'Weds', bride: 'Debashruti', scroll: 'Scroll' },
   schedule: { kicker: '25 & 26 January 2027', title: 'The Ceremonies', beforeKicker: 'At home, before the wedding', before: 'Before the Wedding' },
   family: {
@@ -39,7 +39,7 @@ export default {
     haldi: { title: 'Haldi', tag: 'Turmeric, laughter and nobody left clean', day: 'Wednesday', date: '27 January 2027', time: 'Morning', venue: TELCO },
     sangeet: { title: 'Sangeet &\nEngagement', tag: 'Two rings and a floor full of family', day: 'Tuesday', date: '26 January 2027', time: 'Evening', venue: TELCO },
     wedding: { title: 'Wedding', tag: 'Seven steps, one fire, every day after', day: 'Wednesday', date: '27 January 2027', time: '5:30 PM onwards', venue: [["Baraat leaves from Hotel De'Hamray,", 'New Kalimati Road, Hirasingh Bagan,', 'Sakchi, Jamshedpur, Jharkhand 831007'], ['Wedding at Telco Club,', 'K42, Cross Road Number 14,', 'Telco Colony, Jamshedpur, Jharkhand 831004']] },
-    reception: { title: 'Bahubhat\n& Reception', tag: 'The first meal she serves in her new home', day: 'Thursday', date: '28 January 2027', time: '7:30 PM onwards', venue: DEHAMRAY },
+    reception: { title: 'Reception', tag: 'The first meal she serves in her new home', day: 'Thursday', date: '28 January 2027', time: '7:30 PM onwards', venue: DEHAMRAY },
   },
   closing: {
     lines: ['Come as you are.', 'Stay till the last song.'],
@@ -58,12 +58,12 @@ export default {
     brideSide: "Bride's Family",
     brideRole: 'Bride',
     brideName: 'Debashruti',
-    brideParents: [['Father', 'Mr. Kalyan Bhattacharjee'], ['Mother', 'Mrs. Sanjukta Bhattacharjee']],
+    brideParents: [['Mother', 'Mrs. Sanjukta Bhattacharjee'], ['Father', 'Mr. Kalyan Bhattacharjee']],
     brideAddress: BRIDE_VENUE.slice(1).join(' '),
     groomSide: "Groom's Family",
     groomRole: 'Groom',
     groomName: 'Shashank',
-    groomParents: [['Father', 'Mr. Bindeshwar Prasad'], ['Mother', 'Mrs. Indu Kumari']],
+    groomParents: [['Mother', 'Mrs. Indu Kumari'], ['Father', 'Mr. Bindeshwar Prasad']],
     groomAddress: GROOM_VENUE.slice(1).join(' '),
     parts: ['Day', 'Month', 'Year'],
     add: 'Add to calendar',

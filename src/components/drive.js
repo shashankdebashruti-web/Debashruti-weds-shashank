@@ -31,6 +31,16 @@ export function drive(t, el) {
   const back = () => { const prev = el.previousElementSibling; if (prev) sc.scrollTo({ top: prev.offsetTop, behavior: 'smooth' }) }
   const next = () => { const nxt = el.nextElementSibling; if (nxt) sc.scrollTo({ top: nxt.offsetTop, behavior: 'smooth' }) }
 
+  const needLang = () => el.dataset.lockLang === '1'
+  let pulsedAt = 0
+  const askLang = () => {
+    const now = performance.now()
+    if (now - pulsedAt > 400) {
+      pulsedAt = now
+      el.dispatchEvent(new CustomEvent('need-lang'))
+    }
+  }
+
   let y0 = 0; let y = 0; let p0 = 0; let v = 0; let ts = 0; let mine = false
   const start = (e) => {
     mine = e.touches.length === 1 && el.classList.contains('grab')
@@ -40,10 +50,14 @@ export function drive(t, el) {
   }
   const move = (e) => {
     if (!mine) return
-    e.preventDefault()
     const ny = e.touches[0].clientY
+    const dy = y0 - ny
+    if (needLang()) {
+      if (dy > 8) { e.preventDefault(); askLang() }
+      return
+    }
+    e.preventDefault()
     v = 0.7 * v + 0.3 * ((y - ny) / Math.max(1, e.timeStamp - ts)); y = ny; ts = e.timeStamp
-    const dy = y0 - y
     if ((p0 <= 0.001 && dy < 0) || (p0 >= 0.999 && dy > 0)) return
     scrub(p0 + step(dy))
   }
@@ -51,6 +65,7 @@ export function drive(t, el) {
     if (!mine) return
     mine = false
     const dy = y0 - y
+    if (needLang()) { if (dy > 12) askLang(); return }
     if (Math.abs(dy) < 8) return
     if (p0 <= 0.001 && dy < -40) { back(); return }
     if (p0 >= 0.999 && dy > 40 && el.dataset.lock !== 'door') { next(); return }
@@ -59,6 +74,10 @@ export function drive(t, el) {
 
   let wheel = 0; let quiet = 0; let wp0 = 0; let wAll = 0
   const onWheel = (e) => {
+    if (needLang()) {
+      if (aligned() && e.deltaY > 0) { e.preventDefault(); askLang() }
+      return
+    }
     const fresh = e.timeStamp - wheel > 200
     wheel = e.timeStamp
     if (fresh) { wp0 = t.progress(); wAll = 0 }
@@ -74,6 +93,10 @@ export function drive(t, el) {
   const onKey = (e) => {
     if (!aligned() || e.target.closest?.('button,a,input')) return
     const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0
+    if (needLang()) {
+      if (dir > 0) { e.preventDefault(); askLang() }
+      return
+    }
     if (!dir || (dir > 0 && open()) || (dir < 0 && t.progress() <= 0.001)) return
     e.preventDefault()
     settle(dir)

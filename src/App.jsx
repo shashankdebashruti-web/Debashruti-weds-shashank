@@ -32,9 +32,7 @@ function fadeIn(a) {
 
 function firstLang() {
   const asked = new URLSearchParams(window.location.search).get('lang')
-  if (TEXT[asked]) return asked
-  try { const saved = localStorage.getItem('lang'); if (TEXT[saved]) return saved } catch { /* private window */ }
-  return 'en'
+  return TEXT[asked] ? asked : null
 }
 
 const words = (id, c, lang) => {
@@ -46,7 +44,9 @@ const words = (id, c, lang) => {
 }
 
 export default function App() {
-  const [lang, setLang] = useState(firstLang)
+  const [picked, setPicked] = useState(firstLang)
+  const hasLang = !!picked
+  const lang = picked || 'en'
   // the cover is the first page of the scroll, so the invitation is open from the start
   const open = true
   const [started, setStarted] = useState(false)
@@ -59,14 +59,34 @@ export default function App() {
   const scenes = useRef([])
   const audio = useRef(null)
   const c = TEXT[lang]
-  const song = SONGS[lang] ?? Object.values(SONGS)[0]
+  const song = picked ? (SONGS[picked] ?? Object.values(SONGS)[0]) : null
   const prevSong = useRef(song)
 
   useEffect(() => {
     document.documentElement.lang = lang
     document.title = TEXT[lang].title
-    try { localStorage.setItem('lang', lang) } catch { /* private window */ }
   }, [lang])
+
+  // Start the song right inside the user's language tap so mobile & desktop browsers allow playback immediately.
+  const pickLang = (l) => {
+    const nextSong = SONGS[l] ?? Object.values(SONGS)[0]
+    const a = audio.current
+    setPicked(l)
+    if (a && nextSong) {
+      const changed = prevSong.current !== nextSong || !a.getAttribute('src')
+      if (changed) {
+        a.src = nextSong
+        a.load()
+        prevSong.current = nextSong
+      }
+      if (a.paused || changed) {
+        trying.current = true
+        fadeIn(a).then(() => setStarted(true), () => { }).finally(() => { trying.current = false })
+      } else {
+        setStarted(true)
+      }
+    }
+  }
 
   // whichever scene fills the screen plays; the others rest
   useEffect(() => {
@@ -304,13 +324,27 @@ export default function App() {
   const trying = useRef(false)
   const scrolled = useRef(false)
   useEffect(() => {
-    if (started) return
+    const a = audio.current
+    if (!a || !song) return
+    if (!a.getAttribute('src') || prevSong.current !== song) {
+      a.src = song
+      a.load()
+      prevSong.current = song
+    }
+  }, [song])
+
+  useEffect(() => {
+    if (started || !hasLang) return
     const tryPlay = () => {
       const a = audio.current
       if (!a || !song) { setStarted(true); return }
       if (trying.current) return
       trying.current = true
-      prevSong.current = song
+      if (!a.getAttribute('src') || prevSong.current !== song) {
+        a.src = song
+        a.load()
+        prevSong.current = song
+      }
       fadeIn(a).then(() => setStarted(true), () => { }).finally(() => { trying.current = false })
     }
     const go = () => { scrolled.current = true; tryPlay() }
@@ -360,8 +394,8 @@ export default function App() {
 
   return (
     <>
-      <main className="reel" ref={scroller} tabIndex={-1} onClick={skip}>
-        <Gate c={c} lang={lang} setLang={setLang} langs={LANGS.map((l) => [l, NATIVE[l]])}
+      <main className={`reel${hasLang ? '' : ' lock-lang'}`} ref={scroller} tabIndex={-1} onClick={skip}>
+        <Gate c={c} lang={lang} selected={picked} setLang={pickLang} langs={LANGS.map((l) => [l, NATIVE[l]])}
           names={[c.hero.bride, c.hero.and, c.hero.groom]} />
         {REEL.map((s, i) => [
           <Scene key={s.id} scene={s} lang={lang} ref={(r) => { if (r) scenes.current[i] = r }}>
@@ -371,20 +405,20 @@ export default function App() {
         ])}
       </main>
 
-      {/* a faint word at the foot of every page, so the guest knows there is more below; hidden until card pages / date reveal / entrance finishes */}
+      {/* a faint word at the foot of every page, so the guest knows there is more below; hidden until language/card/date/entrance finishes */}
       {open && (() => {
         const cur = REEL[at]
         const timedScene = cur && !cur.scroll && !cur.pin && at < REEL.length - 1
         const sceneLocked = !onCover && timedScene && !sceneDone
-        const locked = at === REEL.length - 1 || (cur?.scroll && !cardDone) || (cur?.pin && !dateDone) || sceneLocked
-        const pop = (cur?.scroll && cardDone) || (cur?.pin && dateDone) || (!onCover && timedScene && sceneDone)
+        const locked = (onCover && !hasLang) || at === REEL.length - 1 || (cur?.scroll && !cardDone) || (cur?.pin && !dateDone) || sceneLocked
+        const pop = (onCover && hasLang) || (cur?.scroll && cardDone) || (cur?.pin && dateDone) || (!onCover && timedScene && sceneDone)
         return (
           <div className={`scroll-mark${locked ? ' off' : ''}${pop ? ' pop' : ''}${onCover ? ' on-cover' : ''}`} lang={lang} aria-hidden="true">
             <span>{c.hero.scroll}</span><i />
           </div>
         )
       })()}
-      {song && <audio ref={audio} src={song} loop preload="auto" />}
+      <audio ref={audio} loop preload="auto" />
     </>
   )
 }
