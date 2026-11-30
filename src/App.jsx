@@ -56,6 +56,7 @@ export default function App() {
   const [onCover, setOnCover] = useState(true)
   const [cardDone, setCardDone] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [dateDone, setDateDone] = useState(false)
+  const [sceneDone, setSceneDone] = useState(true)
   const scroller = useRef(null)
   const scenes = useRef([])
   const audio = useRef(null)
@@ -165,14 +166,74 @@ export default function App() {
     return () => io.disconnect()
   }, [])
 
-  // sync tap-based invitation card state so the "SCROLL" watermark stays hidden while tapping pages and pops up at the end
+  // sync tap-based invitation card state and per-section entrance completion state
   useEffect(() => {
     const sc = scroller.current
     if (!sc) return
     const onCard = (e) => setCardDone(!!e.detail?.done)
+    const onScene = (e) => {
+      if (e.detail?.id === REEL[at]?.id) setSceneDone(!!e.detail?.done)
+    }
     sc.addEventListener('card-state', onCard)
-    return () => sc.removeEventListener('card-state', onCard)
-  }, [])
+    sc.addEventListener('scene-state', onScene)
+    return () => {
+      sc.removeEventListener('card-state', onCard)
+      sc.removeEventListener('scene-state', onScene)
+    }
+  }, [at])
+
+  // keep sceneDone accurate whenever active scene changes
+  useEffect(() => {
+    const cur = REEL[at]
+    if (!cur || cur.scroll || cur.pin || at >= REEL.length - 1) {
+      setSceneDone(true)
+      return
+    }
+    setSceneDone((scenes.current[at]?.progress?.() ?? 0) >= 0.99)
+  }, [at])
+
+  // Hold forward scroll on full-screen timed Scene sections until their entrance animation completes (tap skips anytime)
+  useEffect(() => {
+    const sc = scroller.current
+    const cur = REEL[at]
+    if (!sc || !open || onCover || sceneDone || !cur || cur.scroll || cur.pin || at >= REEL.length - 1) return
+    const sceneEl = scenes.current[at]?.el
+    if (!sceneEl) return
+    const lockY = () => Math.max(0, sceneEl.offsetTop - sc.offsetTop)
+    const inGate = () => {
+      const y = sc.scrollTop
+      const ly = lockY()
+      return y >= ly - 3 && y <= ly + sc.clientHeight * 0.45
+    }
+    const clampScroll = () => {
+      const ly = lockY()
+      if (sc.scrollTop > ly + 1 && sc.scrollTop <= ly + sc.clientHeight * 0.45) sc.scrollTop = ly
+    }
+    const onWheel = (e) => { if (e.deltaY > 0 && inGate()) e.preventDefault() }
+    let y0 = null
+    const onTouchStart = (e) => { y0 = e.touches[0]?.clientY ?? null }
+    const onTouchMove = (e) => {
+      if (y0 == null) return
+      const dy = y0 - (e.touches[0]?.clientY ?? y0)
+      if (dy > 0 && inGate()) e.preventDefault()
+    }
+    const onKey = (e) => {
+      if (e.target.closest?.('button,a,input')) return
+      if (['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key) && inGate()) e.preventDefault()
+    }
+    sc.addEventListener('scroll', clampScroll, { passive: true })
+    sc.addEventListener('wheel', onWheel, { passive: false })
+    sc.addEventListener('touchstart', onTouchStart, { passive: true })
+    sc.addEventListener('touchmove', onTouchMove, { passive: false })
+    window.addEventListener('keydown', onKey)
+    return () => {
+      sc.removeEventListener('scroll', clampScroll)
+      sc.removeEventListener('wheel', onWheel)
+      sc.removeEventListener('touchstart', onTouchStart)
+      sc.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open, onCover, at, sceneDone])
 
   // Hold scroll at the foot of #date (after the 150svh build) until the guest scratches open the wedding date
   useEffect(() => {
@@ -345,12 +406,19 @@ export default function App() {
             onClick={() => (sound && !playing ? startSound() : setSound(!sound))}><i className="eq"><b /><b /><b /><b /></i></button>}
         </nav>
       )}
-      {/* a faint word at the foot of every page, so the guest knows there is more below; hidden until card pages / date reveal are finished */}
-      {open && (
-        <div className={`scroll-mark${(at === REEL.length - 1 || (REEL[at]?.scroll && !cardDone) || (REEL[at]?.pin && !dateDone)) ? ' off' : ''}${(REEL[at]?.scroll && cardDone) || (REEL[at]?.pin && dateDone) ? ' pop' : ''}${onCover ? ' on-cover' : ''}`} lang={lang} aria-hidden="true">
-          <span>{c.hero.scroll}</span><i />
-        </div>
-      )}
+      {/* a faint word at the foot of every page, so the guest knows there is more below; hidden until card pages / date reveal / entrance finishes */}
+      {open && (() => {
+        const cur = REEL[at]
+        const timedScene = cur && !cur.scroll && !cur.pin && at < REEL.length - 1
+        const sceneLocked = !onCover && timedScene && !sceneDone
+        const locked = at === REEL.length - 1 || (cur?.scroll && !cardDone) || (cur?.pin && !dateDone) || sceneLocked
+        const pop = (cur?.scroll && cardDone) || (cur?.pin && dateDone) || (!onCover && timedScene && sceneDone)
+        return (
+          <div className={`scroll-mark${locked ? ' off' : ''}${pop ? ' pop' : ''}${onCover ? ' on-cover' : ''}`} lang={lang} aria-hidden="true">
+            <span>{c.hero.scroll}</span><i />
+          </div>
+        )
+      })()}
       {song && <audio ref={audio} src={song} loop preload="auto" />}
     </>
   )

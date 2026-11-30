@@ -46,8 +46,31 @@ const inner = (q, id) => {
 }
 
 export const idle = {
-  // drives across the whole screen (rightward by default, or pass from/to for leftward), again and again
-  drive: (q, id, dur, rest, from = '-85vw', to = '85vw') => inner(q, id) && gsap.fromTo(inner(q, id), { x: from }, { x: to, duration: dur, ease: 'none', repeat: -1, repeatDelay: rest }),
+  // drives across the visible scene (dir = 1 rightward, dir = -1 leftward) from clean off-edge to off-edge, wrapping smoothly
+  drive: (q, ids, dur, rest = 0, dir = 1) => {
+    const els = [].concat(ids).map((id) => inner(q, id)).filter(Boolean)
+    if (!els.length) return null
+    const bounds = () => {
+      const sc = els[0].closest('.scene')
+      const sr = sc?.getBoundingClientRect()
+      if (!sr || !sr.width) {
+        const span = window.innerWidth * 1.35
+        return dir > 0 ? [-span, span] : [span, -span]
+      }
+      let minL = Infinity
+      let maxR = -Infinity
+      for (const el of els) {
+        const lr = el.parentElement?.getBoundingClientRect() || el.getBoundingClientRect()
+        minL = Math.min(minL, lr.left - sr.left)
+        maxR = Math.max(maxR, lr.right - sr.left)
+      }
+      const pad = Math.max(24, sr.width * 0.03)
+      const leftOut = -pad - maxR
+      const rightOut = sr.width + pad - minL
+      return dir > 0 ? [leftOut, rightOut] : [rightOut, leftOut]
+    }
+    return gsap.fromTo(els, { x: () => bounds()[0] }, { x: () => bounds()[1], duration: dur, ease: 'none', repeat: -1, repeatDelay: rest, repeatRefresh: true, force3D: true })
+  },
   spin: (q, id, dur, rest, deg = 2880) => {
     const el = q(id)
     if (!el || getComputedStyle(el).display === 'none') return null
