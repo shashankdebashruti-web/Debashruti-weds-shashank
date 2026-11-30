@@ -93,7 +93,7 @@ function step(f, dt) {
   for (const p of f.p) {
     p.age += dt
     if (p.ring) {
-      const k = p.age / p.life
+      const k = Math.max(0, p.age / p.life) // a tap's first frame can arrive with a negative step
       if (k >= 1) continue
       const e = 1 - Math.pow(1 - k, 3)
       x.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr)

@@ -1053,15 +1053,15 @@ button {
   position: absolute;
   z-index: 3;
   left: 50%;
-  top: 61%;
+  top: 70%;
   translate: -50% -50%;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 10px 20px;
   border-radius: 999px;
-  background: rgba(15, 46, 42, .86);
-  border: 1px solid rgba(244, 195, 90, .65);
+  background: rgba(58, 24, 8, .8);
+  border: 1px solid rgba(244, 195, 90, .7);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
   color: #fbe6bd;
   font-size: clamp(14px, 3.8vw, 17px);
@@ -1110,71 +1110,70 @@ button {
   position: absolute;
   inset: 0;
   z-index: 1;
-  display: flex;
-  perspective: 1500px;
+  overflow: hidden;
+  container-type: size;
   pointer-events: none;
+  /* wide screens: the sides beyond the picture are the same scene, softly blurred */
+  background: linear-gradient(90deg, #2a1206c7, #2a120659 32%, #2a120659 68%, #2a1206c7), #3a1d0c var(--door-blur) center / cover no-repeat;
+}
+
+/* the whole door is always in view: the picture is as tall as the screen (a phone trims a little of the pillars
+   at the sides, a wide screen shows the blurred scene beside it) */
+.g-door-stage {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: calc(100cqh * 9 / 16);
+  height: 100cqh;
+  margin: 0 auto;
+  perspective: calc(100cqh * 0.95);
+  box-shadow: 0 0 60px 20px #2a120680;
+}
+
+.g-door-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
 }
 
 .g-light {
   position: absolute;
-  inset: 0;
-  z-index: 2;
+  left: 21.8%;
+  top: 19.8%;
+  width: 57.8%;
+  height: 60.1%;
+  z-index: 1;
   visibility: hidden;
-  background: radial-gradient(40% 60% at 50% 50%, #fff4cfcc, #ffe3a000 70%);
+  border-radius: 50% 50% 0 0 / 27% 27% 0 0;
+  background: radial-gradient(60% 55% at 50% 55%, #fff4cfe6, #ffe3a000 75%);
 }
 
+/* the two leaves sit exactly in the doorway and turn on their outer hinges */
 .g-door {
-  position: relative;
-  width: 50%;
-  height: 100%;
-  transform-style: preserve-3d;
+  position: absolute;
+  z-index: 2;
+  top: 19.812%;
+  width: 28.889%;
+  height: 60.062%;
   backface-visibility: hidden;
-  background: radial-gradient(ellipse 30% 18% at 30% 72%, #decda038, #0000 70%), repeating-linear-gradient(90deg, #00000012 0 2px, #0000 2px 11px, #ffffff0a 11px 13px, #0000 13px 23px), linear-gradient(#2e6e66, #1c6562 60%, #174f49);
-  box-shadow: inset 0 0 0 10px #174540, inset 0 0 40px #00000059;
+  pointer-events: none;
+  user-select: none;
 }
 
 .g-door-l {
+  left: 21.778%;
   transform-origin: left center;
-  border-right: 3px solid #0f2e2a;
 }
 
 .g-door-r {
+  left: 50.667%;
   transform-origin: right center;
-  border-left: 3px solid #0f2e2a;
-}
-
-.g-panel {
-  position: absolute;
-  left: 15%;
-  right: 15%;
-  top: 7%;
-  height: 40%;
-  border: 7px solid #1d4a44;
-  background: repeating-linear-gradient(90deg, #0000000d 0 2px, #0000 2px 14px);
-  box-shadow: inset 0 0 0 3px #d9a441, inset 0 0 0 10px #1c6562, inset 0 0 0 12px #1d4a44;
-}
-
-.g-panel+.g-panel {
-  top: 54%;
-  height: 39%;
-}
-
-.g-knock {
-  position: absolute;
-  top: 47%;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 5px solid #d4ae55;
-  box-shadow: 0 0 0 2px #5e4313, inset 0 0 0 2px #5e4313;
-}
-
-.g-door-l .g-knock {
-  right: 18px;
-}
-
-.g-door-r .g-knock {
-  left: 18px;
 }
 
 /* the petals a tap sends up (components/petals.js): one canvas over everything, even the gate */

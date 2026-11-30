@@ -6,6 +6,10 @@ import ring from '../opening/ring.webp'
 import sindoor from '../opening/sindoor.webp'
 import paper from '../opening/paper.webp'
 import alpona from '../opening/alpona-gold.webp'
+import doorFrame from '../opening/door-frame.webp'
+import doorLeafL from '../opening/door-leaf-l.webp'
+import doorLeafR from '../opening/door-leaf-r.webp'
+import doorBlur from '../opening/door-blur.webp'
 import { drive } from './drive.js'
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -136,7 +140,10 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
         next.dataset.holdEnter = '1'
         sc.scrollTo({ top: next.offsetTop, behavior: 'instant' })
       }
-      opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); t.progress(0); setStage(''); opening = null } })
+      const stage = doors.querySelector('.g-door-stage')
+      opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); gsap.set(stage, { scale: 1 }); t.progress(0); setStage(''); opening = null } })
+        // the guest steps in a little as the doors part
+        .fromTo(stage, { scale: 1 }, { scale: 1.12, duration: 1.75, ease: 'power1.in', force3D: true }, 0.15)
         .to(doors.querySelector('.g-door-l'), { rotationY: -104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
         .to(doors.querySelector('.g-door-r'), { rotationY: 104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
         .add(() => {
@@ -203,10 +210,15 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     <section className="gate" id="cover" ref={root}>
       {createPortal(
         <div className="g-doorway" ref={way} role="button" tabIndex={0} aria-label={c.gate.tap}>
-          <div className="g-doors">
-            <div className="g-light" />
-            <div className="g-door g-door-l"><i className="g-panel" /><i className="g-panel" /><b className="g-knock" /></div>
-            <div className="g-door g-door-r"><i className="g-panel" /><i className="g-panel" /><b className="g-knock" /></div>
+          {/* a carved golden temple door under marigold garlands (scripts/cut-door.py): the whole picture is the
+              frame, its two leaves swing open on their hinges and the next page shows through the doorway */}
+          <div className="g-doors" style={{ '--door-blur': `url(${doorBlur})` }}>
+            <div className="g-door-stage">
+              <img className="g-door-frame" src={doorFrame} alt="" draggable="false" />
+              <div className="g-light" />
+              <img className="g-door g-door-l" src={doorLeafL} alt="" draggable="false" />
+              <img className="g-door g-door-r" src={doorLeafR} alt="" draggable="false" />
+            </div>
           </div>
           <p className="g-door-tap" lang={lang}><span>{c.gate.tap}</span><b aria-hidden="true">&rarr;</b></p>
         </div>,
