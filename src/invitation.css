@@ -731,18 +731,18 @@
   font-size: 26px;
 }
 
-/* ---- the wedding date's own page: three gold tiles to scratch, then January (Words.jsx DatePage, scenes/date.js) ---- */
-/* 1 k = 1px on a 390 x 844 phone */
+/* ---- Two Families & Save the Date on the crimson 3D stage (Words.jsx DatePage, scenes/date.js) ---- */
+/* 1 k ≈ 0.91px on a 390 x 844 phone */
 .dt {
   position: absolute;
   inset: 0;
   z-index: 20;
   overflow: hidden;
   color: var(--cream);
-  --dt-top: 16.5cqh;
-  --dt-bot: calc(100cqw * 532 / 1914 + max(1.5cqh, 12px));
-  --k: min(100cqw / 490, (100cqh - var(--dt-top) - var(--dt-bot)) / 690);
+  --k: min(100cqw / 430, 100cqh / 844);
   --gold: #e2bd6e;
+  --grow: max(0px, (100cqh - 844 * var(--k)) * .75);
+  --horizon: calc(9.2cqh + 134 * var(--k) + var(--grow) * .64);
 }
 
 .dt-decor {
@@ -751,61 +751,400 @@
   pointer-events: none;
 }
 
-.dt-glow {
+/* 3D crimson stage wall + darker floor separated by a gold molding horizon line */
+.dt-wall {
   position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--horizon);
   z-index: 0;
-  left: 50%;
-  top: 46%;
-  --gw: min(160cqw, 120cqh);
-  width: var(--gw);
-  height: var(--gw);
-  margin: calc(var(--gw) / -2) 0 0 calc(var(--gw) / -2);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #ffcf7a40, #e0954a1f 40%, #0000);
+  background:
+    radial-gradient(60% 70% at 50% 78%, #ffaa5a52, #ff8c3c00 70%),
+    linear-gradient(180deg, #6e0912 0%, #9a131c 34%, #ad1e1f 72%, #a51b1d 100%);
 }
 
-/* indigo velvet with gold butis; a carved jharokha frames the whole page, its opening holds the words;
-   a marble ledge of lit diyas runs along its foot */
-.dt-velvet {
+.dt-floor {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  bottom: 0;
   z-index: 0;
-  background: 50% 50% / calc(64 * var(--k)) auto repeat;
-  opacity: .55;
+  background:
+    radial-gradient(46% 34% at 50% 6%, #ffc89638, #0000 70%),
+    linear-gradient(180deg, #7c1c12 0%, #94281a 9%, #7d1d13 50%, #4e0e08 100%);
+  box-shadow: 0 -14px 30px #28000444;
 }
 
-.dt-arch {
+.dt-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  height: 2px;
+  z-index: 1;
+  background: linear-gradient(90deg, #0000 3%, #c9a24a 28%, #f2d58a 50%, #c9a24a 72%, #0000 97%);
+  box-shadow: 0 2px 8px #1e020588;
+}
+
+.dt-aura {
   position: absolute;
   z-index: 1;
+  left: 50%;
+  top: calc(var(--horizon) - 105 * var(--k));
+  width: calc(280 * var(--k));
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: .16;
+  transform: translate3d(0, 0, 0);
+}
+
+.dt-fairy {
+  position: absolute;
+  z-index: 2;
+  left: 4cqw;
+  width: 92cqw;
+  top: 7.5cqh;
+  height: calc(115 * var(--k));
+  overflow: visible;
+}
+
+.dt-fairy svg {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill;
-  filter: drop-shadow(0 0 calc(18 * var(--k)) #05031acc);
+  overflow: visible;
 }
 
-.dt-ledge {
+.dt-fairy path {
+  fill: none;
+  stroke: #3a0c08;
+  stroke-width: 1.2px;
+  opacity: .8;
+}
+
+.dt-bulb {
   position: absolute;
+  width: calc(5.5 * var(--k));
+  aspect-ratio: 1;
+  translate: -50% -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #fffdf2 0 26%, var(--c) 62%);
+  box-shadow: 0 0 calc(5 * var(--k)) calc(1.5 * var(--k)) color-mix(in srgb, var(--c) 75%, #0000), 0 0 calc(14 * var(--k)) calc(3 * var(--k)) color-mix(in srgb, var(--c) 30%, #0000);
+}
+
+.scene.is-live .dt-bulb {
+  animation: dtBulb 2.4s ease-in-out calc(var(--bi, 0) * -.48s) infinite alternate;
+}
+
+@keyframes dtBulb {
+  from { opacity: .55; }
+  to   { opacity: 1; }
+}
+
+.dt-petals {
+  position: absolute;
+  inset: 0;
   z-index: 2;
-  left: 0;
-  right: 0;
+  overflow: hidden;
+}
+
+.dt-petal {
+  position: absolute;
+  top: -8%;
+  height: auto;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.scene.is-live .dt-petal {
+  animation: dtPetalFall var(--pd, 12s) linear var(--pl, 0s) infinite;
+}
+
+@keyframes dtPetalFall {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  12%  { opacity: .78; }
+  85%  { opacity: .68; }
+  100% { opacity: 0; transform: translate3d(calc(-24 * var(--k)), 108cqh, 0) rotate(260deg); }
+}
+
+.dt-drape {
+  position: absolute;
+  z-index: 3;
+  top: 0;
   bottom: 0;
-  height: calc(100cqw * 532 / 1914);
-  background: 50% 100% / auto 100% repeat-x;
+  height: 100%;
+  width: calc(46 * var(--k));
+  object-fit: fill;
+  opacity: .96;
+  filter: drop-shadow(0 6px 14px #1d0206bb);
+}
+
+.dt-drape-l {
+  left: calc(-4 * var(--k));
+}
+
+.dt-drape-r {
+  right: calc(-4 * var(--k));
+  scale: -1 1;
+}
+
+.dt-toran-strip {
+  display: none;
+}
+
+.dt-toran {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: calc(-4 * var(--k));
+  width: 102cqw;
+  max-height: 11.4cqh;
+  height: auto;
+  object-fit: contain;
+  translate: -50% 0;
+  filter: drop-shadow(0 6px 12px #1c0206cc);
+}
+
+.dt-thali {
+  position: absolute;
+  z-index: 4;
+  bottom: max(.8cqh, 4px);
+  width: calc(82 * var(--k));
+  height: auto;
+  opacity: .96;
+  filter: drop-shadow(0 6px 14px #1a0205cc);
+}
+
+.dt-thali-l {
+  left: calc(-6 * var(--k));
+}
+
+.dt-thali-r {
+  right: calc(-6 * var(--k));
 }
 
 .dt-body {
   position: absolute;
   z-index: 5;
-  left: 13cqw;
-  right: 13cqw;
-  top: var(--dt-top);
-  bottom: var(--dt-bot);
+  left: 4cqw;
+  right: 4cqw;
+  top: 9.2cqh;
+  bottom: max(9.4cqh, 68px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: calc(4 * var(--k));
+}
+
+.dt-head {
+  flex-shrink: 0;
+  height: calc(36 * var(--k));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
+}
+
+.dt-title {
+  font: 400 calc(29 * var(--k)) / 1.1 var(--display);
+  color: #f8d688;
+  text-shadow: 0 2px 14px #240308, 0 0 24px #ffad4233;
+}
+
+/* hidden on mobile to give generous breathing room for families + split scratch/calendar */
+.dt-sub {
+  display: none;
+  margin-top: calc(3 * var(--k));
+  font-size: calc(13.5 * var(--k));
+  letter-spacing: .06em;
+  color: #fde3ba;
+  text-shadow: 0 1px 6px #240308;
+}
+
+:lang(bn) .dt-sub,
+:lang(hi) .dt-sub {
+  letter-spacing: 0;
+  font-size: calc(14 * var(--k));
+}
+
+/* Two Families stage: Bride family | Sacred Kalash | Groom family */
+.dt-stage {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(56 * var(--k)) minmax(0, 1fr);
+  align-items: start;
+  gap: calc(3 * var(--k));
+  flex-shrink: 0;
+}
+
+.dt-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.dt-fam-art {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: calc(146 * var(--k) + var(--grow));
+}
+
+.dt-fam-art::before {
+  content: '';
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  top: -10%;
+  bottom: 8%;
+  z-index: 0;
+  background: radial-gradient(closest-side, #ffd68c66, #ffb45a24 58%, #0000);
+  pointer-events: none;
+}
+
+.dt-fam-ground {
+  position: absolute;
+  left: 50%;
+  bottom: calc(2 * var(--k));
+  z-index: 1;
+  width: calc(170 * var(--k));
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  scale: 1 .3;
+  pointer-events: none;
+}
+
+.dt-fam-ground img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .92;
+}
+
+.dt-fam-photo {
+  position: relative;
+  z-index: 2;
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px #180205aa);
+}
+
+.dt-fam-info {
+  position: relative;
+  z-index: 3;
+  margin-top: calc(14 * var(--k));
+  max-width: 100%;
+}
+
+.dt-side-tag {
+  display: inline-block;
+  padding: calc(1.5 * var(--k)) calc(8 * var(--k));
+  border-radius: 999px;
+  font-size: calc(10 * var(--k));
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #361206;
+  background: linear-gradient(135deg, #f9e1a0, #d8a346);
+  box-shadow: 0 2px 6px #1a020580;
+}
+
+:lang(bn) .dt-side-tag,
+:lang(hi) .dt-side-tag {
+  letter-spacing: 0;
+  font-size: calc(11 * var(--k));
+}
+
+.dt-role {
+  margin-top: calc(3 * var(--k));
+  font-size: calc(10.5 * var(--k));
+  color: #f6cf83;
+}
+
+.dt-who {
+  font: 400 calc(19 * var(--k)) / 1.12 var(--display);
+  color: #fff0c8;
+  text-shadow: 0 2px 8px #220308;
+}
+
+.dt-parents {
+  margin-top: calc(2 * var(--k));
+  display: grid;
+  gap: calc(1.5 * var(--k));
+  font-size: calc(10.5 * var(--k));
+  line-height: 1.24;
+  color: #fbe5c5;
+}
+
+.dt-parents p {
+  display: flex;
+  flex-direction: column;
+}
+
+.dt-parents em {
+  font-style: normal;
+  font-size: calc(9 * var(--k));
+  color: #e4ba6c;
+  opacity: .9;
+}
+
+.dt-parents span {
+  overflow-wrap: break-word;
+}
+
+/* Central Mangal Ghot / Kalash standing right on the 3D horizon line */
+.dt-kalash-wrap {
+  position: relative;
+  height: calc(146 * var(--k) + var(--grow));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: calc(2 * var(--k));
+}
+
+.dt-kalash-halo {
+  position: absolute;
+  bottom: calc(-4 * var(--k));
+  width: calc(88 * var(--k));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffe19466, #ff9f4324 52%, #0000);
+}
+
+.dt-kalash {
+  position: relative;
+  z-index: 2;
+  width: calc(56 * var(--k));
+  height: auto;
+  filter: drop-shadow(0 6px 14px #180205bb);
+}
+
+/* Save the Date & Gold Foil Scratch Reveal: centered before reveal; splits Left (date) + Right (calendar) on reveal! */
+.dt-save {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.dt.is-open .dt-save {
+  justify-content: space-between;
+  gap: calc(8 * var(--k));
 }
 
 .dt-main {
@@ -813,34 +1152,49 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition: width .55s ease;
 }
 
-.dt-title {
-  font: 400 calc(44 * var(--k)) / 1.15 var(--display);
-  color: #f6d38a;
-  text-shadow: 0 2px 14px #0b062a;
+.dt.is-open .dt-main {
+  width: 34%;
 }
 
-.dt-orn {
-  display: block;
-  width: calc(210 * var(--k));
-  height: auto;
-  margin: calc(6 * var(--k)) 0 calc(10 * var(--k));
-  filter: drop-shadow(0 2px 6px #0b062a);
+.dt-save-kicker {
+  font: 400 calc(14.5 * var(--k)) / 1.15 var(--display);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #f8d688;
+  text-shadow: 0 2px 8px #220308;
+}
+
+:lang(bn) .dt-save-kicker,
+:lang(hi) .dt-save-kicker {
+  letter-spacing: 0;
+  font-size: calc(15.5 * var(--k));
 }
 
 .dt-hint {
+  margin-top: calc(3 * var(--k));
   display: flex;
   align-items: center;
-  gap: calc(10 * var(--k));
-  font-size: calc(17 * var(--k));
+  gap: calc(8 * var(--k));
+  font-size: calc(13 * var(--k));
   color: #fbe6bd;
+  transition: opacity .3s ease, max-height .35s ease;
+  max-height: 40px;
+}
+
+.dt.is-open .dt-hint {
+  opacity: 0;
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
 }
 
 .dt-hint i {
   flex: none;
-  width: calc(12 * var(--k));
-  height: calc(12 * var(--k));
+  width: calc(10 * var(--k));
+  height: calc(10 * var(--k));
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
   background: #f3c96a;
 }
@@ -848,8 +1202,8 @@
 /* the three tiles; the swipe that rubs them must not scroll the page */
 .dt-tiles {
   display: flex;
-  gap: calc(12 * var(--k));
-  margin-top: calc(16 * var(--k));
+  gap: calc(9 * var(--k));
+  margin-top: calc(8 * var(--k));
   touch-action: none;
   cursor: grab;
   user-select: none;
@@ -861,44 +1215,81 @@
   touch-action: auto;
 }
 
+/* once revealed on a phone the card slides left: the three tiles stack into one narrow column beside January */
+.dt.is-open .dt-tiles {
+  flex-direction: column;
+  align-items: center;
+  gap: calc(5 * var(--k));
+  margin-top: calc(6 * var(--k));
+}
+
 .dt-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(7 * var(--k));
+  gap: calc(4 * var(--k));
 }
 
 .dt-tile {
   position: relative;
   overflow: hidden;
-  width: calc(88 * var(--k));
-  height: calc(96 * var(--k));
+  width: calc(74 * var(--k));
+  height: calc(66 * var(--k));
   display: grid;
   place-items: center;
-  border-radius: calc(12 * var(--k));
-  background: radial-gradient(120% 90% at 50% 30%, #b3173f, #7d0d27 70%, #560a1b);
-  box-shadow: 0 0 0 1.5px #e0b45a, 0 0 0 calc(4 * var(--k)) #e0b45a33, 0 8px 22px #05031a99;
+  border-radius: calc(11 * var(--k));
+  background: radial-gradient(120% 90% at 50% 30%, #a51636, #6c091e 72%, #470513);
+  box-shadow: 0 0 0 1.5px #e0b45a, 0 0 0 calc(3.5 * var(--k)) #e0b45a33, 0 8px 20px #1e0206aa;
+  transition: width .45s ease, height .45s ease;
 }
 
 .dt-tile.dt-month {
-  width: calc(132 * var(--k));
+  width: calc(116 * var(--k));
 }
 
 .dt-v {
-  font: 400 calc(38 * var(--k)) / 1 var(--display);
+  font: 400 calc(29 * var(--k)) / 1 var(--display);
   color: #ffe3a3;
 }
 
 .dt-month .dt-v {
-  font-size: calc(22 * var(--k));
+  font-size: calc(19 * var(--k));
 }
 
 .dt-tile.dt-year {
-  width: calc(114 * var(--k));
+  width: calc(94 * var(--k));
 }
 
 .dt-year .dt-v {
-  font-size: calc(27 * var(--k));
+  font-size: calc(22 * var(--k));
+}
+
+.dt.is-open .dt-tile,
+.dt.is-open .dt-tile.dt-month,
+.dt.is-open .dt-tile.dt-year {
+  width: calc(104 * var(--k));
+  height: calc(40 * var(--k));
+  border-radius: calc(8 * var(--k));
+}
+
+.dt.is-open .dt-col {
+  gap: calc(3 * var(--k));
+}
+
+.dt.is-open .dt-v {
+  font-size: calc(19 * var(--k));
+}
+
+.dt.is-open .dt-month .dt-v {
+  font-size: calc(14 * var(--k));
+}
+
+.dt.is-open .dt-year .dt-v {
+  font-size: calc(16 * var(--k));
+}
+
+.dt.is-open .dt-part {
+  font-size: calc(9.5 * var(--k));
 }
 
 .dt-tile canvas {
@@ -914,8 +1305,8 @@
 }
 
 .dt-part {
-  font-size: calc(12.5 * var(--k));
-  letter-spacing: .18em;
+  font-size: calc(11 * var(--k));
+  letter-spacing: .16em;
   text-transform: uppercase;
   color: #f1d79b;
 }
@@ -923,81 +1314,81 @@
 :lang(bn) .dt-part,
 :lang(hi) .dt-part {
   letter-spacing: 0;
-  font-size: calc(14 * var(--k));
+  font-size: calc(12 * var(--k));
 }
 
-/* January, opening under the tiles (beside them on wide screens) once all three are scratched */
+/* January opening horizontally beside the revealed tiles */
 .dt-cal {
   position: relative;
   flex-shrink: 0;
   overflow: hidden;
-  height: 0;
+  width: 0;
   visibility: hidden;
 }
 
 .dt.is-open .dt-cal {
-  height: auto;
+  width: 62%;
   visibility: visible;
 }
 
 .dt-cal-in {
   position: relative;
-  width: calc(300 * var(--k));
-  margin: calc(18 * var(--k)) auto 0;
-  padding: calc(14 * var(--k)) calc(16 * var(--k));
-  border-radius: calc(14 * var(--k));
-  background: #120c34d9;
-  box-shadow: inset 0 0 0 1px #e0b45a, inset 0 0 0 calc(5 * var(--k)) #120c3400, inset 0 0 0 calc(6 * var(--k)) #e0b45a55, 0 12px 30px #05031a99;
+  width: 100%;
+  margin: 0;
+  padding: calc(8 * var(--k)) calc(9 * var(--k));
+  border-radius: calc(11 * var(--k));
+  background: radial-gradient(120% 100% at 50% 0, #5a0b1b, #32040e);
+  box-shadow: inset 0 0 0 1px #e0b45a, inset 0 0 0 calc(4 * var(--k)) #e0b45a33, 0 10px 22px #180205bb;
 }
 
 /* gold corner ornaments, one picture turned for each corner */
 .dt-cn {
   position: absolute;
-  width: calc(48 * var(--k));
+  width: calc(24 * var(--k));
   height: auto;
   pointer-events: none;
 }
 
 .dt-cn-tl {
-  top: calc(3 * var(--k));
-  left: calc(3 * var(--k));
+  top: calc(2 * var(--k));
+  left: calc(2 * var(--k));
 }
 
 .dt-cn-tr {
-  top: calc(3 * var(--k));
-  right: calc(3 * var(--k));
+  top: calc(2 * var(--k));
+  right: calc(2 * var(--k));
   scale: -1 1;
 }
 
 .dt-cn-bl {
-  bottom: calc(3 * var(--k));
-  left: calc(3 * var(--k));
+  bottom: calc(2 * var(--k));
+  left: calc(2 * var(--k));
   scale: 1 -1;
 }
 
 .dt-cn-br {
-  bottom: calc(3 * var(--k));
-  right: calc(3 * var(--k));
+  bottom: calc(2 * var(--k));
+  right: calc(2 * var(--k));
   scale: -1 -1;
 }
 
 .dt-mh {
-  font: 400 calc(22 * var(--k)) / 1.3 var(--display);
+  font: 400 calc(15 * var(--k)) / 1.2 var(--display);
   color: #f6d38a;
 }
 
 .dt-g {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  row-gap: calc(2 * var(--k));
-  margin-top: calc(6 * var(--k));
-  font-size: calc(15 * var(--k));
-  line-height: 1.75;
+  row-gap: calc(1 * var(--k));
+  margin-top: calc(3 * var(--k));
+  font-size: calc(11 * var(--k));
+  line-height: 1.45;
 }
 
 .dt-g b {
   font-weight: 400;
-  opacity: .65;
+  opacity: .68;
   font-size: .86em;
 }
 
@@ -1025,65 +1416,245 @@
 
 .dt-g ellipse {
   fill: none;
-  stroke: #ff6f8e;
+  stroke: #ff7f98;
   stroke-width: 2.4;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
 
 .dt-when {
-  margin-top: calc(8 * var(--k));
-  font-size: calc(14.5 * var(--k));
+  margin-top: calc(4 * var(--k));
+  font-size: calc(10.5 * var(--k));
   color: #fbe6bd;
 }
 
 .dt-add {
-  margin-top: calc(10 * var(--k));
+  margin-top: calc(5 * var(--k));
 }
 
 .dt-add p {
-  font-size: calc(13 * var(--k));
-  letter-spacing: .08em;
+  font-size: calc(10 * var(--k));
+  letter-spacing: .06em;
   color: #f1d79b;
 }
 
 :lang(bn) .dt-add p,
 :lang(hi) .dt-add p {
   letter-spacing: 0;
-  font-size: calc(14 * var(--k));
+  font-size: calc(10.5 * var(--k));
 }
 
 .dt-add div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: calc(8 * var(--k));
-  margin-top: calc(7 * var(--k));
+  gap: calc(4 * var(--k));
+  margin-top: calc(4 * var(--k));
 }
 
 .dt-add a,
 .dt-add button {
-  font-size: calc(14 * var(--k));
+  font-size: calc(10.5 * var(--k));
   line-height: 1;
-  padding: calc(9 * var(--k)) calc(14 * var(--k));
+  padding: calc(5.5 * var(--k)) calc(8.5 * var(--k));
   border-radius: 999px;
   color: #2a1606;
   text-decoration: none;
   background: linear-gradient(160deg, #f6dc98, #d7a84d 55%, #b98832);
-  box-shadow: 0 3px 10px #05031a80, inset 0 0 0 1px #fff3cf88;
+  box-shadow: 0 3px 10px #18020599, inset 0 0 0 1px #fff3cf88;
 }
 
 @container (min-aspect-ratio: 1/1) {
   .dt {
-    --k: min(100cqw / 1300, 100cqh / 735);
+    --k: min(100cqw / 1360, 100cqh / 760);
+    --grow: 0px;
+    --horizon: calc(12.5cqh + 236 * var(--k));
   }
+
+  .dt-aura {
+    top: calc(var(--horizon) - 130 * var(--k));
+    width: calc(430 * var(--k));
+  }
+
+  .dt-fairy {
+    left: 12cqw;
+    width: 76cqw;
+    top: 10.5cqh;
+    height: calc(170 * var(--k));
+  }
+
+  .dt-drape {
+    width: calc(155 * var(--k));
+  }
+
+  .dt-toran-strip {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    top: -2px;
+    height: 13.5cqh;
+    background: 50% 0 / auto 100% repeat-x;
+    filter: drop-shadow(0 5px 10px #1c0206aa);
+  }
+
+  .dt-toran {
+    top: calc(-5 * var(--k));
+    width: auto;
+    height: 19cqh;
+    max-height: none;
+  }
+
+  .dt-thali {
+    width: calc(175 * var(--k));
+    bottom: max(1.2cqh, 8px);
+  }
+
+  .dt-thali-l { left: calc(12 * var(--k)); }
+  .dt-thali-r { right: calc(12 * var(--k)); }
 
   .dt-body {
-    flex-direction: row;
+    left: 7cqw;
+    right: 7cqw;
+    top: 12.5cqh;
+    bottom: max(6.8cqh, 52px);
+    gap: calc(8 * var(--k));
   }
 
-  .dt-cal {
-    height: auto;
-    width: 0;
+  .dt-head {
+    height: calc(74 * var(--k));
+  }
+
+  .dt-title {
+    font-size: calc(44 * var(--k));
+  }
+
+  .dt-sub {
+    display: block;
+    font-size: calc(15.5 * var(--k));
+  }
+
+  .dt-stage {
+    grid-template-columns: minmax(0, 1fr) calc(120 * var(--k)) minmax(0, 1fr);
+    align-items: center;
+    gap: calc(14 * var(--k));
+  }
+
+  .dt-side-b {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    text-align: right;
+    gap: calc(18 * var(--k));
+  }
+
+  .dt-side-g {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    gap: calc(18 * var(--k));
+  }
+
+  .dt-fam-art {
+    height: calc(230 * var(--k));
+    flex-shrink: 0;
+  }
+
+  .dt-fam-ground {
+    width: calc(270 * var(--k));
+  }
+
+  .dt-fam-info {
+    margin-top: 0;
+  }
+
+  .dt-who {
+    font-size: calc(29 * var(--k));
+  }
+
+  .dt-role {
+    font-size: calc(13 * var(--k));
+  }
+
+  .dt-parents {
+    font-size: calc(14 * var(--k));
+    gap: calc(3 * var(--k));
+  }
+
+  .dt-parents em {
+    font-size: calc(11 * var(--k));
+  }
+
+  .dt-kalash-wrap {
+    height: calc(230 * var(--k));
+    padding-bottom: 0;
+  }
+
+  .dt-kalash {
+    width: calc(106 * var(--k));
+  }
+
+  .dt-kalash-halo {
+    width: calc(160 * var(--k));
+  }
+
+  .dt.is-open .dt-save {
+    justify-content: center;
+    gap: calc(28 * var(--k));
+  }
+
+  .dt.is-open .dt-main {
+    width: auto;
+  }
+
+  .dt.is-open .dt-tiles {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: calc(10 * var(--k));
+    margin-top: calc(8 * var(--k));
+  }
+
+  .dt-tile,
+  .dt.is-open .dt-tile {
+    width: calc(74 * var(--k));
+    height: calc(66 * var(--k));
+    border-radius: calc(11 * var(--k));
+  }
+
+  .dt-tile.dt-month,
+  .dt.is-open .dt-tile.dt-month {
+    width: calc(116 * var(--k));
+    height: calc(66 * var(--k));
+  }
+
+  .dt-tile.dt-year,
+  .dt.is-open .dt-tile.dt-year {
+    width: calc(94 * var(--k));
+    height: calc(66 * var(--k));
+  }
+
+  .dt-v,
+  .dt.is-open .dt-v {
+    font-size: calc(29 * var(--k));
+  }
+
+  .dt-month .dt-v,
+  .dt.is-open .dt-month .dt-v {
+    font-size: calc(19 * var(--k));
+  }
+
+  .dt-year .dt-v,
+  .dt.is-open .dt-year .dt-v {
+    font-size: calc(22 * var(--k));
+  }
+
+  .dt-part,
+  .dt.is-open .dt-part {
+    font-size: calc(11 * var(--k));
+  }
+
+  .dt.is-open .dt-col {
+    gap: calc(4 * var(--k));
   }
 
   .dt.is-open .dt-cal {
@@ -1091,18 +1662,43 @@
   }
 
   .dt-cal-in {
-    margin: 0 0 0 calc(56 * var(--k));
+    width: calc(270 * var(--k));
+    padding: calc(9 * var(--k)) calc(13 * var(--k));
   }
 
-  .dt-body {
-    left: 11cqw;
-    right: 11cqw;
-    top: 15cqh;
-    bottom: 17cqh;
+  .dt-cn {
+    width: calc(32 * var(--k));
   }
 
-  .dt-ledge {
-    height: 17cqh;
+  .dt-mh {
+    font-size: calc(18 * var(--k));
+  }
+
+  .dt-g {
+    font-size: calc(12.5 * var(--k));
+    line-height: 1.48;
+  }
+
+  .dt-when {
+    font-size: calc(12 * var(--k));
+  }
+
+  .dt-add p {
+    font-size: calc(11.5 * var(--k));
+  }
+
+  .dt-add a,
+  .dt-add button {
+    font-size: calc(12 * var(--k));
+    padding: calc(6.5 * var(--k)) calc(11 * var(--k));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene.is-live .dt-petal,
+  .scene.is-live .dt-bulb {
+    animation: none;
+    display: none;
   }
 }
 
@@ -1169,26 +1765,52 @@
   margin-left: calc(var(--aw) / -2);
 }
 
+/* real 9-slice <img> grid (same 380 / 140 / 60 cuts as the 1064x1800 arch) on GPU layers so iOS Safari never drops border-image tiles */
 .cl-face {
   position: absolute;
   inset: 0;
-  box-sizing: border-box;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: calc(140 * var(--f)) 1fr calc(140 * var(--f));
+  grid-template-rows: calc(380 * var(--f)) 1fr calc(60 * var(--f));
   pointer-events: none;
-  border: solid transparent;
-  border-width: calc(380 * var(--f)) calc(140 * var(--f)) calc(60 * var(--f));
-  border-image-slice: 380 140 60;
-  border-image-repeat: stretch;
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
-/* the arch by night in moon-blue; the light of the lamp wipes it away to show the warm one under it (scripts/tint-arch.py) */
-.cl-night {
-  --r: -25%;
-  -webkit-mask-image: radial-gradient(circle at var(--cx, 50%) 90%, #0000 var(--r), #000 calc(var(--r) + 22%));
-  mask-image: radial-gradient(circle at var(--cx, 50%) 90%, #0000 var(--r), #000 calc(var(--r) + 22%));
+.cl-s {
+  position: relative;
+  overflow: hidden;
 }
+
+.cl-s img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cl-s-tl, .cl-s-ml, .cl-s-bl { grid-column: 1; }
+.cl-s-tc, .cl-s-bc           { grid-column: 2; }
+.cl-s-tr, .cl-s-mr, .cl-s-br { grid-column: 3; }
+
+.cl-s-tl, .cl-s-tc, .cl-s-tr { grid-row: 1; }
+.cl-s-ml, .cl-s-mr           { grid-row: 2; }
+.cl-s-bl, .cl-s-bc, .cl-s-br { grid-row: 3; }
+
+.cl-s-tl img, .cl-s-ml img, .cl-s-bl img { left: 0; width: 760%; }
+.cl-s-tc img, .cl-s-bc img               { left: -17.857143%; width: 135.714286%; }
+.cl-s-tr img, .cl-s-mr img, .cl-s-br img { left: -660%; width: 760%; }
+
+.cl-s-tl img, .cl-s-tc img, .cl-s-tr img { top: 0; height: 473.684211%; }
+.cl-s-ml img, .cl-s-mr img               { top: -27.941176%; height: 132.352941%; }
+.cl-s-bl img, .cl-s-bc img, .cl-s-br img { top: -2900%; height: 3000%; }
 
 .cl-glow {
   position: absolute;
+  z-index: 0;
   left: -40%;
   width: 180%;
   aspect-ratio: 1;
@@ -1197,11 +1819,13 @@
   pointer-events: none;
   background: radial-gradient(closest-side, #ffcf7a70, #ff9a3a38 28%, #ff7a2a14 55%, #0000);
   visibility: hidden;
+  transform: translate3d(0, 0, 0);
 }
 
 /* the hanging lanterns in the crown's corners, and the little lamps up the pillars (in picture pixels) */
 .cl-lantern {
   position: absolute;
+  z-index: 1;
   top: calc(263 * var(--f));
   left: calc(38 * var(--f));
   width: calc(138 * var(--f));
@@ -1219,6 +1843,7 @@
 
 .cl-niche {
   position: absolute;
+  z-index: 1;
   width: calc(49 * var(--f));
   aspect-ratio: 1;
   margin: calc(-24.5 * var(--f)) 0 0 calc(-24.5 * var(--f));
@@ -1646,13 +2271,9 @@
 }
 
 /* lighting the lamp (Closing in Words.jsx): the night arch stays put and the warm one fades in over it */
-.cl-night {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
 .cl-warm {
   opacity: .001;
+  will-change: opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {

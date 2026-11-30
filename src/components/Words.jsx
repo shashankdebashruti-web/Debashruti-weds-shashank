@@ -5,7 +5,14 @@ import { EVENTS, WEDDING_AT } from '../content/events.js'
 import { SHLOKAS } from '../content/shlokas.js'
 import { artUrl } from '../art/index.js'
 import alpona from '../opening/alpona-white.webp'
+import alponaRing from '../opening/alpona-ring.webp'
+import alponaGold from '../opening/alpona-gold.webp'
+import marigoldToranTile from '../opening/marigold-toran-tile.webp'
 import chandelier from '../opening/chandelier.webp'
+import petal1 from '../opening/petal-1.webp'
+import petal3 from '../opening/petal-3.webp'
+import petal5 from '../opening/petal-5.webp'
+import petal7 from '../opening/petal-7.webp'
 
 // phone number and home addresses live outside git, see .gitignore
 // the family's phone and home addresses stay out of the public repository: on this computer they come from
@@ -43,10 +50,6 @@ function useWide() {
   useEffect(() => { const on = () => setWide(isWide()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
   return wide
 }
-
-// gold glints over the crimson: [left %, top %, size], each twinkles on its own beat (scenes/invitation.js)
-const SPARKS = [[7, 30, 1], [17, 54, 0.7], [26, 21, 0.8], [11, 74, 0.9], [33, 41, 0.6], [44, 17, 1], [57, 27, 0.7], [67, 15, 0.9],
-  [75, 45, 0.8], [87, 25, 1], [93, 57, 0.7], [81, 71, 0.9], [63, 79, 0.6], [23, 87, 0.8], [47, 89, 0.7], [71, 59, 0.6]]
 
 export function Family({ c, lang }) {
   const f = c.family
@@ -403,66 +406,131 @@ export function DatePage({ c, lang }) {
       gsap.set(box.querySelectorAll('.dt-when, .dt-add > *'), { autoAlpha: 1, y: 0 })
     } else {
       revealTl.current = gsap.timeline({ delay: 0.3 })
-        .fromTo(box, wide ? { width: 0, autoAlpha: 0 } : { height: 0, autoAlpha: 0 },
-          { ...(wide ? { width: inner.offsetLeft + inner.offsetWidth } : { height: inner.offsetTop + inner.offsetHeight }), autoAlpha: 1, duration: 0.9, ease: 'power2.inOut', clearProps: 'width,height' })
-        .fromTo(box.querySelector('ellipse'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power1.inOut' }, 0.8)
-        .fromTo(box.querySelectorAll('.dt-when, .dt-add > *'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.08 }, 1)
+        .fromTo(box, { width: 0, autoAlpha: 0 },
+          { width: wide ? inner.offsetLeft + inner.offsetWidth : Math.round(box.parentElement.clientWidth * 0.62), autoAlpha: 1, duration: 0.85, ease: 'power2.inOut', clearProps: 'width' })
+        .fromTo(box.querySelector('ellipse'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power1.inOut' }, 0.75)
+        .fromTo(box.querySelectorAll('.dt-when, .dt-add > *'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.08 }, 0.95)
     }
     el.dispatchEvent(new CustomEvent('scratched', { bubbles: true }))
   }, [open, all, wide])
 
+  // gently drifting ambient petals around the Two Families stage (compositor-safe transform + opacity loops)
+  const driftPetals = [
+    { src: petal1, left: '12%', delay: '0s', dur: '11s', size: 18 },
+    { src: petal3, left: '28%', delay: '-3.4s', dur: '13s', size: 15 },
+    { src: petal5, left: '46%', delay: '-7.1s', dur: '12s', size: 17 },
+    { src: petal7, left: '64%', delay: '-1.8s', dur: '14s', size: 16 },
+    { src: petal1, left: '79%', delay: '-5.5s', dur: '11.5s', size: 14 },
+    { src: petal3, left: '90%', delay: '-8.2s', dur: '13.5s', size: 18 },
+  ]
+  const familySide = (cls, art, role, sideLbl, name, parents) => (
+    <div className={`dt-side ${cls}`}>
+      <div className="dt-fam-art">
+        <span className="dt-fam-ground"><img src={alponaRing} alt="" draggable="false" /></span>
+        <img className="dt-fam-photo" src={artUrl(art)} alt={name} draggable="false" />
+      </div>
+      <div className="dt-fam-info">
+        <span className="dt-side-tag">{sideLbl}</span>
+        <p className="dt-role">{role}</p>
+        <h3 className="dt-who">{name}</h3>
+        <div className="dt-parents">
+          {parents.map(([lbl, val]) => <p key={lbl}><em>{lbl}</em><span>{val}</span></p>)}
+        </div>
+      </div>
+    </div>
+  )
+  // টুনি lights strung across the wall in swags; the bulbs are round spans so the stretched wire never squashes them
+  const swags = wide ? 4 : 2
+  const per = wide ? 11 : 9
+  const sag = 30
+  const wires = Array.from({ length: swags }, (_, i) => {
+    const x0 = (i * 100) / swags
+    const x1 = ((i + 1) * 100) / swags
+    return `M${x0} 4 Q${(x0 + x1) / 2} ${4 + sag * 2} ${x1} 4`
+  })
+  const fairyBulbs = wires.flatMap((_, i) => Array.from({ length: per }, (_, j) => {
+    const t = (j + 0.5) / per
+    return { x: ((i + t) * 100) / swags, y: 4 + 4 * sag * t * (1 - t), c: ['#ffd98a', '#fff1c4', '#ffb35c', '#ffe7a0'][(i * per + j) % 4] }
+  }))
   // the month of the wedding, Sunday first, in the reader's own words and digits
   const [day, month, year] = e.date.split(' ')
   const first = new Date(2027, 0, 1).getDay()
   const names = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(LOCALE[lang], { weekday: 'narrow' }).format(new Date(2027, 0, 3 + i)))
   const cells = [...Array(first).fill(''), ...Array.from({ length: 31 }, (_, i) => String(i + 1))]
   const links = calendars(c)
+  const drapeArt = artUrl(wide ? 'wedding-drape-w' : 'wedding-drape-t')
   return (
     <div className={`dt${all ? ' is-open' : ''}`}>
       <div className="dt-decor" data-l="dt-decor" aria-hidden="true">
-        {/* indigo velvet with gold butis, a carved jharokha around the whole page (tall on phones, wide on
-            laptops) and a marble ledge of lit diyas along its foot, after the client's reference film */}
-        <i className="dt-velvet" style={{ backgroundImage: `url(${artUrl('date-velvet-tile')})` }} />
-        <i className="dt-glow" />
-        <div className="iv-sparks">
-          {SPARKS.map(([x, y, s]) => <i key={`${x}-${y}`} className="iv-spark" style={{ left: `${x}%`, top: `${y}%`, '--s': s }} />)}
+        <i className="dt-wall" />
+        <i className="dt-floor" />
+        <i className="dt-horizon" />
+        <img className="dt-aura" src={alponaGold} alt="" draggable="false" />
+        <div className="dt-fairy">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            {wires.map((d) => <path key={d} d={d} vectorEffect="non-scaling-stroke" />)}
+          </svg>
+          {fairyBulbs.map((b, i) => <i key={i} className="dt-bulb" style={{ left: `${b.x}%`, top: `${b.y}%`, '--c': b.c, '--bi': i % 5 }} />)}
         </div>
-        <img className="dt-arch" src={artUrl(wide ? 'date-arch-wide' : 'date-arch-tall')} alt="" draggable="false" />
-        <i className="dt-ledge" style={{ backgroundImage: `url(${artUrl('date-ledge')})` }} />
+        <div className="dt-petals">
+          {driftPetals.map((p, i) => (
+            <img key={i} className="dt-petal" src={p.src} alt="" draggable="false"
+              style={{ left: p.left, width: `calc(${p.size} * var(--k))`, '--pd': p.dur, '--pl': p.delay }} />
+          ))}
+        </div>
+        <div className="dt-toran-strip" style={{ backgroundImage: `url(${marigoldToranTile})` }} />
+        <img className="dt-toran" src={artUrl('date-toran')} alt="" draggable="false" />
+        <img className="dt-drape dt-drape-l" src={drapeArt} alt="" draggable="false" />
+        <img className="dt-drape dt-drape-r" src={drapeArt} alt="" draggable="false" />
+        <img className="dt-thali dt-thali-l" src={artUrl('gate-thali')} alt="" draggable="false" />
+        <img className="dt-thali dt-thali-r" src={artUrl('date-shagun-thali')} alt="" draggable="false" />
       </div>
       <div className="dt-body">
-        <div className="dt-main">
+        <header className="dt-head">
           <h2 className="dt-title">{d.title}</h2>
-          <img className="dt-orn" src={artUrl('date-divider')} alt="" draggable="false" />
-          <p className="dt-hint"><i />{c.ui.scratch}<i /></p>
-          <div className={`dt-tiles scratch${all ? ' done' : ''}`} ref={row}>
-            {[day, month, year].map((v, i) => (
-              <div className="dt-col" key={i}>
-                <div className={`dt-tile${['', ' dt-month', ' dt-year'][i]}${open[i] ? ' open' : ''}`}>
-                  <span className="dt-v">{v}</span>
-                  <canvas aria-label={`${c.ui.scratch}: ${d.parts[i]}`} />
-                </div>
-                <span className="dt-part">{d.parts[i]}</span>
-              </div>
-            ))}
+          <p className="dt-sub">{d.sub}</p>
+        </header>
+        <div className="dt-stage">
+          {familySide('dt-side-b', 'date-bride-family', d.brideRole, d.brideSide, d.brideName, d.brideParents)}
+          <div className="dt-kalash-wrap">
+            <i className="dt-kalash-halo" />
+            <img className="dt-kalash" src={artUrl('date-kalash')} alt="" draggable="false" />
           </div>
+          {familySide('dt-side-g', 'date-groom-family', d.groomRole, d.groomSide, d.groomName, d.groomParents)}
         </div>
-        <div className="dt-cal" ref={cal} aria-hidden={!all}>
-          <div className="dt-cal-in">
-            {['tl', 'tr', 'bl', 'br'].map((p) => <img key={p} className={`dt-cn dt-cn-${p}`} src={artUrl('date-corner')} alt="" draggable="false" />)}
-            <p className="dt-mh">{month} {year}</p>
-            <div className="dt-g">
-              {names.map((n, i) => <b key={'h' + i}>{n}</b>)}
-              {cells.map((x, i) => x ? <i key={i} className={x === '27' ? 'on' : undefined}>{digits(x, lang)}{x === '27' && <svg viewBox="0 0 40 30"><ellipse cx="20" cy="15" rx="18" ry="13" pathLength="1" /></svg>}</i> : <i key={i} />)}
+        <div className="dt-save">
+          <div className="dt-main">
+            <p className="dt-save-kicker">{d.save}</p>
+            <p className="dt-hint"><i />{c.ui.scratch}<i /></p>
+            <div className={`dt-tiles scratch${all ? ' done' : ''}`} ref={row}>
+              {[day, month, year].map((v, i) => (
+                <div className="dt-col" key={i}>
+                  <div className={`dt-tile${['', ' dt-month', ' dt-year'][i]}${open[i] ? ' open' : ''}`}>
+                    <span className="dt-v">{v}</span>
+                    <canvas aria-label={`${c.ui.scratch}: ${d.parts[i]}`} />
+                  </div>
+                  <span className="dt-part">{d.parts[i]}</span>
+                </div>
+              ))}
             </div>
-            <p className="dt-when">{e.day} · {e.time}</p>
-            <div className="dt-add">
-              <p>{d.add}</p>
-              <div>{links.map(([href, file], i) => (
-                file
-                  ? <button key={d.apps[i]} type="button" onClick={() => downloadIcs(href, file)}>{d.apps[i]}</button>
-                  : <a key={d.apps[i]} href={href} target="_blank" rel="noopener noreferrer">{d.apps[i]}</a>
-              ))}</div>
+          </div>
+          <div className="dt-cal" ref={cal} aria-hidden={!all}>
+            <div className="dt-cal-in">
+              {['tl', 'tr', 'bl', 'br'].map((p) => <img key={p} className={`dt-cn dt-cn-${p}`} src={artUrl('date-corner')} alt="" draggable="false" />)}
+              <p className="dt-mh">{month} {year}</p>
+              <div className="dt-g">
+                {names.map((n, i) => <b key={'h' + i}>{n}</b>)}
+                {cells.map((x, i) => x ? <i key={i} className={x === '27' ? 'on' : undefined}>{digits(x, lang)}{x === '27' && <svg viewBox="0 0 40 30"><ellipse cx="20" cy="15" rx="18" ry="13" pathLength="1" /></svg>}</i> : <i key={i} />)}
+              </div>
+              <p className="dt-when">{e.day} · {e.time}</p>
+              <div className="dt-add">
+                <p>{d.add}</p>
+                <div>{links.map(([href, file], i) => (
+                  file
+                    ? <button key={d.apps[i]} type="button" onClick={() => downloadIcs(href, file)}>{d.apps[i]}</button>
+                    : <a key={d.apps[i]} href={href} target="_blank" rel="noopener noreferrer">{d.apps[i]}</a>
+                ))}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -548,6 +616,22 @@ const GLINTS = [[6, 30, 0.7], [94, 22, 0.8], [8, 58, 0.6], [92, 64, 0.7], [5, 86
 // the little lamps up the two pillars: how far down the straight run of the pillar (0 to 1), which side
 const NICHES = [441, 576, 713, 848, 985, 1120, 1256, 1391, 1528].flatMap((y) => [[0, (y - 380) / 1360], [1, (y - 380) / 1360]])
 
+// 9-slice perimeter cells of the arch picture (1064 x 1800, cut at 380 top, 140 sides, 60 bottom)
+const ARCH_SLICES = ['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br']
+
+function ArchFace({ name, kind }) {
+  const src = artUrl(name)
+  return (
+    <div className={`cl-face cl-${kind}`}>
+      {ARCH_SLICES.map((s) => (
+        <span key={s} className={`cl-s cl-s-${s}`}>
+          <img src={src} alt="" draggable="false" decoding="sync" />
+        </span>
+      ))}
+    </div>
+  )
+}
+
 export function Closing({ c, lang }) {
   const k = c.closing
   const wide = useWide()
@@ -615,8 +699,8 @@ export function Closing({ c, lang }) {
   )
   // the carved arch in its two lights, with its lanterns, the lamps on its pillars and the glints on its carving
   const face = <>
-    <i className="cl-face cl-night" style={{ borderImageSource: `url(${artUrl('closing-arch-night')})` }} />
-    <i className="cl-face cl-warm" style={{ borderImageSource: `url(${artUrl('closing-arch-warm')})` }} />
+    <ArchFace name="closing-arch-night" kind="night" />
+    <ArchFace name="closing-arch-warm" kind="warm" />
     {['l', 'r'].map((x) => <i key={x} className={`cl-lantern is-${x}`} />)}
     {NICHES.map(([x, y], i) => <i key={`${x}-${y}`} className="cl-niche" style={{ '--nx': x, '--ny': y.toFixed(4), '--nd': `${((i * 0.19) % 0.9).toFixed(2)}s`, '--nt': `${(1.1 + (i % 5) * 0.22).toFixed(2)}s` }} />)}
     <div className="iv-sparks">{GLINTS.map(([x, y, sz]) => <i key={`${x}-${y}`} className="iv-spark" style={{ left: `${x}%`, top: `${y}%`, '--s': sz }} />)}</div>

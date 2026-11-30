@@ -130,9 +130,9 @@ export const SCENES = [
     idle: (q) => idleInvitation(q),
   },
   {
-    // the wedding date on its own page, under gold foil, on a lamplit night (components/Words.jsx DatePage, scenes/date.js);
-    // autoplay waits here until the guest has scratched it open
-    id: 'date', own: true, sky: 'radial-gradient(120% 80% at 50% 40%, #3b2674 0%, #24185c 38%, #150f3c 72%, #0b0926 100%)', tone: 'wedding', stars: true, text: { top: 0 }, leave: 'cut', hold: 9,
+    // Two Families & Save the Date on the crimson stage (components/Words.jsx DatePage, scenes/date.js);
+    // autoplay waits here until the guest has scratched the date open
+    id: 'date', own: true, sky: 'radial-gradient(70% 56% at 50% 42%, #8e172a 0%, #5b0c19 52%, #2c040b 100%)', tone: 'day', text: { top: 0 }, leave: 'cut', hold: 9,
     layers: [],
     play: (tl, q, root) => playDate(tl, root),
     idle: (q) => idleDate(q),
