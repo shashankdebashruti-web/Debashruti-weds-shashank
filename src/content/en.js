@@ -13,7 +13,7 @@ export default {
     title: 'The Invitation',
     archLine: 'The beginning of our happily ever after',
     tapOpen: 'Tap to Open',
-    tapNext: 'Tap for next page',
+    tapNext: 'Tap for the Next Page',
     request: ['With the blessings of our elders, we invite you', 'to the wedding of'],
     groom: 'Shashank Prasad',
     groomLines: [
