@@ -60,13 +60,13 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
       if (live.current && progress < 1 && !follows) t.play()
       tl.current = t
       if (scene.pin && !mini && !still()) {
-        ScrollTrigger.create({ trigger: root.current, scroller: root.current.closest('.reel') || undefined, start: 'top top', end: 'bottom bottom', scrub: 0.5, animation: t })
+        ScrollTrigger.create({ trigger: root.current, scroller: root.current.closest('.reel') || undefined, start: 'top top', end: 'bottom bottom', scrub: 0.12, animation: t })
       }
       idles.current = still() ? [] : [...scene.idle(makeQ(root.current)).filter(Boolean), ...blinks(root.current)]
       if (!live.current) idles.current.forEach((i) => i.pause())
     }, root)
     // the invitation card (#family) turns one step per tap (components/drive.js driveTap)
-    let off = () => {}
+    let off = () => { }
     if (scene.scroll && !still()) { const d = driveTap(tl.current, root.current); driver.current = d; off = () => { d.off(); driver.current = null } }
     const onDoorReveal = () => { if (live.current && !follows) tl.current?.restart() }
     const el = root.current
@@ -98,7 +98,7 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
     finish() { if (root.current) delete root.current.dataset.holdEnter; if (!follows) tl.current.progress(1) },
     scroll: !!scene.scroll,
     // autoplay through the card; returns a function that stops it
-    run: (done) => (driver.current ? driver.current.run(done) : (done(), () => {})),
+    run: (done) => (driver.current ? driver.current.run(done) : (done(), () => { })),
     progress: () => tl.current.progress(),
     done: (cb) => { tl.current.eventCallback('onComplete', cb) },
   }), [scene])

@@ -165,6 +165,7 @@
 }
 
 @container (max-aspect-ratio: 1/1) {
+
   .iv-drape,
   .iv-tassel,
   .iv-chand {
@@ -262,8 +263,15 @@
 }
 
 @keyframes invPulse {
-  from { opacity: .72; transform: translate3d(0, 0, 0); }
-  to   { opacity: 1; transform: translate3d(0, -3px, 0); }
+  from {
+    opacity: .72;
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0);
+  }
 }
 
 /* on a phone the language and sound buttons sit along the bottom, so the hint stands above them */
@@ -877,8 +885,13 @@
 }
 
 @keyframes dtBulb {
-  from { opacity: .55; }
-  to   { opacity: 1; }
+  from {
+    opacity: .55;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .dt-petals {
@@ -901,10 +914,23 @@
 }
 
 @keyframes dtPetalFall {
-  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
-  12%  { opacity: .78; }
-  85%  { opacity: .68; }
-  100% { opacity: 0; transform: translate3d(calc(-24 * var(--k)), 108cqh, 0) rotate(260deg); }
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  12% {
+    opacity: .78;
+  }
+
+  85% {
+    opacity: .68;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-24 * var(--k)), 108cqh, 0) rotate(260deg);
+  }
 }
 
 .dt-drape {
@@ -916,7 +942,6 @@
   width: calc(62 * var(--k));
   object-fit: fill;
   opacity: .96;
-  filter: drop-shadow(0 6px 14px #1d0206bb);
 }
 
 .dt-drape-l {
@@ -943,7 +968,6 @@
   max-height: 11.4cqh;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 6px 12px #1c0206cc);
 }
 
 .dt-thali {
@@ -953,7 +977,6 @@
   width: calc(118 * var(--k));
   height: auto;
   opacity: .96;
-  filter: drop-shadow(0 6px 14px #1a0205cc);
 }
 
 .dt-thali-l {
@@ -1089,7 +1112,6 @@
   width: auto;
   max-width: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 8px 16px #180205aa);
 }
 
 .dt-hand {
@@ -1099,8 +1121,13 @@
   height: 2px;
 }
 
-.dt-side-b .dt-hand { right: 10%; }
-.dt-side-g .dt-hand { left: 10%; }
+.dt-side-b .dt-hand {
+  right: 10%;
+}
+
+.dt-side-g .dt-hand {
+  left: 10%;
+}
 
 .dt-thread {
   position: absolute;
@@ -1129,7 +1156,6 @@
 
 .dt-cord {
   stroke: #f2c14e;
-  filter: drop-shadow(0 2px 2px #28000473);
 }
 
 .dt-cord-twist {
@@ -1154,7 +1180,6 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 2px 3px #28000480);
 }
 
 .dt-fam-info {
@@ -1243,7 +1268,12 @@
   z-index: 2;
   width: calc(56 * var(--k));
   height: auto;
-  filter: drop-shadow(0 6px 14px #180205bb);
+}
+
+/* pre-promote animated Date scroll layers to GPU while #date is active for silky 60fps mobile/iOS scrub */
+.scene.pin.is-live :is(.dt-toran, .dt-toran-strip, .dt-drape, .dt-fairy, .dt-title, .dt-sub, .dt-fam-wall, .dt-fam-ground img, .dt-fam-photo, .dt-fam-info, .dt-kalash-wrap, .dt-thali, .dt-knot, .dt-save-kicker, .dt-hint, .dt-col) {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 /* Save the Date & Gold Foil Scratch Reveal: centered before reveal; splits Left (date) + Right (calendar) on reveal! */
@@ -1613,7 +1643,6 @@
     top: -2px;
     height: 13.5cqh;
     background: 50% 0 / auto 100% repeat-x;
-    filter: drop-shadow(0 5px 10px #1c0206aa);
   }
 
   .dt-toran {
@@ -1630,8 +1659,13 @@
     bottom: max(1.2cqh, 8px);
   }
 
-  .dt-thali-l { left: calc(12 * var(--k)); }
-  .dt-thali-r { right: calc(12 * var(--k)); }
+  .dt-thali-l {
+    left: calc(12 * var(--k));
+  }
+
+  .dt-thali-r {
+    right: calc(12 * var(--k));
+  }
 
   .dt-body {
     left: 7cqw;
@@ -1821,6 +1855,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .scene.is-live .dt-petal,
   .scene.is-live .dt-bulb {
     animation: none;
@@ -1918,21 +1953,79 @@
   user-select: none;
 }
 
-.cl-s-tl, .cl-s-ml, .cl-s-bl { grid-column: 1; }
-.cl-s-tc, .cl-s-bc           { grid-column: 2; }
-.cl-s-tr, .cl-s-mr, .cl-s-br { grid-column: 3; }
+.cl-s-tl,
+.cl-s-ml,
+.cl-s-bl {
+  grid-column: 1;
+}
 
-.cl-s-tl, .cl-s-tc, .cl-s-tr { grid-row: 1; }
-.cl-s-ml, .cl-s-mr           { grid-row: 2; }
-.cl-s-bl, .cl-s-bc, .cl-s-br { grid-row: 3; }
+.cl-s-tc,
+.cl-s-bc {
+  grid-column: 2;
+}
 
-.cl-s-tl img, .cl-s-ml img, .cl-s-bl img { left: 0; width: 760%; }
-.cl-s-tc img, .cl-s-bc img               { left: -17.857143%; width: 135.714286%; }
-.cl-s-tr img, .cl-s-mr img, .cl-s-br img { left: -660%; width: 760%; }
+.cl-s-tr,
+.cl-s-mr,
+.cl-s-br {
+  grid-column: 3;
+}
 
-.cl-s-tl img, .cl-s-tc img, .cl-s-tr img { top: 0; height: 473.684211%; }
-.cl-s-ml img, .cl-s-mr img               { top: -27.941176%; height: 132.352941%; }
-.cl-s-bl img, .cl-s-bc img, .cl-s-br img { top: -2900%; height: 3000%; }
+.cl-s-tl,
+.cl-s-tc,
+.cl-s-tr {
+  grid-row: 1;
+}
+
+.cl-s-ml,
+.cl-s-mr {
+  grid-row: 2;
+}
+
+.cl-s-bl,
+.cl-s-bc,
+.cl-s-br {
+  grid-row: 3;
+}
+
+.cl-s-tl img,
+.cl-s-ml img,
+.cl-s-bl img {
+  left: 0;
+  width: 760%;
+}
+
+.cl-s-tc img,
+.cl-s-bc img {
+  left: -17.857143%;
+  width: 135.714286%;
+}
+
+.cl-s-tr img,
+.cl-s-mr img,
+.cl-s-br img {
+  left: -660%;
+  width: 760%;
+}
+
+.cl-s-tl img,
+.cl-s-tc img,
+.cl-s-tr img {
+  top: 0;
+  height: 473.684211%;
+}
+
+.cl-s-ml img,
+.cl-s-mr img {
+  top: -27.941176%;
+  height: 132.352941%;
+}
+
+.cl-s-bl img,
+.cl-s-bc img,
+.cl-s-br img {
+  top: -2900%;
+  height: 3000%;
+}
 
 .cl-glow {
   position: absolute;
@@ -1986,7 +2079,9 @@
 }
 
 @keyframes clNiche {
-  to { scale: .84; }
+  to {
+    scale: .84;
+  }
 }
 
 /* the marble ledge across the foot of the arch, warmed by the flame once it burns */
@@ -2055,8 +2150,13 @@
 }
 
 @keyframes clHalo {
-  from { opacity: .2; }
-  to { opacity: .9; }
+  from {
+    opacity: .2;
+  }
+
+  to {
+    opacity: .9;
+  }
 }
 
 .cl-lamp:disabled {
@@ -2101,8 +2201,13 @@
 }
 
 @keyframes clFlame {
-  from { transform: scaleY(.94) scaleX(1.03) skewX(-2deg); }
-  to { transform: scaleY(1.08) scaleX(.95) skewX(2deg); }
+  from {
+    transform: scaleY(.94) scaleX(1.03) skewX(-2deg);
+  }
+
+  to {
+    transform: scaleY(1.08) scaleX(.95) skewX(2deg);
+  }
 }
 
 .cl-flame::before {
@@ -2338,6 +2443,7 @@
 }
 
 @container (min-aspect-ratio: 1/1) {
+
   .cl,
   :lang(bn) .cl,
   :lang(hi) .cl {
@@ -2403,16 +2509,26 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .scene.is-live .cl:not(.is-lit) .cl-lamp::before,
   .scene.is-live .cl.is-lit .cl-flame img,
   .scene.is-live .cl.is-lit .cl-niche {
     animation: none;
   }
 }
+
 /* short iPhones (SE, mini): the families grow less so the calendar clears the scroll word below it */
 @container (max-aspect-ratio: 1/1) and (max-height: 700px) {
-  .dt { --horizon: calc(9.2cqh + 158 * var(--k) + var(--grow) * .64); }
-  .dt-stage { margin-top: calc(20 * var(--k)); }
+  .dt {
+    --horizon: calc(9.2cqh + 158 * var(--k) + var(--grow) * .64);
+  }
+
+  .dt-stage {
+    margin-top: calc(20 * var(--k));
+  }
+
   .dt-fam-art,
-  .dt-kalash-wrap { height: calc(150 * var(--k) + var(--grow)); }
+  .dt-kalash-wrap {
+    height: calc(150 * var(--k) + var(--grow));
+  }
 }

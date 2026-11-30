@@ -13,62 +13,52 @@ export function playDate(tl, root) {
   const $$ = (s) => [...root.querySelectorAll(s)]
   let tied = false
 
-  tl.set({}, {}, 1) // the timeline spans the 150svh scroll cleanly (~2-3 swipes)
-    .fromTo($$('.dt-toran-strip, .dt-toran'), { yPercent: -30, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.08, ease: 'power2.out' }, 0)
-    .fromTo($('.dt-drape-l'), { xPercent: -40 }, { xPercent: 0, duration: 0.08, ease: 'power2.out' }, 0)
-    .fromTo($('.dt-drape-r'), { xPercent: 40 }, { xPercent: 0, duration: 0.08, ease: 'power2.out' }, 0)
-    .fromTo($('.dt-fairy'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08, ease: 'none' }, 0.04)
-    .fromTo($('.dt-title'), { autoAlpha: 0, y: 18, clipPath: 'inset(0 100% 0 0)' }, { autoAlpha: 1, y: 0, clipPath: 'inset(0 0% 0 0)', duration: 0.1, ease: 'power1.inOut' }, 0.02)
-    .fromTo($('.dt-sub'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power1.out' }, 0.09)
-    // the gold alpona on the wall behind each family fades up and turns with the scroll
-    .fromTo($$('.dt-fam-wall'), { autoAlpha: 0, rotation: -40 }, { autoAlpha: 1, rotation: 0, duration: 0.16, ease: 'none' }, 0.03)
-    .to($('.dt-side-b .dt-fam-wall'), { rotation: 70, duration: 0.81, ease: 'none' }, 0.19)
-    .to($('.dt-side-g .dt-fam-wall'), { rotation: -70, duration: 0.81, ease: 'none' }, 0.19)
+  tl.set({}, {}, 1) // 3 smooth scrolls across 205svh (~0..0.33 sky/walk, ~0.33..0.66 alpona/kalash/thread, ~0.66..1.0 date cards)
+    .fromTo($$('.dt-toran-strip, .dt-toran'), { yPercent: -28, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.14, ease: 'power2.out', force3D: true }, 0)
+    .fromTo($('.dt-drape-l'), { xPercent: -32 }, { xPercent: 0, duration: 0.14, ease: 'power2.out', force3D: true }, 0)
+    .fromTo($('.dt-drape-r'), { xPercent: 32 }, { xPercent: 0, duration: 0.14, ease: 'power2.out', force3D: true }, 0)
+    .fromTo($('.dt-fairy'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, ease: 'none' }, 0.04)
+    .fromTo($('.dt-title'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.14, ease: 'power2.out', force3D: true }, 0.04)
+    .fromTo($('.dt-sub'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.1, ease: 'power1.out', force3D: true }, 0.1)
+    // the gold alpona behind each family fades up and rotates cleanly on the GPU
+    .fromTo($$('.dt-fam-wall'), { autoAlpha: 0, rotation: -35 }, { autoAlpha: 1, rotation: 0, duration: 0.22, ease: 'none', force3D: true }, 0.04)
+    .to($('.dt-side-b .dt-fam-wall'), { rotation: 65, duration: 0.74, ease: 'none', force3D: true }, 0.26)
+    .to($('.dt-side-g .dt-fam-wall'), { rotation: -65, duration: 0.74, ease: 'none', force3D: true }, 0.26)
 
-  walkIn(tl, root, 'b', -1, 0.03, 0.24)
-  walkIn(tl, root, 'g', 1, 0.07, 0.28)
+  walkIn(tl, root, 'b', -1, 0.05, 0.34)
+  walkIn(tl, root, 'g', 1, 0.09, 0.38)
 
-  tl.fromTo($('.dt-kalash-wrap'), { autoAlpha: 0, scale: 0, y: 26 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.09, ease: 'back.out(2)' }, 0.26)
-    .fromTo($$('.dt-thali'), { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, duration: 0.09, ease: 'power2.out', stagger: 0.02 }, 0.30)
-    // a red-and-gold thread runs from one family's hand to the other's and is knotted in the middle; flowers fly
-    .fromTo($('.dt-thread-draw'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.12, ease: 'none' }, 0.36)
-    .fromTo($('.dt-knot'), { autoAlpha: 0, scale: 0, rotation: -140 }, {
-      autoAlpha: 1, scale: 1, rotation: 0, duration: 0.08, ease: 'back.out(2.2)',
-      onUpdate() {
-        const v = this.progress()
-        if (v > 0.98 && !tied) {
-          tied = true
-          const r = $('.dt-knot').getBoundingClientRect()
-          shower(r.left + r.width / 2, r.top + r.height / 2, 26)
-        }
-        if (v < 0.4) tied = false
-      },
-    }, 0.46)
-    .fromTo($$('.dt-save-kicker, .dt-hint, .dt-col'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.09, ease: 'power2.out', stagger: 0.02 }, 0.54)
+      tl.fromTo($('.dt-kalash-wrap'), { autoAlpha: 0, scale: 0.35, y: 24 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.14, ease: 'back.out(1.7)', force3D: true }, 0.36)
+        .fromTo($$('.dt-thali'), { autoAlpha: 0, y: 32 }, { autoAlpha: 1, y: 0, duration: 0.14, ease: 'power2.out', stagger: 0.03, force3D: true }, 0.4)
+        // sacred red-and-gold thread ties between their hands with a petal burst
+        .fromTo($('.dt-thread-draw'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.14, ease: 'none' }, 0.46)
+        .fromTo($('.dt-knot'), { autoAlpha: 0, scale: 0.2, rotation: -110 }, {
+          autoAlpha: 1, scale: 1, rotation: 0, duration: 0.1, ease: 'back.out(2)', force3D: true,
+          onUpdate() {
+            const v = this.progress()
+              if (v > 0.96 && !tied) {
+                tied = true
+                const r = $('.dt-knot').getBoundingClientRect()
+                shower(r.left + r.width / 2, r.top + r.height / 2, 22)
+              }
+              if (v < 0.4) tied = false
+            },
+    }, 0.56)
+    .fromTo($$('.dt-save-kicker, .dt-hint, .dt-col'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.16, ease: 'power2.out', stagger: 0.035, force3D: true }, 0.64)
 }
 
-// one family walks in from its side with a few hops, stops on an alpona that opens out under its feet, and its
-// names come up; the alpona then keeps turning with the scroll
+// pure GPU glide + gentle bounce keyframes (no per-frame onUpdate DOM sets on mobile/iOS)
 function walkIn(tl, root, s, dir, a, b) {
   const side = root.querySelector(`.dt-side-${s}`)
   const photo = side.querySelector('.dt-fam-photo')
   const ring = side.querySelector('.dt-fam-ground img')
   const info = side.querySelector('.dt-fam-info')
-  const hop = { v: 0 }
-  const steps = 4
-  tl.fromTo(photo, { x: () => dir * window.innerWidth * 0.64 }, { x: 0, duration: b - a, ease: 'power1.out' }, a)
-    .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, duration: (b - a) * 0.12, ease: 'none' }, a)
-    .fromTo(hop, { v: 0 }, {
-      v: 1, duration: b - a, ease: 'none',
-      onUpdate: () => {
-        const v = hop.v
-        const k = Math.sin(v * Math.PI * steps) * (1 - v)
-        gsap.set(photo, { y: -Math.abs(k) * 18, rotation: k * 4, transformOrigin: '50% 100%' })
-      },
-    }, a)
-    .fromTo(ring, { scale: 0.35, autoAlpha: 0, rotation: -150 }, { scale: 1, autoAlpha: 1, rotation: 0, duration: 0.14, ease: 'none' }, b - 0.06)
-    .to(ring, { rotation: 70 * -dir, duration: 1 - (b + 0.08), ease: 'none' }, b + 0.08)
-    .fromTo(info, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: 'power1.out' }, b - 0.02)
+  const dur = b - a
+  tl.fromTo(photo, { x: () => dir * Math.min(window.innerWidth * 0.48, 360), autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: dur, ease: 'power2.out', force3D: true }, a)
+    .to(photo, { keyframes: [{ y: -12, rotation: -dir * 2.2 }, { y: 0, rotation: 0 }, { y: -7, rotation: dir * 1.4 }, { y: 0, rotation: 0 }], duration: dur, ease: 'sine.inOut', force3D: true }, a)
+    .fromTo(ring, { scale: 0.4, autoAlpha: 0, rotation: -120 }, { scale: 1, autoAlpha: 1, rotation: 0, duration: 0.16, ease: 'power2.out', force3D: true }, b - 0.08)
+    .to(ring, { rotation: 60 * -dir, duration: Math.max(0.1, 0.95 - b), ease: 'none', force3D: true }, b + 0.08)
+    .fromTo(info, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.12, ease: 'power2.out', force3D: true }, b - 0.04)
 }
 
 // while the page stays on screen: only the ghot's halo breathes; everything else follows the scroll

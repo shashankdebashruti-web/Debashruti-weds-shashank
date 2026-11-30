@@ -101,31 +101,31 @@ export default function App() {
     return () => { cancelAnimationFrame(raf); sc.removeEventListener('scroll', queue) }
   }, [open])
 
-  // #ceremonies and #before are taller than one screen: relax mandatory snap to proximity while inside them
-  // so guests can scroll freely through every event and date without snapping ahead to Haldi
+  // #date scrolls smoothly with zero snap fight (`in-date`) across its pin range; #ceremonies/#before keep soft `is-free` proximity snap
   useEffect(() => {
     const sc = scroller.current
     if (!sc || !open) return
-    // the pinned Save the Date page just before them scrolls freely too, so its build follows the finger
-    const startEl = document.getElementById('date') || document.getElementById('ceremonies')
+    const dateEl = document.getElementById('date')
+    const startEl = dateEl || document.getElementById('ceremonies')
     const endEl = document.getElementById('before')
     if (!startEl || !endEl) return
-    let raf = 0
     const sync = () => {
-      raf = 0
+      const y = sc.scrollTop
+      const dateTop = dateEl ? dateEl.offsetTop - sc.offsetTop : -1
+      const dateEnd = dateEl ? dateTop + dateEl.offsetHeight - sc.clientHeight : -1
+      const insideDate = !!(dateEl && y >= dateTop - 2 && y <= dateEnd + 4)
+      sc.classList.toggle('in-date', insideDate)
       const top = startEl.offsetTop - sc.offsetTop - 12
       const end = endEl.offsetTop - sc.offsetTop + endEl.offsetHeight - sc.clientHeight + sc.clientHeight * 0.35
-      const y = sc.scrollTop
-      sc.classList.toggle('is-free', y >= top && y <= end)
+      sc.classList.toggle('is-free', !insideDate && y >= top && y <= end)
     }
-    const queue = () => { if (!raf) raf = requestAnimationFrame(sync) }
     sync()
-    sc.addEventListener('scroll', queue, { passive: true })
-    window.addEventListener('resize', queue, { passive: true })
+    sc.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', sync, { passive: true })
     return () => {
-      cancelAnimationFrame(raf)
-      sc.removeEventListener('scroll', queue)
-      window.removeEventListener('resize', queue)
+      sc.classList.remove('in-date', 'is-free')
+      sc.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', sync)
     }
   }, [open])
 
@@ -137,7 +137,7 @@ export default function App() {
       cache.add(url)
       const img = new Image()
       img.src = url
-      img.decode?.().catch(() => {})
+      img.decode?.().catch(() => { })
     }
     const wide = window.innerWidth >= window.innerHeight
     const order = [REEL[at], REEL[at + 1], REEL[at + 2], REEL[at + 3], ...SCENES].filter(Boolean)
@@ -251,7 +251,7 @@ export default function App() {
       if (trying.current) return
       trying.current = true
       prevSong.current = song
-      fadeIn(a).then(() => setStarted(true), () => {}).finally(() => { trying.current = false })
+      fadeIn(a).then(() => setStarted(true), () => { }).finally(() => { trying.current = false })
     }
     const go = () => { scrolled.current = true; tryPlay() }
     let y0 = null
@@ -307,7 +307,7 @@ export default function App() {
       if (document.hidden) a.pause()
       else if (sound) {
         try { a.volume = 1 } catch { /* read-only on some mobile browsers */ }
-        a.play().catch(() => {})
+        a.play().catch(() => { })
       }
     }
     document.addEventListener('visibilitychange', hide)
