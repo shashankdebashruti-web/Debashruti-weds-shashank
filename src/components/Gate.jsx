@@ -160,16 +160,24 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     })
     let doorY0 = null
     const onDoorTouchStart = (e) => { doorY0 = e.touches[0]?.clientY ?? null }
+    // the closed doors open on a tap ("Tap to enter"), and also on a swipe up, the wheel or a key;
+    // a swipe down or the wheel back closes the way again
+    const onDoorTouchMove = (e) => { if (ready) e.preventDefault() }
     const onDoorTouchEnd = (e) => {
       const y = e.changedTouches[0]?.clientY
       if (doorY0 != null && y != null && y - doorY0 > 35) closeBack()
+      else if (doorY0 != null && y != null && doorY0 - y > 30) open()
       doorY0 = null
     }
-    const onDoorWheel = (e) => { if (ready && e.deltaY < -10) { e.preventDefault(); closeBack() } }
+    const onDoorWheel = (e) => {
+      if (!ready) return
+      if (e.deltaY < -10) { e.preventDefault(); closeBack() } else if (e.deltaY > 10) { e.preventDefault(); open() }
+    }
     const onDoorClick = () => open()
-    const onDoorKey = (e) => { if (ready && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open() } }
+    const onDoorKey = (e) => { if (ready && ['Enter', ' ', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); open() } }
     doors.addEventListener('click', onDoorClick)
     doors.addEventListener('touchstart', onDoorTouchStart, { passive: true })
+    doors.addEventListener('touchmove', onDoorTouchMove, { passive: false })
     doors.addEventListener('touchend', onDoorTouchEnd, { passive: true })
     doors.addEventListener('wheel', onDoorWheel, { passive: false })
     window.addEventListener('keydown', onDoorKey)
@@ -181,6 +189,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
       el.dataset.lock = ''
       doors.removeEventListener('click', onDoorClick)
       doors.removeEventListener('touchstart', onDoorTouchStart)
+      doors.removeEventListener('touchmove', onDoorTouchMove)
       doors.removeEventListener('touchend', onDoorTouchEnd)
       doors.removeEventListener('wheel', onDoorWheel)
       window.removeEventListener('keydown', onDoorKey)
@@ -199,7 +208,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
             <div className="g-door g-door-l"><i className="g-panel" /><i className="g-panel" /><b className="g-knock" /></div>
             <div className="g-door g-door-r"><i className="g-panel" /><i className="g-panel" /><b className="g-knock" /></div>
           </div>
-          <p className="g-door-tap" lang={lang}><i /><span>{c.gate.tap}</span><i /></p>
+          <p className="g-door-tap" lang={lang}><span>{c.gate.tap}</span><b aria-hidden="true">&rarr;</b></p>
         </div>,
         document.body,
       )}

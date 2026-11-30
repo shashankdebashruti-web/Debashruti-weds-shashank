@@ -1072,12 +1072,17 @@ button {
   transition: opacity .35s ease;
 }
 
-.g-door-tap i {
+.g-door-tap:lang(en) {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.g-door-tap b {
   flex: none;
-  width: 9px;
-  height: 9px;
-  background: #f3c96a;
-  rotate: 45deg;
+  font-weight: 400;
+  color: #f3c96a;
+  font-size: 1.15em;
+  line-height: 1;
 }
 
 .g-doorway.is-ready .g-door-tap {

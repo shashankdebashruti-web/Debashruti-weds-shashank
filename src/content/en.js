@@ -6,7 +6,7 @@ const TELCO = ['Telco Club', 'K42, Cross Road Number 14,', 'Telco Colony, Jamshe
 export default {
   lang: 'English',
   title: 'Debashruti Weds Shashank',
-  gate: { line: 'The wedding of', date: '27 January 2027 · Jamshedpur', open: 'Open the invitation', seal: ['Shubh', 'Vivaah'], tap: 'Tap on the screen', choose: 'Select a language' },
+  gate: { line: 'The wedding of', date: '27 January 2027 · Jamshedpur', open: 'Open the invitation', seal: ['Shubh', 'Vivaah'], tap: 'Tap to enter', choose: 'Select a language' },
   hero: { invocation: '॥ Om Shri Ganeshaya Namah ॥', groom: 'Shashank', and: 'Weds', bride: 'Debashruti', scroll: 'Scroll' },
   schedule: { kicker: '25 & 26 January 2027', title: 'The Ceremonies', beforeKicker: 'At home, before the wedding', before: 'Before the Wedding' },
   family: {
