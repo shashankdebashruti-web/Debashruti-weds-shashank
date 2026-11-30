@@ -73,6 +73,8 @@ function drawArch(el, w, h) {
   const d = archPath(w, h, o)
   const outer = archPath(w + gap * 2, h + gap, o)
   const pad = band * 3 + 46
+  const sw = f(w + pad * 2)
+  const sh = f(h + pad * 2)
   let svg = el.querySelector(':scope > .arch__frame')
   if (!svg) {
     svg = document.createElementNS(SVGNS, 'svg')
@@ -80,8 +82,13 @@ function drawArch(el, w, h) {
     svg.setAttribute('aria-hidden', 'true')
     el.appendChild(svg)
   }
-  svg.setAttribute('viewBox', `${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`)
-  svg.style.inset = `${-pad}px`
+  svg.setAttribute('width', sw)
+  svg.setAttribute('height', sh)
+  svg.setAttribute('viewBox', `${f(-pad)} ${f(-pad)} ${sw} ${sh}`)
+  svg.style.left = `${f(-pad)}px`
+  svg.style.top = `${f(-pad)}px`
+  svg.style.width = `${sw}px`
+  svg.style.height = `${sh}px`
   svg.innerHTML =
     '<g>' +
     `<path d="${outer}" transform="translate(${-gap} ${-gap})" fill="none" stroke="#3a2105" stroke-width="${f(band * 0.42)}"/>` +

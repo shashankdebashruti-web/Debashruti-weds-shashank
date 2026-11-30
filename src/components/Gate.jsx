@@ -95,7 +95,6 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
       .to($$('.g-inv, .g-date'), { color: '#fff1d6', duration: 0.5 }, 0.8)
       // the maroon Ganesh mark snaps to gold once flooded instead of scrubbing a 3-stage CSS filter per frame
       .set($('.g-ganesh'), { filter: 'brightness(2.6) sepia(1) saturate(1.6)' }, 1.1)
-      .fromTo(document.querySelectorAll('.scroll-mark'), { '--mark-cover': '#8a1430' }, { '--mark-cover': '#f6d38a', duration: 0.5, immediateRender: false }, 0.8)
       .to($('.g-seal'), { scale: 1.08, duration: 1.6, ease: 'power1.inOut' }, 0.2)
       .addLabel('rest-red', 1.9)
       // the red page lifts away; the doors show from below as it goes
@@ -106,12 +105,18 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     gsap.set(doors, { autoAlpha: 0 })
 
     let ready = false
+    let flooded = false
     let opening = null
     const sc = el.closest('.reel')
     const setReady = (on) => {
       ready = on
       el.dataset.lock = on ? 'door' : ''
       doors.classList.toggle('is-ready', on)
+    }
+    const setFlooded = (on) => {
+      if (on === flooded) return
+      flooded = on
+      document.querySelectorAll('.scroll-mark').forEach((m) => m.classList.toggle('cover-flood', on))
     }
     const open = () => {
       if (!ready || opening) return
@@ -122,7 +127,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
         next.dataset.holdEnter = '1'
         sc.scrollTo({ top: next.offsetTop, behavior: 'instant' })
       }
-      opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); t.progress(0); gsap.set(document.querySelectorAll('.scroll-mark'), { clearProps: 'color,--mark-cover' }); opening = null } })
+      opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); t.progress(0); setFlooded(false); opening = null } })
         .to(doors.querySelector('.g-door-l'), { rotationY: -104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
         .to(doors.querySelector('.g-door-r'), { rotationY: 104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
         .add(() => {
@@ -140,6 +145,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     }
     t.eventCallback('onUpdate', () => {
       if (opening) return
+      setFlooded(t.progress() > 0.01)
       const done = t.progress() > 0.998
       if (done !== ready) setReady(done)
     })
@@ -161,6 +167,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     const d = drive(t, el)
     return () => {
       d.off()
+      setFlooded(false)
       doors.classList.remove('is-ready')
       el.dataset.lock = ''
       doors.removeEventListener('click', onDoorClick)

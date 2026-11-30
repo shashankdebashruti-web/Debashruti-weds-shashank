@@ -253,44 +253,88 @@ export default function App() {
     }
   }, [open, onCover, at, sceneDone])
 
-  // Hold scroll at the foot of #date (after the 150svh build) until the guest scratches open the wedding date
+  // Hold scroll at the foot of #date (after the 155svh build) until the guest scratches open the wedding date
   useEffect(() => {
     const sc = scroller.current
     const dateEl = document.getElementById('date')
     if (!sc || !dateEl || !open || dateDone) return
     const maxY = () => Math.max(0, dateEl.offsetTop - sc.offsetTop + dateEl.offsetHeight - sc.clientHeight)
-    const pulseHint = () => {
+    let lastShake = 0
+    const shakeScratch = () => {
+      const now = performance.now()
+      if (now - lastShake < 460) return
+      lastShake = now
       const h = dateEl.querySelector('.dt-hint')
-      if (!h) return
-      gsap.fromTo(h, { scale: 1 }, { scale: 1.09, duration: 0.18, yoyo: true, repeat: 1, ease: 'power1.out' })
+      if (h) gsap.fromTo(h, { scale: 1 }, { scale: 1.09, duration: 0.18, yoyo: true, repeat: 1, ease: 'power1.out', overwrite: 'auto' })
+      const tiles = [...dateEl.querySelectorAll('.dt-tile:not(.open)')]
+      if (tiles.length) {
+        gsap.fromTo(
+          tiles,
+          { x: 0, rotation: 0 },
+          {
+            keyframes: [
+              { x: -7, rotation: -1.8, duration: 0.06 },
+              { x: 7, rotation: 1.8, duration: 0.07 },
+              { x: -5, rotation: -1.2, duration: 0.06 },
+              { x: 5, rotation: 1.2, duration: 0.06 },
+              { x: -2, rotation: -0.5, duration: 0.05 },
+              { x: 0, rotation: 0, duration: 0.06 },
+            ],
+            stagger: 0.04,
+            ease: 'power1.inOut',
+            overwrite: 'auto',
+            clearProps: 'transform',
+          },
+        )
+      }
     }
     const clampScroll = () => {
       const lim = maxY()
-      if (sc.scrollTop > lim + 2) sc.scrollTop = lim
+      if (sc.scrollTop > lim) {
+        sc.scrollTop = lim
+        shakeScratch()
+      }
     }
+    // Intercept downward wheel/trackpad before browser smooth-scroll can overshoot maxY and bounce the whole stage
     const onWheel = (e) => {
-      if (sc.scrollTop >= maxY() - 3 && e.deltaY > 0) {
+      if (e.deltaY <= 0) return
+      const lim = maxY()
+      const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? sc.clientHeight : 1)
+      if (sc.scrollTop >= lim - 2) {
         e.preventDefault()
-        pulseHint()
+        if (sc.scrollTop !== lim) sc.scrollTop = lim
+        shakeScratch()
+      } else if (sc.scrollTop + d >= lim - 2 && sc.scrollTop >= lim - 220) {
+        e.preventDefault()
+        sc.scrollTop = lim
       }
     }
     let y0 = null
-    let pulsed = false
-    const onTouchStart = (e) => { y0 = e.touches[0]?.clientY ?? null; pulsed = false }
+    let lastY = null
+    let swiped = false
+    const onTouchStart = (e) => { y0 = lastY = e.touches[0]?.clientY ?? null; swiped = false }
     const onTouchMove = (e) => {
-      if (y0 == null) return
-      const curY = e.touches[0]?.clientY ?? y0
-      const dy = y0 - curY
-      if (sc.scrollTop >= maxY() - 3 && dy > 0) {
+      if (lastY == null || y0 == null) return
+      const curY = e.touches[0]?.clientY ?? lastY
+      const step = lastY - curY
+      lastY = curY
+      const lim = maxY()
+      if (step > 0 && sc.scrollTop >= lim - 3) {
         e.preventDefault()
-        if (dy > 16 && !pulsed) { pulsed = true; pulseHint() }
+        if (sc.scrollTop !== lim) sc.scrollTop = lim
+        if (y0 - curY > 12 && !swiped) { swiped = true; shakeScratch() }
+      } else if (step > 0 && sc.scrollTop + step >= lim) {
+        e.preventDefault()
+        sc.scrollTop = lim
       }
     }
     const onKey = (e) => {
       if (e.target.closest?.('button,a,input')) return
-      if (sc.scrollTop >= maxY() - 2 && ['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) {
+      const lim = maxY()
+      if (sc.scrollTop >= lim - 2 && ['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) {
         e.preventDefault()
-        pulseHint()
+        if (sc.scrollTop !== lim) sc.scrollTop = lim
+        shakeScratch()
       }
     }
     const onScratched = (e) => {
@@ -303,6 +347,9 @@ export default function App() {
     sc.addEventListener('scratched', onScratched)
     window.addEventListener('keydown', onKey)
     return () => {
+      const els = dateEl.querySelectorAll('.dt-tile, .dt-hint')
+      gsap.killTweensOf(els)
+      gsap.set(els, { clearProps: 'transform' })
       sc.removeEventListener('scroll', clampScroll)
       sc.removeEventListener('wheel', onWheel)
       sc.removeEventListener('touchstart', onTouchStart)
