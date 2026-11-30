@@ -1060,29 +1060,39 @@
   opacity: .9;
   text-shadow: 0 0 10px rgba(255, 246, 226, .95), 0 0 4px rgba(255, 246, 226, .9);
   gap: 4px;
+  transition: opacity .6s, color .25s ease, text-shadow .25s ease;
+}
+
+body[data-cover-stage='flood'] .scroll-mark.on-cover {
+  color: #fff1d6;
+  text-shadow: 0 1px 8px rgba(40, 4, 8, .75), 0 0 3px rgba(40, 4, 8, .65);
 }
 
 .scroll-mark.off,
-.scroll-mark.cover-flood {
-  animation: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity .22s ease, visibility 0s linear .22s;
-}
-
-.scroll-mark.on-cover i {
-  height: 16px;
-  background: rgba(138, 20, 48, .25);
-  box-shadow: none;
-}
-
-.scroll-mark.on-cover i::after {
-  background: currentColor;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-mark i::after {
+  body[data-cover-stage='doors'] .scroll-mark {
     animation: none;
-    translate: 0 8px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .22s ease, visibility 0s linear .22s;
   }
-}
+
+  .scroll-mark.on-cover i {
+    height: 16px;
+    background: rgba(138, 20, 48, .25);
+    box-shadow: none;
+  }
+
+  body[data-cover-stage='flood'] .scroll-mark.on-cover i {
+    background: rgba(255, 241, 214, .28);
+  }
+
+  .scroll-mark.on-cover i::after {
+    background: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-mark i::after {
+      animation: none;
+      translate: 0 8px;
+    }
+  }

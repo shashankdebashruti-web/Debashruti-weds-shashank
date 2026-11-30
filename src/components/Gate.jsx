@@ -105,7 +105,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     gsap.set(doors, { autoAlpha: 0 })
 
     let ready = false
-    let flooded = false
+    let stage = ''
     let opening = null
     const sc = el.closest('.reel')
     const setReady = (on) => {
@@ -113,10 +113,19 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
       el.dataset.lock = on ? 'door' : ''
       doors.classList.toggle('is-ready', on)
     }
-    const setFlooded = (on) => {
-      if (on === flooded) return
-      flooded = on
-      document.querySelectorAll('.scroll-mark').forEach((m) => m.classList.toggle('cover-flood', on))
+    const setStage = (next) => {
+      if (next === stage) return
+      stage = next
+      if (next) document.body.dataset.coverStage = next
+      else delete document.body.dataset.coverStage
+    }
+    const floodCovered = () => {
+      if (t.time() >= 1.85) return true
+      const r = flood.getBoundingClientRect()
+      if (!r.width) return false
+      const cx = r.left + r.width / 2
+      const cy = r.top + r.height / 2
+      return r.width * 0.45 >= Math.hypot(innerWidth / 2 - cx, innerHeight - 28 - cy)
     }
     const open = () => {
       if (!ready || opening) return
@@ -127,7 +136,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
         next.dataset.holdEnter = '1'
         sc.scrollTo({ top: next.offsetTop, behavior: 'instant' })
       }
-      opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); t.progress(0); setFlooded(false); opening = null } })
+      opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); t.progress(0); setStage(''); opening = null } })
         .to(doors.querySelector('.g-door-l'), { rotationY: -104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
         .to(doors.querySelector('.g-door-r'), { rotationY: 104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
         .add(() => {
@@ -145,7 +154,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     }
     t.eventCallback('onUpdate', () => {
       if (opening) return
-      setFlooded(t.progress() > 0.01)
+      setStage(t.time() >= 1.98 ? 'doors' : floodCovered() ? 'flood' : '')
       const done = t.progress() > 0.998
       if (done !== ready) setReady(done)
     })
@@ -167,7 +176,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     const d = drive(t, el)
     return () => {
       d.off()
-      setFlooded(false)
+      setStage('')
       doors.classList.remove('is-ready')
       el.dataset.lock = ''
       doors.removeEventListener('click', onDoorClick)
