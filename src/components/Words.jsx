@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { shower } from './petals.js'
-import { EVENTS, WEDDING_AT } from '../content/events.js'
+import { EVENTS, MAP_URLS, venueGroups, WEDDING_AT } from '../content/events.js'
 import { SHLOKAS } from '../content/shlokas.js'
 import { artUrl } from '../art/index.js'
 import alpona from '../opening/alpona-white.webp'
@@ -209,9 +209,18 @@ function Mono() {
   )
 }
 
+export function MapPin() {
+  return (
+    <svg className="map-pin" viewBox="0 0 16 16" aria-hidden="true">
+      <path fill="currentColor" d="M8 1.2a4.6 4.6 0 0 0-4.6 4.6c0 3.3 4.6 9 4.6 9s4.6-5.7 4.6-9A4.6 4.6 0 0 0 8 1.2Zm0 6.3a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
+    </svg>
+  )
+}
+
 export function EventWords({ c, id, lang }) {
   const e = c.events[id]
   const meta = EVENTS.find((x) => x.id === id)
+  const groups = venueGroups(id, e.venue)
   return <>
     {meta.side && <p className="side" data-t="0">{c.side[meta.side]}</p>}
     <h2 className="title" data-t="0.2">{e.title}</h2>
@@ -221,7 +230,18 @@ export function EventWords({ c, id, lang }) {
       <p className="date" data-t="3.2">{e.date}</p>
       {e.time && <p data-t="3.8">{e.time}</p>}
     </div>
-    {e.venue.length > 0 && <p className="venue" data-t="4.6">{e.venue.map((v) => <span key={v}>{v}</span>)}</p>}
+    {groups.length > 0 && (
+      <p className="venue" data-t="4.6">
+        {groups.map(({ href, lines }, gi) => {
+          const inner = lines.map((v, li) => (
+            <span key={li}>{li === 0 && href && <MapPin />}{v}</span>
+          ))
+          return href
+            ? <a key={gi} className="venue-link" href={href} target="_blank" rel="noopener noreferrer" onClick={(ev) => ev.stopPropagation()}>{inner}</a>
+            : <span key={gi} className="venue-group">{inner}</span>
+        })}
+      </p>
+    )}
     <Shloka id={id} t="6" lang={lang} />
   </>
 }
@@ -273,7 +293,7 @@ const burst = (r, n) => shower(r.left + r.width / 2, r.top + r.height / 2, n)
 function calendars(c) {
   const e = c.events.wedding
   const title = `${e.title} · ${c.hero.bride} ${c.hero.and} ${c.hero.groom}`
-  const about = [e.time, ...e.venue].join('\n')
+  const about = [e.time, ...e.venue.flat(), MAP_URLS.telco].join('\n')
   const place = c.date.place
   const q = (o) => new URLSearchParams(o).toString()
   const iso = (t) => t.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/, '$1-$2-$3T$4:$5:$6Z')
@@ -479,37 +499,42 @@ export function DatePage({ c, lang }) {
     { src: petal1, left: '79%', delay: '-5.5s', dur: '11.5s', size: 14 },
     { src: petal3, left: '90%', delay: '-8.2s', dur: '13.5s', size: 18 },
   ]
-  const familySide = (cls, art, role, sideLbl, name, parents) => (
-    <div className={`dt-side ${cls}`}>
-      <div className="dt-fam-art">
-        <span className="dt-fam-wall-box" aria-hidden="true"><img className="dt-fam-wall" src={alponaGold} alt="" draggable="false" /></span>
-        <span className="dt-fam-ground"><img src={alponaRing} alt="" draggable="false" /></span>
-        <img className="dt-fam-photo" src={artUrl(art)} alt={name} draggable="false" />
-        <span className="dt-hand" data-hand="" />
-      </div>
-      <div className="dt-fam-info">
-        <span className="dt-side-tag">{sideLbl}</span>
-        <p className="dt-role">{role}</p>
-        <h3 className="dt-who">{name}</h3>
-        <div className="dt-parents">
-          {parents.map(([lbl, val]) => <p key={lbl}><em>{lbl}</em><span>{val}</span></p>)}
+  const familySide = (cls, art, role, sideLbl, name, parents, address, href) => (
+      <div className={`dt-side ${cls}`}>
+        <div className="dt-fam-art">
+          <span className="dt-fam-wall-box" aria-hidden="true"><img className="dt-fam-wall" src={alponaGold} alt="" draggable="false" /></span>
+          <span className="dt-fam-ground"><img src={alponaRing} alt="" draggable="false" /></span>
+          <img className="dt-fam-photo" src={artUrl(art)} alt={name} draggable="false" />
+          <span className="dt-hand" data-hand="" />
+        </div>
+        <div className="dt-fam-info">
+          <span className="dt-side-tag">{sideLbl}</span>
+          <p className="dt-role">{role}</p>
+          <h3 className="dt-who">{name}</h3>
+          <div className="dt-parents">
+            {parents.map(([lbl, val]) => <p key={lbl}><em>{lbl}</em><span>{val}</span></p>)}
+          </div>
+          {address && (
+            <a className="dt-addr" href={href} target="_blank" rel="noopener noreferrer" onClick={(ev) => ev.stopPropagation()}>
+              <MapPin />{address}
+            </a>
+          )}
         </div>
       </div>
-    </div>
-  )
+    )
   // টুনি lights strung across the wall in swags; the bulbs are round spans so the stretched wire never squashes them
   const swags = wide ? 4 : 2
   const per = wide ? 11 : 9
   const sag = 30
   const wires = Array.from({ length: swags }, (_, i) => {
-    const x0 = (i * 100) / swags
-    const x1 = ((i + 1) * 100) / swags
-    return `M${x0} 4 Q${(x0 + x1) / 2} ${4 + sag * 2} ${x1} 4`
-  })
+      const x0 = (i * 100) / swags
+      const x1 = ((i + 1) * 100) / swags
+      return `M${x0} 4 Q${(x0 + x1) / 2} ${4 + sag * 2} ${x1} 4`
+    })
   const fairyBulbs = wires.flatMap((_, i) => Array.from({ length: per }, (_, j) => {
-    const t = (j + 0.5) / per
-    return { x: ((i + t) * 100) / swags, y: 4 + 4 * sag * t * (1 - t), c: ['#ffd98a', '#fff1c4', '#ffb35c', '#ffe7a0'][(i * per + j) % 4] }
-  }))
+      const t = (j + 0.5) / per
+      return { x: ((i + t) * 100) / swags, y: 4 + 4 * sag * t * (1 - t), c: ['#ffd98a', '#fff1c4', '#ffb35c', '#ffe7a0'][(i * per + j) % 4] }
+    }))
   // the month of the wedding, Sunday first, in the reader's own words and digits
   const [day, month, year] = e.date.split(' ')
   const first = new Date(2027, 0, 1).getDay()
@@ -549,12 +574,12 @@ export function DatePage({ c, lang }) {
           <p className="dt-sub">{d.sub}</p>
         </header>
         <div className="dt-stage" ref={stage}>
-          {familySide('dt-side-b', 'date-bride-family', d.brideRole, d.brideSide, d.brideName, d.brideParents)}
+          {familySide('dt-side-b', 'date-bride-family', d.brideRole, d.brideSide, d.brideName, d.brideParents, d.brideAddress, MAP_URLS.bride)}
           <div className="dt-kalash-wrap">
             <i className="dt-kalash-halo" />
             <img className="dt-kalash" src={artUrl('date-kalash')} alt="" draggable="false" />
           </div>
-          {familySide('dt-side-g', 'date-groom-family', d.groomRole, d.groomSide, d.groomName, d.groomParents)}
+          {familySide('dt-side-g', 'date-groom-family', d.groomRole, d.groomSide, d.groomName, d.groomParents, d.groomAddress, MAP_URLS.groom)}
           <svg className="dt-thread" aria-hidden="true">
             <defs>
               <mask id="dt-thread-mask" maskUnits="userSpaceOnUse">

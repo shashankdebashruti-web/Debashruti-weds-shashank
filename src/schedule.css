@@ -819,6 +819,21 @@
   color: rgba(246, 227, 168, .62);
 }
 
+.tl__venue-link {
+  display: inline-block;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+
+.tl__venue-link:hover {
+  color: rgba(246, 227, 168, .92);
+}
+
 :root:not(:lang(en)) .tl__card .tl__venue {
   font-style: normal;
 }

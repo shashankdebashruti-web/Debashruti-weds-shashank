@@ -262,9 +262,9 @@ button {
   }
 
   #wedding .venue {
-    margin-top: calc(12 * var(--u));
-    font-size: calc(35 * var(--u));
-    line-height: 1.25;
+    margin-top: calc(10 * var(--u));
+    font-size: calc(31 * var(--u));
+    line-height: 1.22;
   }
 
   #reception [data-l='reception-hanging'] {
@@ -493,6 +493,39 @@ button {
 .venue {
   margin-top: calc(18 * var(--u));
   font-size: calc(38 * var(--u));
+}
+
+.map-pin {
+  display: inline-block;
+  width: .88em;
+  height: .88em;
+  vertical-align: -.11em;
+  margin-right: .28em;
+  flex-shrink: 0;
+  opacity: .9;
+}
+
+.venue-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.venue-link span {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: .16em;
+  text-decoration-thickness: 1px;
+}
+
+.venue-link+.venue-link {
+  margin-top: calc(8 * var(--u));
+}
+
+.venue-link:hover {
+  opacity: .88;
 }
 
 :is(#haldi, #wedding) [data-l^='drape-'] {

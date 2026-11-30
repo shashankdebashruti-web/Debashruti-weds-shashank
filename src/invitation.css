@@ -1326,6 +1326,25 @@
   overflow-wrap: break-word;
 }
 
+.dt-addr {
+  display: inline-block;
+  margin-top: calc(3.5 * var(--k));
+  font-size: calc(8.2 * var(--k));
+  line-height: 1.25;
+  color: #f6d99a;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+  pointer-events: auto;
+  overflow-wrap: break-word;
+}
+
+.dt-addr:hover {
+  color: #fff2cc;
+}
+
 /* Central Mangal Ghot / Kalash standing right on the 3D horizon line */
 .dt-kalash-wrap {
   position: relative;
@@ -1831,6 +1850,11 @@
 
   .dt-parents em {
     font-size: calc(11 * var(--k));
+  }
+
+  .dt-addr {
+    margin-top: calc(5 * var(--k));
+    font-size: calc(10.5 * var(--k));
   }
 
   .dt-kalash-wrap {

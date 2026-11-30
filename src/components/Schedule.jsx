@@ -4,6 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Scene from './Scene.jsx'
 import { useArches } from './ornaments.js'
 import { SCENES } from '../scenes/scenes.js'
+import { venueGroups } from '../content/events.js'
+import { MapPin } from './Words.jsx'
 import { artUrl } from '../art/index.js'
 import cornerFlower from '../opening/marigold-corner.webp'
 
@@ -265,7 +267,18 @@ export function Timeline({ c, lang }) {
                 <h3 className="foil">{e.title}</h3>
                 <p className="tl__date">{e.date}</p>
                 {e.tag && <p>{e.tag}</p>}
-                {e.venue?.length > 0 && <p className="tl__venue">{e.venue.join(', ')}</p>}
+                {e.venue?.length > 0 && (
+                  <p className="tl__venue">
+                    {venueGroups(id, e.venue).map(({ href, lines }, gi) => {
+                      const text = lines.length > 1
+                        ? `${lines[0]}${lines[0].endsWith(',') ? '' : ','} ${lines.slice(1).join(' ')}`
+                        : lines[0]
+                      return href
+                        ? <a key={gi} className="tl__venue-link" href={href} target="_blank" rel="noopener noreferrer"><MapPin />{text}</a>
+                        : <span key={gi}>{text}</span>
+                    })}
+                  </p>
+                )}
               </div>
             </li>
           )
