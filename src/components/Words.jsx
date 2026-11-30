@@ -808,7 +808,7 @@ export function Closing({ c, lang }) {
       <div className="cl-arch" data-l="cl-arch">
         <i className="cl-glow" />
         {face}
-        <div className="cl-ledge" />
+        <div className="cl-ledge"><p className="cl-motto">{k.motto.map((l) => <span key={l}>{l}</span>)}</p></div>
         <button type="button" className={`cl-lamp scratch${lit ? ' done' : ''}`} onClick={tap} aria-label={c.ui.light} disabled={lit}>
           {/* a simple clay pradeep, its one flame on the wick at the spout */}
           <img className="cl-lamp-art" src={artUrl('closing-diya')} alt="" draggable="false" />
