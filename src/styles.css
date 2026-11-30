@@ -22,8 +22,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene { position: relative; height: 100svh; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; contain: layout paint; }
 .ghost { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
 .stage { position: absolute; inset: 0; container-type: size; }
-/* a pinned page (Save the Date): three screens of scroll while its picture stays put and builds with the scroll */
-.scene.pin { height: 300svh; overflow: clip; contain: layout; }
+/* a pinned page (Save the Date): ~50svh of extra scroll (2-3 swipes) while its scene builds cleanly */
+.scene.pin { height: 150svh; overflow: clip; contain: layout; }
 .scene.pin > .stage { position: sticky; top: 0; bottom: auto; height: 100svh; }
 /* 1 unit = 1/1080 of the film's width, or of its height on wide screens */
 .world { --u: min(100cqw / 1080, 100cqh / 1800); position: absolute; inset: 0; --dx: 0px; }

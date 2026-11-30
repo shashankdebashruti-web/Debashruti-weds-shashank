@@ -13,25 +13,25 @@ export function playDate(tl, root) {
   const $$ = (s) => [...root.querySelectorAll(s)]
   let tied = false
 
-  tl.set({}, {}, 1) // the timeline is exactly one scroll long
-    .fromTo($$('.dt-toran-strip, .dt-toran'), { yPercent: -30, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.1, ease: 'power2.out' }, 0)
-    .fromTo($('.dt-drape-l'), { xPercent: -40 }, { xPercent: 0, duration: 0.1, ease: 'power2.out' }, 0)
-    .fromTo($('.dt-drape-r'), { xPercent: 40 }, { xPercent: 0, duration: 0.1, ease: 'power2.out' }, 0)
-    .fromTo($('.dt-fairy'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, ease: 'none' }, 0.06)
-    .fromTo($('.dt-title'), { autoAlpha: 0, y: 18, clipPath: 'inset(0 100% 0 0)' }, { autoAlpha: 1, y: 0, clipPath: 'inset(0 0% 0 0)', duration: 0.12, ease: 'power1.inOut' }, 0.02)
-    .fromTo($('.dt-sub'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.07, ease: 'power1.out' }, 0.12)
-    // the gold alpona on the wall behind each family fades up and turns with the whole scroll
-    .fromTo($$('.dt-fam-wall'), { autoAlpha: 0, rotation: -40 }, { autoAlpha: 1, rotation: 0, duration: 0.2, ease: 'none' }, 0.04)
-    .to($('.dt-side-b .dt-fam-wall'), { rotation: 70, duration: 0.76, ease: 'none' }, 0.24)
-    .to($('.dt-side-g .dt-fam-wall'), { rotation: -70, duration: 0.76, ease: 'none' }, 0.24)
+  tl.set({}, {}, 1) // the timeline spans the 150svh scroll cleanly (~2-3 swipes)
+    .fromTo($$('.dt-toran-strip, .dt-toran'), { yPercent: -30, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.08, ease: 'power2.out' }, 0)
+    .fromTo($('.dt-drape-l'), { xPercent: -40 }, { xPercent: 0, duration: 0.08, ease: 'power2.out' }, 0)
+    .fromTo($('.dt-drape-r'), { xPercent: 40 }, { xPercent: 0, duration: 0.08, ease: 'power2.out' }, 0)
+    .fromTo($('.dt-fairy'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08, ease: 'none' }, 0.04)
+    .fromTo($('.dt-title'), { autoAlpha: 0, y: 18, clipPath: 'inset(0 100% 0 0)' }, { autoAlpha: 1, y: 0, clipPath: 'inset(0 0% 0 0)', duration: 0.1, ease: 'power1.inOut' }, 0.02)
+    .fromTo($('.dt-sub'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power1.out' }, 0.09)
+    // the gold alpona on the wall behind each family fades up and turns with the scroll
+    .fromTo($$('.dt-fam-wall'), { autoAlpha: 0, rotation: -40 }, { autoAlpha: 1, rotation: 0, duration: 0.16, ease: 'none' }, 0.03)
+    .to($('.dt-side-b .dt-fam-wall'), { rotation: 70, duration: 0.81, ease: 'none' }, 0.19)
+    .to($('.dt-side-g .dt-fam-wall'), { rotation: -70, duration: 0.81, ease: 'none' }, 0.19)
 
-  walkIn(tl, root, 'b', -1, 0.05, 0.3)
-  walkIn(tl, root, 'g', 1, 0.11, 0.36)
+  walkIn(tl, root, 'b', -1, 0.03, 0.24)
+  walkIn(tl, root, 'g', 1, 0.07, 0.28)
 
-  tl.fromTo($('.dt-kalash-wrap'), { autoAlpha: 0, scale: 0, y: 30 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.1, ease: 'back.out(2)' }, 0.36)
-    .fromTo($$('.dt-thali'), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.1, ease: 'power2.out', stagger: 0.02 }, 0.4)
+  tl.fromTo($('.dt-kalash-wrap'), { autoAlpha: 0, scale: 0, y: 26 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.09, ease: 'back.out(2)' }, 0.26)
+    .fromTo($$('.dt-thali'), { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, duration: 0.09, ease: 'power2.out', stagger: 0.02 }, 0.30)
     // a red-and-gold thread runs from one family's hand to the other's and is knotted in the middle; flowers fly
-    .fromTo($('.dt-thread-draw'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.14, ease: 'none' }, 0.46)
+    .fromTo($('.dt-thread-draw'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.12, ease: 'none' }, 0.36)
     .fromTo($('.dt-knot'), { autoAlpha: 0, scale: 0, rotation: -140 }, {
       autoAlpha: 1, scale: 1, rotation: 0, duration: 0.08, ease: 'back.out(2.2)',
       onUpdate() {
@@ -43,8 +43,8 @@ export function playDate(tl, root) {
         }
         if (v < 0.4) tied = false
       },
-    }, 0.58)
-    .fromTo($$('.dt-save-kicker, .dt-hint, .dt-col'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: 'power2.out', stagger: 0.025 }, 0.66)
+    }, 0.46)
+    .fromTo($$('.dt-save-kicker, .dt-hint, .dt-col'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.09, ease: 'power2.out', stagger: 0.02 }, 0.54)
 }
 
 // one family walks in from its side with a few hops, stops on an alpona that opens out under its feet, and its

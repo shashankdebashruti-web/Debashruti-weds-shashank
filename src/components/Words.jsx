@@ -668,7 +668,7 @@ function Countdown({ c, lang, lit }) {
 // The last page, after the client's reference film (saath.studio): a carved arch in the blue of the night and an
 // unlit brass lamp on a marble ledge. A tap lights the lamp: the light spreads from the flame over the arch,
 // which turns warm, the small lamps on its pillars come on one by one, and the words come in: the line,
-// the countdown to the minute and second, and who awaits you. If nobody taps, the lamp lights itself.
+// the countdown to the minute and second, and who awaits you. Lighting happens only on tap.
 // glints on the carving (per cent of the arch), as in the reference
 const GLINTS = [[6, 30, 0.7], [94, 22, 0.8], [8, 58, 0.6], [92, 64, 0.7], [5, 86, 0.6], [95, 92, 0.5], [30, 6, 0.6], [70, 7, 0.7], [50, 2.5, 0.5], [16, 12, 0.5], [84, 13, 0.6]]
 // the little lamps up the two pillars: how far down the straight run of the pillar (0 to 1), which side
@@ -709,21 +709,6 @@ export function Closing({ c, lang }) {
   useEffect(() => {
     ['closing-arch-night', 'closing-arch-warm'].forEach((n) => { const i = new Image(); i.src = artUrl(n); i.decode?.().catch(() => {}) })
   }, [])
-
-  // nobody tapped: the lamp lights itself reliably after a short dwell inside the .reel scroller
-  useEffect(() => {
-    if (lit) return
-    const el = root.current
-    if (!el) return
-    let t
-    const start = () => { clearTimeout(t); t = setTimeout(light, 4500) }
-    const stop = () => clearTimeout(t)
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()),
-      { root: el.closest('.reel') || null, threshold: 0.35 })
-    io.observe(el)
-    if (el.closest('.scene')?.classList.contains('is-live')) start()
-    return () => { stop(); io.disconnect() }
-  }, [lit])
 
   useLayoutEffect(() => {
     if (!lit) return

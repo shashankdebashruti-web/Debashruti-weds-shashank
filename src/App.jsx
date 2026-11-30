@@ -55,6 +55,7 @@ export default function App() {
   const [at, setAt] = useState(0)
   const [onCover, setOnCover] = useState(true)
   const [cardDone, setCardDone] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [dateDone, setDateDone] = useState(false)
   const scroller = useRef(null)
   const scenes = useRef([])
   const audio = useRef(null)
@@ -153,6 +154,64 @@ export default function App() {
     sc.addEventListener('card-state', onCard)
     return () => sc.removeEventListener('card-state', onCard)
   }, [])
+
+  // Hold scroll at the foot of #date (after the 150svh build) until the guest scratches open the wedding date
+  useEffect(() => {
+    const sc = scroller.current
+    const dateEl = document.getElementById('date')
+    if (!sc || !dateEl || !open || dateDone) return
+    const maxY = () => Math.max(0, dateEl.offsetTop - sc.offsetTop + dateEl.offsetHeight - sc.clientHeight)
+    const pulseHint = () => {
+      const h = dateEl.querySelector('.dt-hint')
+      if (!h) return
+      gsap.fromTo(h, { scale: 1 }, { scale: 1.09, duration: 0.18, yoyo: true, repeat: 1, ease: 'power1.out' })
+    }
+    const clampScroll = () => {
+      const lim = maxY()
+      if (sc.scrollTop > lim + 1) sc.scrollTop = lim
+    }
+    const onWheel = (e) => {
+      if (sc.scrollTop >= maxY() - 2 && e.deltaY > 0) {
+        e.preventDefault()
+        pulseHint()
+      }
+    }
+    let y0 = null
+    let pulsed = false
+    const onTouchStart = (e) => { y0 = e.touches[0]?.clientY ?? null; pulsed = false }
+    const onTouchMove = (e) => {
+      if (y0 == null) return
+      const dy = y0 - (e.touches[0]?.clientY ?? y0)
+      if (sc.scrollTop >= maxY() - 2 && dy > 0) {
+        e.preventDefault()
+        if (dy > 16 && !pulsed) { pulsed = true; pulseHint() }
+      }
+    }
+    const onKey = (e) => {
+      if (e.target.closest?.('button,a,input')) return
+      if (sc.scrollTop >= maxY() - 2 && ['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) {
+        e.preventDefault()
+        pulseHint()
+      }
+    }
+    const onScratched = (e) => {
+      if (e.target.closest?.('#date')) setDateDone(true)
+    }
+    sc.addEventListener('scroll', clampScroll, { passive: true })
+    sc.addEventListener('wheel', onWheel, { passive: false })
+    sc.addEventListener('touchstart', onTouchStart, { passive: true })
+    sc.addEventListener('touchmove', onTouchMove, { passive: false })
+    sc.addEventListener('scratched', onScratched)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      sc.removeEventListener('scroll', clampScroll)
+      sc.removeEventListener('wheel', onWheel)
+      sc.removeEventListener('touchstart', onTouchStart)
+      sc.removeEventListener('touchmove', onTouchMove)
+      sc.removeEventListener('scratched', onScratched)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open, dateDone])
 
   // nothing moves on by itself: the guest scrolls through every page; the keys scroll it too
   useEffect(() => {
@@ -267,9 +326,9 @@ export default function App() {
             onClick={() => (sound && !playing ? startSound() : setSound(!sound))}><i className="eq"><b /><b /><b /><b /></i></button>}
         </nav>
       )}
-      {/* a faint word at the foot of every page, so the guest knows there is more below; gone on the last page and during unread card pages */}
+      {/* a faint word at the foot of every page, so the guest knows there is more below; hidden until card pages / date reveal are finished */}
       {open && (
-        <div className={`scroll-mark${(at === REEL.length - 1 || (REEL[at]?.scroll && !cardDone)) ? ' off' : ''}${REEL[at]?.scroll && cardDone ? ' pop' : ''}${onCover ? ' on-cover' : ''}`} lang={lang} aria-hidden="true">
+        <div className={`scroll-mark${(at === REEL.length - 1 || (REEL[at]?.scroll && !cardDone) || (REEL[at]?.pin && !dateDone)) ? ' off' : ''}${(REEL[at]?.scroll && cardDone) || (REEL[at]?.pin && dateDone) ? ' pop' : ''}${onCover ? ' on-cover' : ''}`} lang={lang} aria-hidden="true">
           <span>{c.hero.scroll}</span><i />
         </div>
       )}
