@@ -123,26 +123,28 @@ export function drive(t, el) {
 }
 
 // Tap-driven invitation card (#family ONLY): each tap advances cleanly to the next resting point
-// (closed envelope -> cover facing you -> each page turn -> final page).
-// While the card still has unread pages, downward scroll is paused and the "Tap" prompt guides the guest;
-// once the final page rests open, the card releases scroll and the bottom "SCROLL" watermark pops up.
+// (closed envelope -> cover facing you -> each page turn -> last page -> tuck back into envelope).
+// While the card still has unread steps, downward scroll is paused and taps advance pages;
+// once returned to the envelope, scrolling releases and a tap on the envelope scrolls on to the next section.
 export function driveTap(t, el) {
   const sc = el.closest('.reel')
   const dur = t.duration()
-  // resting points, as progress: 0 (closed envelope), rest-out (cover open), each rest-<i> page, 1 (final page)
-  const rests = [...new Set([0, ...Object.entries(t.labels).filter(([k]) => k.startsWith('rest')).map(([, v]) => v / dur), 1])].sort((a, b) => a - b)
+  // resting points, as progress: 0 (closed envelope), rest-out (cover open), each rest-<i> page, 1 (returned to envelope)
+  const raw = [0, ...Object.entries(t.labels).filter(([k]) => k.startsWith('rest')).map(([, v]) => v / dur), 1].sort((a, b) => a - b)
+  const rests = raw.filter((v, i) => i === 0 || v - raw[i - 1] > 1e-3)
   const aligned = () => Math.abs(sc.scrollTop - el.offsetTop) < 30 || (el.classList.contains('is-live') && Math.abs(sc.scrollTop - el.offsetTop) < el.clientHeight * 0.35)
-  const open = () => t.progress() > 0.999 && el.dataset.lock !== 'door'
+  const open = () => t.progress() > 0.998 && el.dataset.lock !== 'door'
   let tw = null
   let targetP = t.progress()
 
-  const stageOf = (p) => (p <= 0.001 ? 'closed' : p >= 0.999 ? 'done' : 'pages')
+  const stageOf = (p) => (p <= 0.001 ? 'closed' : p >= 0.998 ? 'done' : 'pages')
   const emit = (p = t.progress()) => {
-    const done = p >= 0.999
+    const done = p >= 0.998
+    const canBack = p > 0.001
     const stage = stageOf(p)
     el.dataset.invStage = stage
     el.classList.toggle('grab', aligned() && !done)
-    el.dispatchEvent(new CustomEvent('card-state', { detail: { done, stage }, bubbles: true }))
+    el.dispatchEvent(new CustomEvent('card-state', { detail: { done, stage, canBack }, bubbles: true }))
   }
   const pulseHint = () => {
     const h = el.querySelector('.inv-hint')
@@ -163,25 +165,43 @@ export function driveTap(t, el) {
     return tw
   }
 
+  const forward = () => {
+    const next = el.nextElementSibling
+    if (next) sc.scrollTo({ top: next.offsetTop, behavior: 'smooth' })
+  }
+
   // Advance to the next resting step on tap
   let lastAdvance = 0
   const advance = () => {
     const now = performance.now()
     if (now - lastAdvance < 320) return
-    if (open()) return
+    if (open()) { lastAdvance = now; forward(); return }
     lastAdvance = now
     const base = tw?.isActive() ? targetP : t.progress()
     const nextRest = rests.find((x) => x > base + 1e-4) ?? 1
     const span = Math.abs(nextRest - t.progress()) * dur
-    // first opening glide (~4.5s timeline span) runs crisply in ~2.4s; individual page turns run in ~1.05s
-    const animDur = base <= 0.001 ? Math.min(2.6, Math.max(1.2, span * 0.6)) : Math.min(1.3, Math.max(0.75, span * 0.85))
-    emit(Math.min(nextRest, 0.5)) // immediately switch closed -> "Tap for next page" once tap starts opening
+    // opening and closing envelope glides run smoothly in ~2.2s; individual page turns run in ~1.05s
+    const animDur = base <= 0.001 || nextRest >= 0.998 ? Math.min(2.5, Math.max(1.2, span * 0.6)) : Math.min(1.3, Math.max(0.75, span * 0.85))
+    emit(nextRest >= 0.998 ? 0.5 : Math.min(nextRest, 0.5))
     to(nextRest, animDur, 'power2.inOut')
   }
 
   const back = () => { const prev = el.previousElementSibling; if (prev) sc.scrollTo({ top: prev.offsetTop, behavior: 'smooth' }) }
 
-  // Touch handling: intercept downward scroll while unread; allow upward swipe back to Hero; treat taps as advance()
+  const stepBack = () => {
+    const now = performance.now()
+    if (now - lastAdvance < 260) return
+    const base = tw?.isActive() ? targetP : t.progress()
+    if (base <= 0.001) { back(); return }
+    lastAdvance = now
+    const prevRest = [...rests].reverse().find((x) => x < base - 1e-4) ?? 0
+    const span = Math.abs(base - prevRest) * dur
+    const animDur = base >= 0.998 || prevRest <= 0.001 ? Math.min(2.4, Math.max(1.1, span * 0.55)) : Math.min(1.25, Math.max(0.7, span * 0.85))
+    emit(prevRest)
+    to(prevRest, animDur, 'power2.inOut')
+  }
+
+  // Touch handling: intercept downward scroll while unread; allow upward swipe back to Hero; treat taps as advance(); swipe right goes back a page
   let x0 = 0; let y0 = 0; let y = 0; let mine = false; let lastTouchTap = 0
   const start = (e) => {
     if (e.touches.length !== 1 || open() || !aligned()) return
@@ -205,15 +225,23 @@ export function driveTap(t, el) {
       advance()
       return
     }
+    if (dx < -36 && Math.abs(dx) > Math.abs(dy)) { stepBack(); return }
     if (dy < -36) { back(); return }
     if (dy > 24 && !open()) pulseHint()
   }
 
-  // Desktop click / tap
+  // Desktop / returned-envelope click / tap (scrolls to next section once card has returned to the envelope)
   const onClick = (e) => {
     if (performance.now() - lastTouchTap < 480) return
-    if (!aligned() || open() || e.target.closest('a,button,.bar')) return
+    if (!aligned() || e.target.closest('a,button,.bar')) return
+    if (open()) { forward(); return }
     advance()
+  }
+
+  const onPrevBtn = (e) => {
+    e.stopPropagation()
+    if (!aligned()) return
+    stepBack()
   }
 
   // Wheel / trackpad: block downward skip while card isn't finished; allow scrolling UP cleanly back to Hero
@@ -225,12 +253,25 @@ export function driveTap(t, el) {
     }
   }
 
-  // Keyboard: Space / Enter / ArrowDown advances card step; ArrowUp / PageUp at start scrolls up cleanly
+  // Keyboard: Space / Enter / ArrowDown advances card (or scrolls next once done); ArrowLeft / PageUp steps back a page
   const onKey = (e) => {
     if (!aligned() || e.target.closest?.('button,a,input')) return
+    if (['ArrowLeft', 'PageUp'].includes(e.key) && t.progress() > 0.001) {
+      e.preventDefault()
+      stepBack()
+      return
+    }
+    if (e.key === 'ArrowUp' && t.progress() > 0.001 && !open()) {
+      e.preventDefault()
+      stepBack()
+      return
+    }
     if (!open() && ['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
       e.preventDefault()
       advance()
+    } else if (open() && [' ', 'Enter'].includes(e.key)) {
+      e.preventDefault()
+      forward()
     }
   }
 
@@ -249,6 +290,7 @@ export function driveTap(t, el) {
   el.addEventListener('touchend', end)
   el.addEventListener('touchcancel', end)
   el.addEventListener('click', onClick)
+  el.addEventListener('inv-prev', onPrevBtn)
   el.addEventListener('wheel', onWheel, { passive: false })
   window.addEventListener('keydown', onKey)
   sc.addEventListener('scroll', onScroll, { passive: true })
@@ -277,6 +319,7 @@ export function driveTap(t, el) {
       el.removeEventListener('touchend', end)
       el.removeEventListener('touchcancel', end)
       el.removeEventListener('click', onClick)
+      el.removeEventListener('inv-prev', onPrevBtn)
       el.removeEventListener('wheel', onWheel)
       window.removeEventListener('keydown', onKey)
       sc.removeEventListener('scroll', onScroll)

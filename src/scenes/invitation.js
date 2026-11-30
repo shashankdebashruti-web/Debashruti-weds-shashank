@@ -68,14 +68,41 @@ export function playInvitation(tl, root) {
     tl.addLabel(`rest-${i}`, t + turn)
   })
 
+  // after the last page tap: fold the card back shut, tuck it into the envelope and close the flap
+  const tPack = tl.duration()
+  const turnBack = 0.65
+  const rev = [...leaves].reverse()
+  tl.set(book, { willChange: 'transform' }, tPack)
+  rev.forEach((leaf, s) => {
+    const j = leaves.length - 1 - s
+    const ft = tPack + s * 0.16
+    tl.set(leaf, { zIndex: 100 + s }, ft)
+      .to(leaf, { rotationY: 0, autoAlpha: 1, duration: turnBack, ease: 'power1.inOut' }, ft)
+      .to(leaf, { z: 36, '--sh': 1, duration: turnBack / 2, ease: 'power1.out' }, ft)
+      .to(leaf, { z: 0, '--sh': 0, duration: turnBack / 2, ease: 'power1.in' }, ft + turnBack / 2)
+      .set(leaf, { zIndex: leaves.length - j + 1 }, ft + turnBack)
+    if (wide && j === 0) tl.to(book, { x: 0, duration: turnBack, ease: 'power1.inOut' }, ft)
+  })
+  const tShut = tl.duration()
+  tl.to(book, { rotation: -90, x: 0, y: -235, scale: 1, duration: 0.9, ease: 'power2.inOut' }, tShut)
+    .to(['.env-back', '.env-front', '.env-flap'], { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power2.out' }, tShut + 0.25)
+    .to(book, { y: 0, duration: 0.85, ease: 'power2.in' }, tShut + 0.85)
+    .set('.env-flap', { zIndex: 4 }, tShut + 1.7)
+    .to('.env-flap', { rotationX: 0, duration: 0.7, ease: 'power2.inOut' }, tShut + 1.7)
+    .to('.inv-head', { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, tShut + 1.95)
+    .to('.env-seal', { scale: 1, autoAlpha: 1, duration: 0.35, ease: 'back.out(1.6)' }, tShut + 2.15)
+    .set(book, { willChange: 'auto' }, tShut + 2.55)
+    .set(leaves, { willChange: 'auto' }, tShut + 2.55)
+    .addLabel('rest-done', tShut + 2.55)
+
   // as on the red-rose card: the white alpona behind the card blooms in as the card faces you,
-  // turns with the pages, the two sides against each other, and goes with the last page
+  // turns with the pages, the two sides against each other, and fades as the card returns to the envelope
   const end = tl.duration()
-  tl.to('.inv-hint', { autoAlpha: 0, duration: 0.4 }, end - 0.6)
   tl.fromTo('.iv-alpona', { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 1.6, ease: 'power2.out' }, 2.4)
-    .fromTo('.iv-alpona-l .iv-alpona-turn', { rotation: -40 }, { rotation: 80, duration: end, ease: 'none' }, 0)
-    .fromTo('.iv-alpona-r .iv-alpona-turn', { rotation: 40 }, { rotation: -80, duration: end, ease: 'none' }, 0)
-    .to('.iv-alpona', { autoAlpha: 0, scale: 0.85, duration: 1.1, ease: 'power2.in' }, end - 1.1)
+    .fromTo('.iv-alpona-l .iv-alpona-turn', { rotation: -40 }, { rotation: 80, duration: tShut, ease: 'none' }, 0)
+    .fromTo('.iv-alpona-r .iv-alpona-turn', { rotation: 40 }, { rotation: -80, duration: tShut, ease: 'none' }, 0)
+    .to('.iv-alpona', { autoAlpha: 0, scale: 0.85, duration: 0.95, ease: 'power2.in' }, tShut)
+    .to({}, { duration: 0.01 }, end)
 }
 
 // while the card is on screen, as on the red-rose card: each alpona keeps turning slowly on its own,
@@ -84,8 +111,10 @@ export function idleInvitation(q) {
   const room = q('iv-decor')
   if (!room) return []
   const $ = (s) => [...room.querySelectorAll(s)].filter((el) => getComputedStyle(el.closest('.iv-alpona') || el).display !== 'none')
+  const mandala = room.parentElement?.querySelector('.cv-mandala')
   return [
     ...$('.iv-alpona-art').map((a, i) => gsap.to(a, { rotation: i ? -360 : 360, duration: 120, ease: 'none', repeat: -1 })),
+    mandala && gsap.to(mandala, { rotation: 360, duration: 80, ease: 'none', repeat: -1 }),
     gsap.fromTo(room.querySelector('.iv-chand'), { rotation: -0.8 }, { rotation: 0.8, duration: 3.5, yoyo: true, repeat: -1, ease: 'sine.inOut' }),
-  ]
+  ].filter(Boolean)
 }

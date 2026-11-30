@@ -69,13 +69,16 @@ export function Family({ c, lang }) {
   }, [])
 
   const frame = <><i className="cp-frame" /><i className="cp-c cp-c-tl" /><i className="cp-c cp-c-tr" /><i className="cp-c cp-c-bl" /><i className="cp-c cp-c-br" /></>
-  const kin = (rows) => rows.map(([k, v]) => <p className="kin" key={k}><em>{k}</em><span>{v}</span></p>)
-  const family = (name, rows) => <div className="cp"><div className="cp-in"><i className="cp-orn" /><h3 className="nm">{name}</h3>{kin(rows)}<i className="cp-orn" /></div>{frame}</div>
   const pages = {
     cover: (
       <div className="cp cp-cover">
         <div className="cp-in">
-          <span className="cv-mono"><Mono /></span>
+          {artUrl('ganesh-gold') && <img className="cv-ganesh" src={artUrl('ganesh-gold')} alt="" draggable="false" />}
+          <p className="cv-inv">{c.hero.invocation}</p>
+          <div className="cv-mono">
+            <img className="cv-mandala" src={alponaGold} alt="" aria-hidden="true" draggable="false" />
+            <Mono />
+          </div>
           <h2 className="cv-title">{c.gate.seal.join(' ')}</h2>
           <p className="cv-names"><span>{c.hero.bride}</span><small>{c.hero.and}</small><span>{c.hero.groom}</span></p>
           <p className="cv-date">{c.gate.date}</p>
@@ -86,7 +89,7 @@ export function Family({ c, lang }) {
     arch: (
       <div className="cp">
         <div className="cp-in">
-          <p className="cp-word">{c.hero.invocation}</p>
+          <p className="cp-word">{f.archLine}</p>
           <div className="arch">
             {photo
               ? <img className="arch-photo" src={photo} alt={`${c.hero.bride} ${c.hero.and} ${c.hero.groom}`} />
@@ -111,12 +114,34 @@ export function Family({ c, lang }) {
         {frame}
       </div>
     ),
-    groom: family(f.groom, f.groomLines),
-    bride: family(f.bride, f.brideLines),
+    seal: (
+      <div className="cp">
+        <div className="cp-in">
+          <i className="cp-orn" />
+          <span className="cp-crest"><Mono /></span>
+          <p className="cp-word">{c.hero.invocation}</p>
+          <p className="req">{c.gate.date}</p>
+          <i className="cp-orn" />
+        </div>
+        {frame}
+      </div>
+    ),
+    invite: (
+      <div className="cp">
+        <div className="cp-in">
+          <i className="cp-orn" />
+          <div className="inv-note">
+            {f.invite.map((line) => <p key={line}>{line}</p>)}
+          </div>
+          <i className="cp-orn" />
+        </div>
+        {frame}
+      </div>
+    ),
   }
   // desktop: a leaf carries a right page on its front and the next left page on its back;
   // phone: one page per leaf with plain card on its back, so every page gets the whole screen
-  const order = wide ? [['cover', 'arch'], ['request', 'bride']] : [['cover'], ['arch'], ['request'], ['bride']]
+  const order = wide ? [['cover', 'arch'], ['request', 'seal']] : [['cover'], ['arch'], ['request']]
   // the room of the red-rose card, as it is there: a maroon damask wall inside a thin gold frame, velvet drapes
   // tied back at the two sides, a chandelier, and a white alpona turning slowly behind the card on each side,
   // with the couple's monogram at its heart (one large alpona behind the card on a phone)
@@ -162,7 +187,7 @@ export function Family({ c, lang }) {
                   <div className="leaf-face leaf-back">{back ? pages[back] : <div className="cp cp-blank">{frame}</div>}</div>
                 </div>
               ))}
-              <div className="leaf leaf-base" style={{ zIndex: 0 }}><div className="leaf-face leaf-front">{pages.groom}</div></div>
+              <div className="leaf leaf-base" style={{ zIndex: 0 }}><div className="leaf-face leaf-front">{pages.invite}</div></div>
             </div>
           </div>
           <div className="env-front"><span className="env-edge" /></div>

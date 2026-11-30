@@ -6,6 +6,7 @@ export default {
   schedule: { kicker: '25 & 26 January 2027', title: 'The Ceremonies', beforeKicker: 'At home, before the wedding', before: 'Before the Wedding' },
   family: {
     title: 'The Invitation',
+    archLine: 'The beginning of our happily ever after',
     tapOpen: 'Tap to open',
     tapNext: 'Tap for next page',
     request: ['With the blessings of our elders, we invite you', 'to the wedding of'],
@@ -17,6 +18,10 @@ export default {
     bride: 'Debashruti Bhattacharjee',
     brideLines: [
       ['Daughter of', 'Mrs. Sanjukta Bhattacharjee\n& Mr. Kalyan Bhattacharjee'],
+    ],
+    invite: [
+      'Join us for an evening filled with love, laughter, cherished moments and beautiful beginnings.',
+      'Your presence and blessings will make this celebration even more special.',
     ],
   },
   side: { bride: "Bride's family", groom: "Groom's family", both: 'Both families' },

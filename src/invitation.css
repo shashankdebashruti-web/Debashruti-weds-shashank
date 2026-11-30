@@ -579,6 +579,34 @@
   font-size: 14.5px;
 }
 
+.inv-note {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+:lang(hi) .inv-note,
+:lang(bn) .inv-note {
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.cp-crest {
+  display: block;
+  width: 74px;
+  color: var(--crimson);
+}
+
+.cp-crest .mono {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .inv .nm {
   font: 400 22px / 1.2 var(--display);
   color: var(--crimson);
@@ -610,7 +638,9 @@
 
 .cp-word {
   font-size: 13.5px;
+  line-height: 1.25;
   color: var(--crimson);
+  text-wrap: balance;
 }
 
 .cp-pair {
@@ -693,33 +723,71 @@
 }
 
 .cp-cover .cp-in {
-  gap: 12px;
+  inset: 22px 20px;
+  gap: 6px;
+}
+
+.cv-ganesh {
+  display: block;
+  width: 34px;
+  height: auto;
+  flex: none;
+}
+
+.cv-inv {
+  font-size: 10px;
+  line-height: 1.22;
+  color: #f9e3b4;
+  letter-spacing: .04em;
+}
+
+:lang(bn) .cv-inv,
+:lang(hi) .cv-inv {
+  letter-spacing: 0;
+  font-size: 11px;
 }
 
 .cv-mono {
-  display: block;
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 92px;
+  height: 92px;
+  flex: none;
   color: #e0bd72;
+  margin: 2px 0;
+}
+
+.cv-mandala {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  max-width: none;
+  opacity: .56;
+  pointer-events: none;
 }
 
 .cv-mono .mono {
+  position: relative;
+  z-index: 1;
   display: block;
-  width: 100%;
+  width: 68px;
   height: auto;
 }
 
 .cv-title {
-  font: 400 34px / 1.15 var(--display);
+  font: 400 28px / 1.15 var(--display);
   color: #f6d38a;
   filter: drop-shadow(0 2px 1px #1e040899);
 }
 
 :lang(en) .cv-title {
-  font-size: 30px;
+  font-size: 25px;
 }
 
 .cv-names {
-  font: 400 19px / 1.3 var(--display);
+  font: 400 17px / 1.25 var(--display);
 }
 
 .cv-names span {
@@ -728,7 +796,7 @@
 
 .cv-names small {
   display: block;
-  font: italic 14px / 1.5 var(--body);
+  font: italic 13px / 1.35 var(--body);
   color: #f6d38a;
 }
 
@@ -738,7 +806,7 @@
 }
 
 .cv-date {
-  font-size: 12.5px;
+  font-size: 11.5px;
   color: #f9e3b4;
   letter-spacing: .04em;
 }
