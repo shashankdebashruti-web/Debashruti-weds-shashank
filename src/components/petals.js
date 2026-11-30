@@ -20,7 +20,7 @@ function getField() {
   const imgs = PETALS.map((src) => { const i = new Image(); i.src = src; return i })
   const f = { c, x, imgs, p: [], raf: 0, t: 0, w: 0, h: 0, dpr: 1 }
   const size = () => {
-    f.dpr = Math.min(devicePixelRatio || 1, 2)
+    f.dpr = Math.min(devicePixelRatio || 1, 1.5)
     f.w = innerWidth
     f.h = innerHeight
     c.width = Math.round(f.w * f.dpr)

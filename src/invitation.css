@@ -39,7 +39,6 @@
   height: var(--a);
   margin-top: calc(var(--a) / -2);
   visibility: hidden;
-  filter: drop-shadow(0 0 14px #ffd6a038);
 }
 
 .iv-alpona-l {
@@ -160,7 +159,6 @@
   width: clamp(66px, 6.4cqw, 108px);
   margin-left: calc(clamp(66px, 6.4cqw, 108px) / -2);
   opacity: .95;
-  filter: drop-shadow(0 10px 20px #ffbe6e4d);
   transform-origin: 50% 0;
 }
 

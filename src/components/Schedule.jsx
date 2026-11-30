@@ -39,15 +39,6 @@ function Defs() {
           <stop offset=".75" stopColor="#a87c34" />
           <stop offset="1" stopColor="#5e4013" />
         </radialGradient>
-        <filter id="sch-bevel" x="-6%" y="-6%" width="112%" height="112%" colorInterpolationFilters="sRGB">
-          <feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b" />
-          <feSpecularLighting in="b" surfaceScale="2.6" specularConstant=".95" specularExponent="18" lightingColor="#fff4d2" result="s">
-            <feDistantLight azimuth="235" elevation="40" />
-          </feSpecularLighting>
-          <feComposite in="s" in2="SourceAlpha" operator="in" result="si" />
-          <feComposite in="SourceGraphic" in2="si" operator="arithmetic" k1="0" k2="1" k3=".8" k4="0" result="lit" />
-          <feDropShadow in="lit" dx="0" dy="3" stdDeviation="2.5" floodColor="#1a0306" floodOpacity=".5" />
-        </filter>
       </defs>
       <symbol id="sch-lotusline" viewBox="0 0 280 36">
         <g fill="none" stroke="currentColor" strokeLinecap="round">
@@ -133,7 +124,8 @@ export function Events({ c, lang }) {
         const k = i % 3
         gsap.fromTo(ev,
           { z: -760, rotateX: 38, y: 190, autoAlpha: 0, transformOrigin: '50% 100%' },
-          { z: 0, rotateX: 0, y: 0, autoAlpha: 1, ease: 'power2.out',
+          {
+            z: 0, rotateX: 0, y: 0, autoAlpha: 1, ease: 'power2.out',
             scrollTrigger: { trigger: ev.parentElement, scroller, start: `top ${100 - k * 4}%`, end: `top ${66 - k * 4}%`, scrub: 0.45 },
             // the card has landed: its scenery may start (once it is also on screen)
             onUpdate() {
@@ -141,7 +133,8 @@ export function Events({ c, lang }) {
               if (down === !!dealt.current[i]) return
               dealt.current[i] = down
               if (down && seen.current[i]) minis.current[i]?.enter()
-            } })
+            }
+          })
       })
     }, root)
     return () => ctx.revert()

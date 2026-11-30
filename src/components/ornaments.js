@@ -83,15 +83,16 @@ function drawArch(el, w, h) {
   svg.setAttribute('viewBox', `${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`)
   svg.style.inset = `${-pad}px`
   svg.innerHTML =
-    '<g filter="url(#sch-bevel)">' +
+    '<g>' +
     `<path d="${outer}" transform="translate(${-gap} ${-gap})" fill="none" stroke="#3a2105" stroke-width="${f(band * 0.42)}"/>` +
     `<path d="${outer}" transform="translate(${-gap} ${-gap})" fill="none" stroke="url(#sch-goldFrame)" stroke-width="${f(band * 0.24)}"/>` +
     `<path d="${d}" fill="none" stroke="#3a2105" stroke-width="${f(band + 3)}"/>` +
     `<path d="${d}" fill="none" stroke="url(#sch-goldFrame)" stroke-width="${f(band)}"/>` +
+    `<path d="${d}" fill="none" stroke="#fff4d2" stroke-opacity=".42" stroke-width="${f(band * 0.22)}"/>` +
     `<path d="${d}" fill="none" stroke="#5e0f1d" stroke-width="${f(band * 0.42)}"/>` +
     `<path d="${d}" fill="none" stroke="url(#sch-goldFrame)" stroke-width="${f(band * 0.17)}"/>` +
     '</g>' +
-    `<g transform="translate(${f(w / 2)} ${f(-gap)})" filter="url(#sch-bevel)">` +
+    `<g transform="translate(${f(w / 2)} ${f(-gap)})">` +
     `<path d="M0 ${f(-band * 3.4)} C${f(band * 0.55)} ${f(-band * 2.3)} ${f(band * 0.9)} ${f(-band * 1.1)} 0 0 C${f(-band * 0.9)} ${f(-band * 1.1)} ${f(-band * 0.55)} ${f(-band * 2.3)} 0 ${f(-band * 3.4)}Z" fill="url(#sch-goldFrame)" stroke="#3a2105" stroke-width="1"/>` +
     `<circle cy="${f(-band * 4)}" r="${f(band * 0.42)}" fill="url(#sch-goldBall)" stroke="#3a2105" stroke-width=".8"/>` +
     '</g>'

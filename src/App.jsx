@@ -140,7 +140,7 @@ export default function App() {
       img.decode?.().catch(() => { })
     }
     const wide = window.innerWidth >= window.innerHeight
-    const order = [REEL[at], REEL[at + 1], REEL[at + 2], REEL[at + 3], ...SCENES].filter(Boolean)
+    const order = [REEL[at], REEL[at + 1], REEL[at - 1], REEL[at + 2]].filter(Boolean)
     let dead = false
     const run = () => {
       if (dead) return

@@ -219,7 +219,7 @@ const AT = ['20270127T120000Z', '20270127T180000Z'] // 5:30 to 11:30 in the even
 // gold foil with fine glitter, an inner line and a small star in the middle, the same every time
 function foil(cv) {
   const r = cv.getBoundingClientRect()
-  const d = Math.min(window.devicePixelRatio || 1, 2)
+  const d = Math.min(window.devicePixelRatio || 1, 1.5)
   const W = Math.round(r.width * d)
   const H = Math.round(r.height * d)
   if (!W || !H) return
@@ -707,7 +707,7 @@ export function Closing({ c, lang }) {
 
   // both arch pictures decoded up front, so lighting never waits on one
   useEffect(() => {
-    ['closing-arch-night', 'closing-arch-warm'].forEach((n) => { const i = new Image(); i.src = artUrl(n); i.decode?.().catch(() => {}) })
+    ['closing-arch-night', 'closing-arch-warm'].forEach((n) => { const i = new Image(); i.src = artUrl(n); i.decode?.().catch(() => { }) })
   }, [])
 
   useLayoutEffect(() => {
