@@ -115,6 +115,7 @@ button {
   top: 0;
   bottom: auto;
   height: 100svh;
+  transform: translate3d(0, 0, 0);
 }
 
 /* 1 unit = 1/1080 of the film's width, or of its height on wide screens */

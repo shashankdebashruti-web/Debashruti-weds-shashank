@@ -114,7 +114,7 @@ export default function App() {
       const y = sc.scrollTop
       const dateTop = dateEl ? dateEl.offsetTop - sc.offsetTop : -1
       const dateEnd = dateEl ? dateTop + dateEl.offsetHeight - sc.clientHeight : -1
-      const insideDate = !!(dateEl && y >= dateTop - 2 && y <= dateEnd + 4)
+      const insideDate = !!(dateEl && y >= dateTop - 4 && (!dateDone || y <= dateEnd + 24))
       sc.classList.toggle('in-date', insideDate)
       const top = startEl.offsetTop - sc.offsetTop - 12
       const end = endEl.offsetTop - sc.offsetTop + endEl.offsetHeight - sc.clientHeight + sc.clientHeight * 0.35
@@ -128,7 +128,7 @@ export default function App() {
       sc.removeEventListener('scroll', sync)
       window.removeEventListener('resize', sync)
     }
-  }, [open])
+  }, [open, dateDone])
 
   // preload and decode artwork for upcoming scenes ahead of scroll so fast swiping never catches blank pages
   useEffect(() => {
@@ -248,10 +248,10 @@ export default function App() {
     }
     const clampScroll = () => {
       const lim = maxY()
-      if (sc.scrollTop > lim + 1) sc.scrollTop = lim
+      if (sc.scrollTop > lim + 2) sc.scrollTop = lim
     }
     const onWheel = (e) => {
-      if (sc.scrollTop >= maxY() - 2 && e.deltaY > 0) {
+      if (sc.scrollTop >= maxY() - 3 && e.deltaY > 0) {
         e.preventDefault()
         pulseHint()
       }
@@ -261,8 +261,9 @@ export default function App() {
     const onTouchStart = (e) => { y0 = e.touches[0]?.clientY ?? null; pulsed = false }
     const onTouchMove = (e) => {
       if (y0 == null) return
-      const dy = y0 - (e.touches[0]?.clientY ?? y0)
-      if (sc.scrollTop >= maxY() - 2 && dy > 0) {
+      const curY = e.touches[0]?.clientY ?? y0
+      const dy = y0 - curY
+      if (sc.scrollTop >= maxY() - 3 && dy > 0) {
         e.preventDefault()
         if (dy > 16 && !pulsed) { pulsed = true; pulseHint() }
       }

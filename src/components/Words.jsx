@@ -557,7 +557,7 @@ export function DatePage({ c, lang }) {
           </span>
         </div>
         <div className="dt-save">
-          <div className="dt-main">
+          <div className="dt-main scratch">
             <p className="dt-save-kicker">{d.save}</p>
             <p className="dt-hint"><i />{c.ui.scratch}<i /></p>
             <div className={`dt-tiles scratch${all ? ' done' : ''}`} ref={row}>

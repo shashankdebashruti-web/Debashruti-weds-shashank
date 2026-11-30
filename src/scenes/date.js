@@ -39,9 +39,9 @@ export function playDate(tl, root) {
               if (v > 0.96 && !tied) {
                 tied = true
                 const r = $('.dt-knot').getBoundingClientRect()
-                shower(r.left + r.width / 2, r.top + r.height / 2, 22)
+                shower(r.left + r.width / 2, r.top + r.height / 2, 6, false)
               }
-              if (v < 0.4) tied = false
+              if (v < 0.2) tied = false
             },
     }, 0.56)
     .fromTo($$('.dt-save-kicker, .dt-hint, .dt-col'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.16, ease: 'power2.out', stagger: 0.035, force3D: true }, 0.64)

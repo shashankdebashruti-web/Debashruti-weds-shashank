@@ -875,7 +875,7 @@
   translate: -50% -30%;
   border-radius: 50%;
   background: radial-gradient(circle at 42% 38%, #fffdf2 0 26%, var(--c) 62%);
-  box-shadow: 0 0 calc(5 * var(--k)) calc(1.5 * var(--k)) color-mix(in srgb, var(--c) 75%, #0000), 0 0 calc(14 * var(--k)) calc(3 * var(--k)) color-mix(in srgb, var(--c) 30%, #0000);
+  box-shadow: 0 0 calc(6 * var(--k)) calc(1.5 * var(--k)) var(--c);
 }
 
 .scene.is-live .dt-bulb {
@@ -1052,6 +1052,8 @@
 
 .dt-fam-art {
   position: relative;
+  z-index: 1;
+  isolation: isolate;
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -1182,7 +1184,7 @@
 
 .dt-fam-info {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   margin-top: calc(14 * var(--k));
   max-width: 100%;
 }
@@ -1268,10 +1270,9 @@
   height: auto;
 }
 
-/* pre-promote animated Date scroll layers to GPU while #date is active for silky 60fps mobile/iOS scrub */
-.scene.pin.is-live :is(.dt-toran, .dt-toran-strip, .dt-drape, .dt-fairy, .dt-title, .dt-sub, .dt-fam-wall, .dt-fam-ground img, .dt-fam-photo, .dt-fam-info, .dt-kalash-wrap, .dt-thali, .dt-knot, .dt-save-kicker, .dt-hint, .dt-col) {
-  will-change: transform, opacity;
-  backface-visibility: hidden;
+/* keep only actively transforming #date artwork layers promoted so iOS CoreAnimation stays within tile budget */
+.scene.pin.is-live :is(.dt-fam-wall, .dt-fam-ground img, .dt-fam-photo) {
+  will-change: transform;
 }
 
 /* Save the Date & Gold Foil Scratch Reveal: centered before reveal; splits Left (date) + Right (calendar) on reveal! */
@@ -1345,6 +1346,10 @@
 }
 
 /* the three tiles; the swipe that rubs them must not scroll the page */
+.dt-main:has(.dt-tiles:not(.done)) {
+  touch-action: none;
+}
+
 .dt-tiles {
   display: flex;
   gap: calc(9 * var(--k));
