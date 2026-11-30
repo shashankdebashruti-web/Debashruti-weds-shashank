@@ -263,9 +263,11 @@ const LOCALE = { bn: 'bn-IN', hi: 'hi-IN', en: 'en-IN' }
 const AT = ['20270127T120000Z', '20270127T180000Z'] // 5:30 to 11:30 in the evening, Indian time
 
 // gold foil with fine glitter, an inner line and a small star in the middle, the same every time
+const foilDpr = () => Math.min(window.devicePixelRatio || 1, 1.5)
+
 function foil(cv) {
   const r = cv.getBoundingClientRect()
-  const d = Math.min(window.devicePixelRatio || 1, 1.5)
+  const d = foilDpr()
   const W = Math.round(r.width * d)
   const H = Math.round(r.height * d)
   if (!W || !H) return
@@ -382,11 +384,13 @@ export function DatePage({ c, lang }) {
   const [open, setOpen] = useState([false, false, false])
   const all = open.every(Boolean)
 
-  // the foil on every tile still closed (painted again when its size changes); one stroke rubs every tile it crosses
+  // the foil on every tile still closed (painted again when its size changes); only direct touches inside unscratched tiles after Step 2 rub foil
   useEffect(() => {
     const el = row.current
     const cvs = [...el.querySelectorAll('canvas')]
     const gone = rubbed.current
+    const stillMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isReady = () => stillMotion() || !!el.closest('#date.dt-ready')
     let last = null
     let start = null
     let moved = false
@@ -394,8 +398,8 @@ export function DatePage({ c, lang }) {
     const paint = () => cvs.forEach((cv, i) => {
       const r = cv.getBoundingClientRect()
       if (!r.width || !r.height) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      if (!gone[i] && (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr))) foil(cv)
+      const d = foilDpr()
+      if (!gone[i] && (cv.width !== Math.round(r.width * d) || cv.height !== Math.round(r.height * d))) foil(cv)
     })
     const clearTile = (i) => {
       if (gone[i]) return
@@ -411,9 +415,10 @@ export function DatePage({ c, lang }) {
       if (n && clear / n > 0.25) clearTile(i)
     }
     const rub = (ev) => {
+      if (!start) return
       if (!(ev.buttons || ev.pointerType === 'touch' || ev.type === 'pointerdown')) return
       const p = [ev.clientX, ev.clientY]
-      if (start && Math.hypot(p[0] - start[0], p[1] - start[1]) > 8) moved = true
+      if (Math.hypot(p[0] - start[0], p[1] - start[1]) > 8) moved = true
       const a = last || p
       const check = ++moves % 2 === 0
       cvs.forEach((cv, i) => {
@@ -432,6 +437,7 @@ export function DatePage({ c, lang }) {
       last = p
     }
     const down = (ev) => {
+      if (!isReady() || !ev.target.closest?.('.dt-tile:not(.open)')) return
       last = null
       start = [ev.clientX, ev.clientY]
       moved = false
@@ -439,8 +445,9 @@ export function DatePage({ c, lang }) {
       rub(ev)
     }
     const up = (ev) => {
+      if (!start) return
       cvs.forEach((cv, i) => checkDone(cv, i))
-      if (!moved && start) {
+      if (ev.type === 'pointerup' && !moved) {
         const idx = cvs.findIndex((cv) => {
           const r = cv.getBoundingClientRect()
           return ev.clientX >= r.left - 6 && ev.clientX <= r.right + 6 && ev.clientY >= r.top - 6 && ev.clientY <= r.bottom + 6
@@ -495,6 +502,7 @@ export function DatePage({ c, lang }) {
         .fromTo(box.querySelector('ellipse'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power1.inOut' }, 0.75)
         .fromTo(box.querySelectorAll('.dt-when, .dt-add > *'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.08 }, 0.95)
     }
+    el.closest('#date')?.setAttribute('data-date-done', '1')
     el.dispatchEvent(new CustomEvent('scratched', { bubbles: true }))
   }, [open, all, wide])
 
@@ -589,15 +597,8 @@ export function DatePage({ c, lang }) {
           </div>
           {familySide('dt-side-g', 'date-groom-family', d.groomRole, d.groomSide, d.groomName, d.groomParents, d.groomAddress, MAP_URLS.groom)}
           <svg className="dt-thread" aria-hidden="true">
-            <defs>
-              <mask id="dt-thread-mask" maskUnits="userSpaceOnUse">
-                <path className="dt-thread-draw" d={line?.d || 'M0 0'} pathLength="1" />
-              </mask>
-            </defs>
-            <g mask="url(#dt-thread-mask)">
-              <path className="dt-cord" d={line?.d || 'M0 0'} />
-              <path className="dt-cord-twist" d={line?.d || 'M0 0'} />
-            </g>
+            <path className="dt-cord" d={line?.d || 'M0 0'} />
+            <path className="dt-cord-twist" d={line?.d || 'M0 0'} />
           </svg>
           <span className="dt-knot" style={line ? { left: line.mid.x, top: line.mid.y } : undefined} aria-hidden="true">
             <svg viewBox="0 0 40 30">

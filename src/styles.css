@@ -66,10 +66,6 @@ button {
   scroll-snap-type: y proximity;
 }
 
-.reel.in-date {
-  scroll-snap-type: none;
-}
-
 .reel.lock-lang {
   overflow-y: hidden;
 }
@@ -100,19 +96,16 @@ button {
   container-type: size;
 }
 
-/* a pinned page (Save the Date): ~55svh of smooth travel (2 gentle scrolls) with zero snap pull while inside */
+/* Save the Date: guided 2-step 100svh section with smooth swipe/wheel stops (driveDate) */
 .scene.pin {
-  height: 155svh;
-  overflow: clip;
-  contain: layout;
+  height: 100svh;
+  overflow: hidden;
+  contain: layout paint;
 }
 
 .scene.pin>.stage {
-  position: sticky;
-  top: 0;
-  bottom: auto;
-  height: 100svh;
-  transform: translate3d(0, 0, 0);
+  position: absolute;
+  inset: 0;
 }
 
 /* 1 unit = 1/1080 of the film's width, or of its height on wide screens */

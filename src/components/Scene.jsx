@@ -1,10 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Layer from './Layer.jsx'
 import { artUrl } from '../art/index.js'
 import { makeQ } from '../scenes/motion.js'
-import { driveTap } from './drive.js'
+import { driveDate, driveTap } from './drive.js'
 
 // every few seconds each person shuts their eyes for a moment (the closed lids are drawn over the figure),
 // each on their own beat, now and then twice in a row
@@ -14,8 +13,6 @@ const blinks = (root) => [...root.querySelectorAll('.blink')].map((el, i) => {
   if (i % 2) t.set(el, { visibility: 'visible' }, 0.4).set(el, { visibility: 'hidden' }, 0.52)
   return t
 })
-
-gsap.registerPlugin(ScrollTrigger)
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -65,15 +62,17 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
       if (live.current && progress < 1 && !follows) t.play()
       tl.current = t
       emit(follows || still() || t.progress() >= 0.99)
-      if (scene.pin && !mini && !still()) {
-        ScrollTrigger.create({ trigger: root.current, scroller: root.current.closest('.reel') || undefined, start: 'top top', end: 'bottom bottom', scrub: 0.12, animation: t })
-      }
       idles.current = still() ? [] : [...scene.idle(makeQ(root.current)).filter(Boolean), ...blinks(root.current)]
       if (!live.current) idles.current.forEach((i) => i.pause())
     }, root)
-    // the invitation card (#family) turns one step per tap (components/drive.js driveTap)
+    // #family turns one step per tap (driveTap); #date steps smoothly through 2 stops on scroll (driveDate)
     let off = () => { }
-    if (scene.scroll && !still()) { const d = driveTap(tl.current, root.current); driver.current = d; off = () => { d.off(); driver.current = null } }
+    const driverFn = scene.scroll ? driveTap : scene.pin ? driveDate : null
+    if (driverFn && !mini && !still()) {
+      const d = driverFn(tl.current, root.current)
+      driver.current = d
+      off = () => { d.off(); driver.current = null }
+    }
     const onDoorReveal = () => {
       if (live.current && !follows) {
         tl.current?.restart()

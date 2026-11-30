@@ -1266,14 +1266,7 @@
   overflow: visible;
   pointer-events: none;
   z-index: 4;
-}
-
-.dt-thread-draw {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 14;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+  clip-path: inset(0 50% 0 50%);
 }
 
 .dt-cord,
@@ -1418,9 +1411,13 @@
   height: auto;
 }
 
-/* keep only actively transforming #date artwork layers promoted so iOS CoreAnimation stays within tile budget */
-.scene.pin.is-live :is(.dt-fam-wall, .dt-fam-ground img, .dt-fam-photo) {
+/* only actively transforming #date layers stay promoted; pointer capture stays off until Step 2 finishes */
+#date.is-live :is(.dt-fam-wall, .dt-fam-ground img, .dt-fam-photo) {
   will-change: transform;
+}
+
+#date:not(.dt-ready) .dt-save {
+  pointer-events: none;
 }
 
 /* Save the Date & Gold Foil Scratch Reveal: centered before reveal; splits Left (date) + Right (calendar) on reveal! */
@@ -1493,24 +1490,22 @@
   background: #f3c96a;
 }
 
-/* the three tiles; the swipe that rubs them must not scroll the page */
-.dt-main:has(.dt-tiles:not(.done)) {
-  touch-action: none;
-}
-
 .dt-tiles {
   display: flex;
   gap: calc(9 * var(--k));
   margin-top: calc(8 * var(--k));
-  touch-action: none;
-  cursor: grab;
   user-select: none;
   -webkit-user-select: none;
 }
 
+/* only touches directly inside unscratched foil tiles after Step 2 capture touch-action so surrounding swipes scroll smoothly */
+#date.dt-ready .dt-tile:not(.open) {
+  touch-action: none;
+  cursor: grab;
+}
+
 .dt-tiles.done {
   cursor: default;
-  touch-action: auto;
 }
 
 /* once revealed on a phone the card slides left: the three tiles stack into one narrow column beside January */
@@ -2019,6 +2014,10 @@
   .scene.is-live .dt-bulb {
     animation: none;
     display: none;
+  }
+
+  .dt-thread {
+    clip-path: none;
   }
 }
 

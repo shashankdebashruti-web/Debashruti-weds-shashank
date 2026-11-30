@@ -350,3 +350,42 @@ export function driveTap(t, el) {
     },
   }
 }
+
+// Save the Date (#date) builds by itself once the page fills the screen: the families walk in, the thread is
+// tied and the gold-foil date comes up, one smooth timed play. Nothing here touches the guest's swipe, wheel or
+// keys, so the page scrolls like every other page (catching swipes to step the build made it stick and jump on
+// iPhones). Scrolling back up past the page resets it, so it builds again when the guest returns.
+export function driveDate(t, el) {
+  const sc = el.closest('.reel')
+  const emit = () => {
+    const step2 = t.progress() >= 0.998
+    el.classList.toggle('dt-ready', step2)
+    el.dispatchEvent(new CustomEvent('date-state', { detail: { step2, done: el.dataset.dateDone === '1' }, bubbles: true }))
+  }
+  t.eventCallback('onComplete', emit)
+  const live = () => el.classList.contains('is-live')
+  const play = () => { if (live() && t.progress() < 0.998) t.play() }
+  // above the page (back on the previous one): start again from the empty courtyard; below it: keep it built
+  const onScroll = () => {
+    const above = sc.scrollTop <= el.offsetTop - el.clientHeight * 0.9
+    if (above && t.progress() > 0 && el.dataset.dateDone !== '1') { t.pause(0); emit() } else if (!live() && t.isActive()) t.pause()
+  }
+  sc.addEventListener('scroll', onScroll, { passive: true })
+  emit()
+
+  return {
+    sync: () => { play(); emit() },
+    run(done) {
+      if (t.progress() >= 0.998) { done(); return () => {} }
+      t.eventCallback('onComplete', () => { emit(); done() })
+      t.play()
+      return () => t.eventCallback('onComplete', emit)
+    },
+    off() {
+      t.pause()
+      t.eventCallback('onComplete', null)
+      el.classList.remove('dt-ready')
+      sc.removeEventListener('scroll', onScroll)
+    },
+  }
+}

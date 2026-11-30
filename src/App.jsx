@@ -53,6 +53,7 @@ export default function App() {
   const [at, setAt] = useState(0)
   const [onCover, setOnCover] = useState(true)
   const [cardDone, setCardDone] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [dateStep2, setDateStep2] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [dateDone, setDateDone] = useState(false)
   const [sceneDone, setSceneDone] = useState(true)
   const scroller = useRef(null)
@@ -120,33 +121,28 @@ export default function App() {
     return () => { cancelAnimationFrame(raf); sc.removeEventListener('scroll', queue) }
   }, [open])
 
-  // #date scrolls smoothly with zero snap fight (`in-date`) across its pin range; #ceremonies/#before keep soft `is-free` proximity snap
+  // #ceremonies/#before keep soft `is-free` proximity snap while scrolling the tall schedule sections
   useEffect(() => {
     const sc = scroller.current
     if (!sc || !open) return
-    const dateEl = document.getElementById('date')
-    const startEl = dateEl || document.getElementById('ceremonies')
+    const startEl = document.getElementById('ceremonies')
     const endEl = document.getElementById('before')
     if (!startEl || !endEl) return
     const sync = () => {
       const y = sc.scrollTop
-      const dateTop = dateEl ? dateEl.offsetTop - sc.offsetTop : -1
-      const dateEnd = dateEl ? dateTop + dateEl.offsetHeight - sc.clientHeight : -1
-      const insideDate = !!(dateEl && y >= dateTop - 4 && (!dateDone || y <= dateEnd + 24))
-      sc.classList.toggle('in-date', insideDate)
       const top = startEl.offsetTop - sc.offsetTop - 12
       const end = endEl.offsetTop - sc.offsetTop + endEl.offsetHeight - sc.clientHeight + sc.clientHeight * 0.35
-      sc.classList.toggle('is-free', !insideDate && y >= top && y <= end)
+      sc.classList.toggle('is-free', y >= top && y <= end)
     }
     sync()
     sc.addEventListener('scroll', sync, { passive: true })
     window.addEventListener('resize', sync, { passive: true })
     return () => {
-      sc.classList.remove('in-date', 'is-free')
+      sc.classList.remove('is-free')
       sc.removeEventListener('scroll', sync)
       window.removeEventListener('resize', sync)
     }
-  }, [open, dateDone])
+  }, [open])
 
   // preload and decode artwork for upcoming scenes ahead of scroll so fast swiping never catches blank pages
   useEffect(() => {
@@ -160,11 +156,13 @@ export default function App() {
     }
     const wide = window.innerWidth >= window.innerHeight
     const order = [REEL[at], REEL[at + 1], REEL[at - 1], REEL[at + 2]].filter(Boolean)
+    const dateArt = ['date-toran', 'date-kalash', 'date-bride-family', 'date-groom-family', 'gate-thali', 'date-shagun-thali', 'date-corner', wide ? 'wedding-drape-w' : 'wedding-drape-t']
     let dead = false
     const run = () => {
       if (dead) return
       for (const s of order) {
         if (s.stars) warm(artUrl('sky-sparkle-tile'))
+        if (s.id === 'date') dateArt.forEach((id) => warm(artUrl(id)))
         for (const l of s.layers || []) {
           if (wide ? l.id.endsWith('-t') : (l.id.endsWith('-w') || l.id === 'sangeet-music')) continue
           const name = l.art || l.id
@@ -184,18 +182,24 @@ export default function App() {
     return () => io.disconnect()
   }, [])
 
-  // sync tap-based invitation card state and per-section entrance completion state
+  // sync tap-based invitation card state, 2-step date state, and per-section entrance completion state
   useEffect(() => {
     const sc = scroller.current
     if (!sc) return
     const onCard = (e) => setCardDone(!!e.detail?.done)
+    const onDate = (e) => {
+      setDateStep2(!!e.detail?.step2)
+      if (e.detail?.done) setDateDone(true)
+    }
     const onScene = (e) => {
       if (e.detail?.id === REEL[at]?.id) setSceneDone(!!e.detail?.done)
     }
     sc.addEventListener('card-state', onCard)
+    sc.addEventListener('date-state', onDate)
     sc.addEventListener('scene-state', onScene)
     return () => {
       sc.removeEventListener('card-state', onCard)
+      sc.removeEventListener('date-state', onDate)
       sc.removeEventListener('scene-state', onScene)
     }
   }, [at])
@@ -253,12 +257,11 @@ export default function App() {
     }
   }, [open, onCover, at, sceneDone])
 
-  // Hold scroll at the foot of #date (after the 155svh build) until the guest scratches open the wedding date
+  // Wiggle unscratched foil tiles when guest tries to scroll past #date Step 2 before revealing the date
   useEffect(() => {
     const sc = scroller.current
     const dateEl = document.getElementById('date')
     if (!sc || !dateEl || !open || dateDone) return
-    const maxY = () => Math.max(0, dateEl.offsetTop - sc.offsetTop + dateEl.offsetHeight - sc.clientHeight)
     let lastShake = 0
     const shakeScratch = () => {
       const now = performance.now()
@@ -288,74 +291,19 @@ export default function App() {
         )
       }
     }
-    const clampScroll = () => {
-      const lim = maxY()
-      if (sc.scrollTop > lim) {
-        sc.scrollTop = lim
-        shakeScratch()
-      }
-    }
-    // Intercept downward wheel/trackpad before browser smooth-scroll can overshoot maxY and bounce the whole stage
-    const onWheel = (e) => {
-      if (e.deltaY <= 0) return
-      const lim = maxY()
-      const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? sc.clientHeight : 1)
-      if (sc.scrollTop >= lim - 2) {
-        e.preventDefault()
-        if (sc.scrollTop !== lim) sc.scrollTop = lim
-        shakeScratch()
-      } else if (sc.scrollTop + d >= lim - 2 && sc.scrollTop >= lim - 220) {
-        e.preventDefault()
-        sc.scrollTop = lim
-      }
-    }
-    let y0 = null
-    let lastY = null
-    let swiped = false
-    const onTouchStart = (e) => { y0 = lastY = e.touches[0]?.clientY ?? null; swiped = false }
-    const onTouchMove = (e) => {
-      if (lastY == null || y0 == null) return
-      const curY = e.touches[0]?.clientY ?? lastY
-      const step = lastY - curY
-      lastY = curY
-      const lim = maxY()
-      if (step > 0 && sc.scrollTop >= lim - 3) {
-        e.preventDefault()
-        if (sc.scrollTop !== lim) sc.scrollTop = lim
-        if (y0 - curY > 12 && !swiped) { swiped = true; shakeScratch() }
-      } else if (step > 0 && sc.scrollTop + step >= lim) {
-        e.preventDefault()
-        sc.scrollTop = lim
-      }
-    }
-    const onKey = (e) => {
-      if (e.target.closest?.('button,a,input')) return
-      const lim = maxY()
-      if (sc.scrollTop >= lim - 2 && ['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) {
-        e.preventDefault()
-        if (sc.scrollTop !== lim) sc.scrollTop = lim
-        shakeScratch()
-      }
-    }
     const onScratched = (e) => {
-      if (e.target.closest?.('#date')) setDateDone(true)
+      if (!e.target.closest?.('#date')) return
+      dateEl.dataset.dateDone = '1'
+      setDateDone(true)
     }
-    sc.addEventListener('scroll', clampScroll, { passive: true })
-    sc.addEventListener('wheel', onWheel, { passive: false })
-    sc.addEventListener('touchstart', onTouchStart, { passive: true })
-    sc.addEventListener('touchmove', onTouchMove, { passive: false })
+    dateEl.addEventListener('date-shake', shakeScratch)
     sc.addEventListener('scratched', onScratched)
-    window.addEventListener('keydown', onKey)
     return () => {
       const els = dateEl.querySelectorAll('.dt-tile, .dt-hint')
       gsap.killTweensOf(els)
       gsap.set(els, { clearProps: 'transform' })
-      sc.removeEventListener('scroll', clampScroll)
-      sc.removeEventListener('wheel', onWheel)
-      sc.removeEventListener('touchstart', onTouchStart)
-      sc.removeEventListener('touchmove', onTouchMove)
+      dateEl.removeEventListener('date-shake', shakeScratch)
       sc.removeEventListener('scratched', onScratched)
-      window.removeEventListener('keydown', onKey)
     }
   }, [open, dateDone])
 
@@ -457,7 +405,7 @@ export default function App() {
         const cur = REEL[at]
         const timedScene = cur && !cur.scroll && !cur.pin && at < REEL.length - 1
         const sceneLocked = !onCover && timedScene && !sceneDone
-        const locked = (onCover && !hasLang) || at === REEL.length - 1 || (cur?.scroll && !cardDone) || (cur?.pin && !dateDone) || sceneLocked
+        const locked = (onCover && !hasLang) || at === REEL.length - 1 || (cur?.scroll && !cardDone) || (cur?.pin && dateStep2 && !dateDone) || sceneLocked
         const pop = (onCover && hasLang) || (cur?.scroll && cardDone) || (cur?.pin && dateDone) || (!onCover && timedScene && sceneDone)
         return (
           <div className={`scroll-mark${locked ? ' off' : ''}${pop ? ' pop' : ''}${onCover ? ' on-cover' : ''}`} lang={lang} aria-hidden="true">
