@@ -70,5 +70,5 @@ export default {
     apps: ['Google', 'Apple', 'Outlook'],
     place: 'Telco Club, K42, Cross Road Number 14, Telco Colony, Jamshedpur, Jharkhand 831004',
   },
-  ui: { scratch: 'Scratch to see the date', play: 'Play', pause: 'Pause', sound: 'Music', replay: 'Watch again', light: 'Tap to light the lamp' },
+  ui: { scratch: 'Scratch to See the Date', play: 'Play', pause: 'Pause', sound: 'Music', replay: 'Watch again', light: 'Tap to Light the Lamp of a New Beginning' },
 }
