@@ -102,12 +102,20 @@ export default function Gate({ c, lang, langs, names, setLang }) {
     const open = () => {
       if (!ready || opening) return
       setReady(false)
-      // the reel steps on to the next page behind the closed doors, then they swing open on it
+      // the reel steps onto #hero behind the closed doors, then its parallax rises right as the doors part
       const next = el.nextElementSibling
-      if (next) sc.scrollTo({ top: next.offsetTop, behavior: 'instant' })
+      if (next) {
+        next.dataset.holdEnter = '1'
+        sc.scrollTo({ top: next.offsetTop, behavior: 'instant' })
+      }
       opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); t.progress(0); gsap.set(document.querySelectorAll('.scroll-mark'), { clearProps: 'color,--mark-cover' }); opening = null } })
         .to(doors.querySelector('.g-door-l'), { rotationY: -104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
         .to(doors.querySelector('.g-door-r'), { rotationY: 104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
+        .add(() => {
+          if (!next) return
+          delete next.dataset.holdEnter
+          next.dispatchEvent(new CustomEvent('door-reveal'))
+        }, 0.36)
         .fromTo(doors.querySelector('.g-light'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.2)
         .to(doors, { autoAlpha: 0, duration: 0.4 }, 1.5)
     }

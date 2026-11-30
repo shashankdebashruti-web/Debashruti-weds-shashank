@@ -273,8 +273,16 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .i-pause { clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
 .i-sound { clip-path: polygon(0 30%, 28% 30%, 62% 0, 62% 100%, 28% 70%, 0 70%); }
 .i-mute { clip-path: polygon(0 30%, 28% 30%, 62% 0, 62% 100%, 28% 70%, 0 70%); opacity: .4; }
-/* first page: full-viewport sky, foreground stone promenade under the railing, and phone/laptop layout toggle */
+/* first page: full-viewport sky, multi-plane exit parallax (--hp -> --py), foreground stone promenade under the railing, and phone/laptop layout toggle */
 #hero [data-l='intro-sky'] { inset: 0 !important; width: 100% !important; height: 100% !important; margin: 0 !important; }
+#hero .layer { translate: 0 calc(var(--hp, 0) * var(--py, 0px)); }
+#hero.is-live .layer { will-change: transform, opacity; }
+#hero :is([data-l^='sun-'], [data-l^='cloud-']) { --py: 120px; }
+#hero [data-l^='mountains-'] { --py: 86px; }
+#hero :is([data-l^='victoria-'], [data-l^='steel-']) { --py: 58px; }
+#hero :is([data-l^='howrah-'], [data-l^='school-'], [data-l^='diamond-']) { --py: 42px; }
+#hero [data-l^='trees-'] { --py: 28px; }
+#hero :is([data-l^='river-'], [data-l^='boat-']) { --py: 16px; }
 #hero [data-l^='road-']::before { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: calc(200 * var(--u)); background: linear-gradient(#9b6e4a 0, #cfa073 calc(10 * var(--u)), #efd3ab calc(28 * var(--u)), #e6c292 calc(65 * var(--u)), #cfa472 100%); }
 @container (min-aspect-ratio: 1/1) { #hero [data-l$='-t'] { display: none; } }
 @container (max-aspect-ratio: 1/1) { #hero [data-l$='-w'] { display: none; } }

@@ -82,6 +82,25 @@ export default function App() {
     return () => io.disconnect()
   }, [open])
 
+  // multi-plane scroll depth parallax on #hero when scrolling from Hero down toward Family (1 rAF write, GPU translate only)
+  useEffect(() => {
+    const sc = scroller.current
+    const heroEl = document.getElementById('hero')
+    if (!sc || !heroEl || !open) return
+    let raf = 0
+    const sync = () => {
+      raf = 0
+      const top = heroEl.offsetTop - sc.offsetTop
+      const h = heroEl.clientHeight || 1
+      const p = Math.min(1, Math.max(0, (sc.scrollTop - top) / h))
+      heroEl.style.setProperty('--hp', p.toFixed(4))
+    }
+    const queue = () => { if (!raf) raf = requestAnimationFrame(sync) }
+    sync()
+    sc.addEventListener('scroll', queue, { passive: true })
+    return () => { cancelAnimationFrame(raf); sc.removeEventListener('scroll', queue) }
+  }, [open])
+
   // #ceremonies and #before are taller than one screen: relax mandatory snap to proximity while inside them
   // so guests can scroll freely through every event and date without snapping ahead to Haldi
   useEffect(() => {

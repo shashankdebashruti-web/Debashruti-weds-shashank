@@ -1,4 +1,4 @@
-import { slide, rise, lines, idle } from './motion.js'
+import { slide, rise, parallaxRise, lines, idle } from './motion.js'
 import { playInvitation, idleInvitation } from './invitation.js'
 import { playDate, idleDate } from './date.js'
 import { playClosing, idleClosing } from './closing.js'
@@ -92,16 +92,18 @@ export const SCENES = [
       ...flowers('flowers-yellow', 17),
     ],
     play(tl, q, root) {
-      rise(tl, q, ['mountains-t', 'mountains-w'], 0, 0.65)
-      rise(tl, q, ['victoria-t', 'victoria-w', 'steel-t', 'steel-w'], 0.06, 0.6)
-      rise(tl, q, ['howrah-t', 'howrah-w', 'school-t', 'school-w', 'diamond-t', 'diamond-w'], 0.1, 0.6)
-      rise(tl, q, ['trees-t', 'trees-w'], 0.1, 0.55)
-      for (const id of ['river-t', 'river-w', 'boat-a-t', 'boat-b-t', 'boat-a-w', 'boat-b-w']) slide(tl, q, id, 'down', 0.14, 0.55)
-      for (const id of ['road-t', 'road-w', 'lamp-1-t', 'lamp-2-t', 'lamp-1-w', 'lamp-2-w', 'lamp-3-w', 'tram-t', 'tram-w', 'taxi-t', 'wheel-r-t', 'wheel-f-t', 'taxi-w', 'wheel-r-w', 'wheel-f-w']) slide(tl, q, id, 'down', 0.2, 0.55)
-      for (const id of ['railing-t', 'railing-w']) slide(tl, q, id, 'down', 0.24, 0.5)
-      slide(tl, q, 'hero-groom', 'left', 0.35, 0.65)
-      slide(tl, q, 'hero-bride', 'right', 0.35, 0.65)
-      lines(tl, root, 0.5, { step: 0.16 })
+      // multi-plane bottom-to-top parallax reveal (~1.1s total) across far sky, mountains, landmarks, promenade & couple
+      parallaxRise(tl, q, ['sun-t', 'sun-w', 'cloud-a-t', 'cloud-a-w', 'cloud-b-t', 'cloud-b-w'], 0, { y: 45, dur: 0.72, fade: 0.34, stagger: 0.03 })
+      parallaxRise(tl, q, ['mountains-t', 'mountains-w'], 0.04, { y: 65, dur: 0.72, fade: 0.3 })
+      parallaxRise(tl, q, ['victoria-t', 'victoria-w', 'steel-t', 'steel-w'], 0.12, { y: 85, dur: 0.72, fade: 0.3, stagger: 0.05 })
+      parallaxRise(tl, q, ['howrah-t', 'howrah-w', 'school-t', 'school-w', 'diamond-t', 'diamond-w'], 0.2, { y: 95, dur: 0.68, fade: 0.28, stagger: 0.035 })
+      parallaxRise(tl, q, ['trees-t', 'trees-w'], 0.26, { y: 85, dur: 0.62, fade: 0.26 })
+      parallaxRise(tl, q, ['river-t', 'river-w', 'boat-a-t', 'boat-b-t', 'boat-a-w', 'boat-b-w'], 0.32, { y: 95, dur: 0.58, fade: 0.25, stagger: 0.02 })
+      parallaxRise(tl, q, ['road-t', 'road-w', 'lamp-1-t', 'lamp-2-t', 'lamp-1-w', 'lamp-2-w', 'lamp-3-w', 'taxi-t', 'wheel-r-t', 'wheel-f-t', 'taxi-w', 'wheel-r-w', 'wheel-f-w', 'tram-t', 'tram-w'], 0.38, { y: 110, dur: 0.56, fade: 0.24, stagger: 0.012 })
+      parallaxRise(tl, q, ['railing-t', 'railing-w'], 0.44, { y: 115, dur: 0.54, fade: 0.22 })
+      parallaxRise(tl, q, ['hero-groom', 'hero-bride'], 0.48, { y: 35, dur: 0.62, fade: 0.28, stagger: 0.06 })
+      parallaxRise(tl, q, ['fg-l', 'fg-r'], 0.52, { y: 100, dur: 0.52, fade: 0.25, stagger: 0.04 })
+      lines(tl, root, 0.56, { dur: 0.42, step: 0.14 })
     },
     idle: (q) => [
       idle.glow(q, 'sun-t', 3.6), idle.glow(q, 'sun-w', 3.6),

@@ -68,7 +68,10 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
     // the invitation card (#family) turns one step per tap (components/drive.js driveTap)
     let off = () => {}
     if (scene.scroll && !still()) { const d = driveTap(tl.current, root.current); driver.current = d; off = () => { d.off(); driver.current = null } }
-    return () => { off(); ctx.revert() }
+    const onDoorReveal = () => { if (live.current && !follows) tl.current?.restart() }
+    const el = root.current
+    el?.addEventListener('door-reveal', onDoorReveal)
+    return () => { el?.removeEventListener('door-reveal', onDoorReveal); off(); ctx.revert() }
   }, [scene, lang, size]) // a new language swaps the words, so the text tweens are rebuilt
 
   useImperativeHandle(ref, () => ({
@@ -81,6 +84,7 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
       driver.current?.sync?.()
       idles.current.forEach((i) => i.play())
       if (follows) return
+      if (root.current.dataset.holdEnter === '1') { tl.current.pause(0); return }
       if (restart) tl.current.restart()
       else if (tl.current.progress() < 1) tl.current.play()
     },
@@ -91,7 +95,7 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
       if (!follows) tl.current.pause()
     },
     reset() { if (!still()) { gsap.killTweensOf(tl.current); tl.current.pause(0) } },
-    finish() { if (!follows) tl.current.progress(1) },
+    finish() { if (root.current) delete root.current.dataset.holdEnter; if (!follows) tl.current.progress(1) },
     scroll: !!scene.scroll,
     // autoplay through the card; returns a function that stops it
     run: (done) => (driver.current ? driver.current.run(done) : (done(), () => {})),

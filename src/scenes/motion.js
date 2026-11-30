@@ -18,7 +18,15 @@ export function slide(tl, q, ids, from, at, dur = 0.55, ease = 'power3.out') {
 // come up from behind the hills; nothing on the page ever changes size
 export function rise(tl, q, ids, at, dur = 0.65) {
   const els = list(q, ids)
-  if (els.length) tl.fromTo(els, { yPercent: 100 }, { yPercent: 0, duration: dur, ease: 'power3.out', stagger: 0.12 }, at)
+  if (els.length) tl.fromTo(els, { yPercent: 100 }, { yPercent: 0, duration: dur, ease: 'power3.out', stagger: 0.12, force3D: true }, at)
+}
+
+// GPU-composited bottom-to-top parallax layer rise (transform + opacity only, smooth on iOS & mobile)
+export function parallaxRise(tl, q, ids, at, { y = 90, dur = 0.68, stagger = 0.04, fade = 0.3, ease = 'power3.out' } = {}) {
+  const els = list(q, ids)
+  if (!els.length) return
+  tl.fromTo(els, { yPercent: y }, { yPercent: 0, duration: dur, stagger, ease, force3D: true }, at)
+  tl.fromTo(els, { autoAlpha: 0 }, { autoAlpha: 1, duration: fade, stagger, ease: 'power1.out' }, at)
 }
 
 // text lines, one after the other, briskly so fast scrolling never catches an empty page
