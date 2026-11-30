@@ -1113,23 +1113,51 @@ button {
   overflow: hidden;
   container-type: size;
   pointer-events: none;
-  /* wide screens: the sides beyond the picture are the same scene, softly blurred */
-  background: linear-gradient(90deg, #2a1206c7, #2a120659 32%, #2a120659 68%, #2a1206c7), #3a1d0c var(--door-blur) center / cover no-repeat;
+  background: #3a1d0c;
 }
 
-/* the whole door is always in view: the picture is as tall as the screen (a phone trims a little of the pillars
-   at the sides, a wide screen shows the blurred scene beside it) */
+/* The picture fills the screen like a cover photo (centred, trimmed at one pair of edges); both drawings keep the
+   whole door well inside that, so it is always seen complete. A phone or a portrait tablet gets the tall drawing,
+   anything wider than square the wide one. --ar is the drawing's width / height; --dl, --dm, --dt, --dw, --dh place
+   the doorway in it (left edge, middle seam, top, one leaf's width, height, as % of the picture). */
 .g-door-stage {
+  --w: max(100cqw, calc(100cqh * var(--ar)));
+  --h: calc(var(--w) / var(--ar));
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  width: calc(100cqh * 9 / 16);
-  height: 100cqh;
-  margin: 0 auto;
-  perspective: calc(100cqh * 0.95);
-  box-shadow: 0 0 60px 20px #2a120680;
+  left: calc((100cqw - var(--w)) / 2);
+  top: calc((100cqh - var(--h)) / 2);
+  width: var(--w);
+  height: var(--h);
+  perspective: calc(var(--h) * 0.95);
+}
+
+.g-door-stage.is-wide {
+  --ar: 1.7768;
+  --dl: 37.261%;
+  --dm: 49.94%;
+  --dt: 21.573%;
+  --dw: 12.679%;
+  --dh: 62.274%;
+  display: none;
+}
+
+.g-door-stage.is-tall {
+  --ar: 0.46154;
+  --dl: 18.192%;
+  --dm: 50%;
+  --dt: 23.131%;
+  --dw: 31.808%;
+  --dh: 55.742%;
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .g-door-stage.is-wide {
+    display: block;
+  }
+
+  .g-door-stage.is-tall {
+    display: none;
+  }
 }
 
 .g-door-frame {
@@ -1144,13 +1172,13 @@ button {
 
 .g-light {
   position: absolute;
-  left: 21.8%;
-  top: 19.8%;
-  width: 57.8%;
-  height: 60.1%;
+  left: var(--dl);
+  top: var(--dt);
+  width: calc(var(--dw) * 2);
+  height: var(--dh);
   z-index: 1;
   visibility: hidden;
-  border-radius: 50% 50% 0 0 / 27% 27% 0 0;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
   background: radial-gradient(60% 55% at 50% 55%, #fff4cfe6, #ffe3a000 75%);
 }
 
@@ -1158,21 +1186,21 @@ button {
 .g-door {
   position: absolute;
   z-index: 2;
-  top: 19.812%;
-  width: 28.889%;
-  height: 60.062%;
+  top: var(--dt);
+  width: var(--dw);
+  height: var(--dh);
   backface-visibility: hidden;
   pointer-events: none;
   user-select: none;
 }
 
 .g-door-l {
-  left: 21.778%;
+  left: var(--dl);
   transform-origin: left center;
 }
 
 .g-door-r {
-  left: 50.667%;
+  left: var(--dm);
   transform-origin: right center;
 }
 

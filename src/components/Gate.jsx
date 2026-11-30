@@ -6,10 +6,15 @@ import ring from '../opening/ring.webp'
 import sindoor from '../opening/sindoor.webp'
 import paper from '../opening/paper.webp'
 import alpona from '../opening/alpona-gold.webp'
-import doorFrame from '../opening/door-frame.webp'
-import doorLeafL from '../opening/door-leaf-l.webp'
-import doorLeafR from '../opening/door-leaf-r.webp'
-import doorBlur from '../opening/door-blur.webp'
+import wideFrame from '../opening/door-wide-frame.webp'
+import wideLeafL from '../opening/door-wide-leaf-l.webp'
+import wideLeafR from '../opening/door-wide-leaf-r.webp'
+import tallFrame from '../opening/door-tall-frame.webp'
+import tallLeafL from '../opening/door-tall-leaf-l.webp'
+import tallLeafR from '../opening/door-tall-leaf-r.webp'
+
+// the golden temple door, drawn twice: wide for a computer screen, tall for a phone (scripts/cut-door.py)
+const DOORS = [['wide', wideFrame, wideLeafL, wideLeafR], ['tall', tallFrame, tallLeafL, tallLeafR]]
 import { drive } from './drive.js'
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -140,18 +145,19 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
         next.dataset.holdEnter = '1'
         sc.scrollTo({ top: next.offsetTop, behavior: 'instant' })
       }
-      const stage = doors.querySelector('.g-door-stage')
+      // the drawing on screen (wide or tall); the other one is not displayed
+      const stage = [...doors.querySelectorAll('.g-door-stage')].find((s) => s.offsetWidth) || doors.querySelector('.g-door-stage')
       opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); gsap.set(stage, { scale: 1 }); t.progress(0); setStage(''); opening = null } })
         // the guest steps in a little as the doors part
         .fromTo(stage, { scale: 1 }, { scale: 1.12, duration: 1.75, ease: 'power1.in', force3D: true }, 0.15)
-        .to(doors.querySelector('.g-door-l'), { rotationY: -104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
-        .to(doors.querySelector('.g-door-r'), { rotationY: 104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
+        .to(stage.querySelector('.g-door-l'), { rotationY: -104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
+        .to(stage.querySelector('.g-door-r'), { rotationY: 104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
         .add(() => {
           if (!next) return
           delete next.dataset.holdEnter
           next.dispatchEvent(new CustomEvent('door-reveal'))
         }, 0.36)
-        .fromTo(doors.querySelector('.g-light'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.2)
+        .fromTo(stage.querySelector('.g-light'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.2)
         .to(doors, { autoAlpha: 0, duration: 0.4 }, 1.5)
     }
     const closeBack = () => {
@@ -212,13 +218,15 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
         <div className="g-doorway" ref={way} role="button" tabIndex={0} aria-label={c.gate.tap}>
           {/* a carved golden temple door under marigold garlands (scripts/cut-door.py): the whole picture is the
               frame, its two leaves swing open on their hinges and the next page shows through the doorway */}
-          <div className="g-doors" style={{ '--door-blur': `url(${doorBlur})` }}>
-            <div className="g-door-stage">
-              <img className="g-door-frame" src={doorFrame} alt="" draggable="false" />
-              <div className="g-light" />
-              <img className="g-door g-door-l" src={doorLeafL} alt="" draggable="false" />
-              <img className="g-door g-door-r" src={doorLeafR} alt="" draggable="false" />
-            </div>
+          <div className="g-doors">
+            {DOORS.map(([kind, frame, leafL, leafR]) => (
+              <div className={`g-door-stage is-${kind}`} key={kind}>
+                <img className="g-door-frame" src={frame} alt="" draggable="false" />
+                <div className="g-light" />
+                <img className="g-door g-door-l" src={leafL} alt="" draggable="false" />
+                <img className="g-door g-door-r" src={leafR} alt="" draggable="false" />
+              </div>
+            ))}
           </div>
           <p className="g-door-tap" lang={lang}><span>{c.gate.tap}</span><b aria-hidden="true">&rarr;</b></p>
         </div>,
