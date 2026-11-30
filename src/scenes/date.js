@@ -1,32 +1,63 @@
 import { gsap } from 'gsap'
 
-// Two Families & Save the Date (components/Words.jsx DatePage):
-// marigold toran descends from above, crimson drapes frame the sides, Bride & Groom families glide in
-// around the glowing Mangal Ghot, the thalis anchor the corners, and the gold-foil scratch reveal opens.
+// Save the Date (components/Words.jsx DatePage): a wedding-house courtyard that the guest's own scroll builds.
+// The page is pinned for a few screens (scene `pin`, components/Scene.jsx) and this timeline is scrubbed by the
+// scroll, so every step plays back when the guest scrolls up. Positions are fractions of that scroll (0 to 1):
+// the toran drops, the lights come on and the title is written; the bride's family walks in from the left and the
+// groom's from the right in a few happy hops; an alpona opens out and spins under each family's feet; their names
+// come up; the mangal ghot rises between them; the thalis settle; the gold-foil date comes last. The alponas keep
+// turning with the scroll to the end of the page.
 export function playDate(tl, root) {
   const $ = (s) => root.querySelector(s)
   const $$ = (s) => [...root.querySelectorAll(s)]
-  tl.fromTo($('.dt-aura'), { autoAlpha: 0, scale: 0.72 }, { autoAlpha: 0.16, scale: 1, duration: 0.9, ease: 'power2.out' }, 0)
-    .fromTo($$('.dt-toran-strip, .dt-toran'), { autoAlpha: 0, yPercent: -25 }, { autoAlpha: 1, yPercent: 0, duration: 0.75, ease: 'power3.out' }, 0)
-    .fromTo($('.dt-fairy'), { autoAlpha: 0 }, { autoAlpha: 0.95, duration: 0.85, ease: 'power1.out' }, 0.1)
-    .fromTo($('.dt-drape-l'), { autoAlpha: 0, xPercent: -35 }, { autoAlpha: 1, xPercent: 0, duration: 0.75, ease: 'power2.out' }, 0.05)
-    .fromTo($('.dt-drape-r'), { autoAlpha: 0, xPercent: 35 }, { autoAlpha: 1, xPercent: 0, duration: 0.75, ease: 'power2.out' }, 0.05)
-    .fromTo($$('.dt-head > *'), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power2.out', stagger: 0.08 }, 0.15)
-    .fromTo($('.dt-side-b'), { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: 'power2.out' }, 0.25)
-    .fromTo($('.dt-side-g'), { autoAlpha: 0, x: 24 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: 'power2.out' }, 0.25)
-    .fromTo($('.dt-kalash-wrap'), { autoAlpha: 0, scale: 0.75, y: 12 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.7, ease: 'back.out(1.6)' }, 0.32)
-    .fromTo($$('.dt-thali'), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.65, ease: 'power2.out', stagger: 0.08 }, 0.38)
-    .fromTo($$('.dt-save-kicker, .dt-hint, .dt-col'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'back.out(1.5)', stagger: 0.07 }, 0.48)
+
+  tl.set({}, {}, 1) // the timeline is exactly one scroll long
+    .fromTo($$('.dt-toran-strip, .dt-toran'), { yPercent: -30, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.1, ease: 'power2.out' }, 0)
+    .fromTo($('.dt-drape-l'), { xPercent: -40 }, { xPercent: 0, duration: 0.1, ease: 'power2.out' }, 0)
+    .fromTo($('.dt-drape-r'), { xPercent: 40 }, { xPercent: 0, duration: 0.1, ease: 'power2.out' }, 0)
+    .fromTo($('.dt-fairy'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, ease: 'none' }, 0.06)
+    .fromTo($('.dt-title'), { autoAlpha: 0, y: 18, clipPath: 'inset(0 100% 0 0)' }, { autoAlpha: 1, y: 0, clipPath: 'inset(0 0% 0 0)', duration: 0.12, ease: 'power1.inOut' }, 0.02)
+    .fromTo($('.dt-sub'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.07, ease: 'power1.out' }, 0.12)
+    // the gold alpona on the wall behind each family fades up and turns with the whole scroll
+    .fromTo($$('.dt-fam-wall'), { autoAlpha: 0, rotation: -40 }, { autoAlpha: 1, rotation: 0, duration: 0.2, ease: 'none' }, 0.04)
+    .to($('.dt-side-b .dt-fam-wall'), { rotation: 70, duration: 0.76, ease: 'none' }, 0.24)
+    .to($('.dt-side-g .dt-fam-wall'), { rotation: -70, duration: 0.76, ease: 'none' }, 0.24)
+
+  walkIn(tl, root, 'b', -1, 0.05, 0.3)
+  walkIn(tl, root, 'g', 1, 0.11, 0.36)
+
+  tl.fromTo($('.dt-kalash-wrap'), { autoAlpha: 0, scale: 0, y: 30 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.1, ease: 'back.out(2)' }, 0.36)
+    .fromTo($$('.dt-thali'), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.1, ease: 'power2.out', stagger: 0.02 }, 0.4)
+    .fromTo($$('.dt-save-kicker, .dt-hint, .dt-col'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: 'power2.out', stagger: 0.025 }, 0.5)
 }
 
-// while the page stays on screen: only compositor-safe GPU transforms run
+// one family walks in from its side with a few hops, stops on an alpona that opens out under its feet, and its
+// names come up; the alpona then keeps turning with the scroll
+function walkIn(tl, root, s, dir, a, b) {
+  const side = root.querySelector(`.dt-side-${s}`)
+  const photo = side.querySelector('.dt-fam-photo')
+  const ring = side.querySelector('.dt-fam-ground img')
+  const info = side.querySelector('.dt-fam-info')
+  const hop = { v: 0 }
+  const steps = 4
+  tl.fromTo(photo, { x: () => dir * window.innerWidth * 0.64 }, { x: 0, duration: b - a, ease: 'power1.out' }, a)
+    .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, duration: (b - a) * 0.12, ease: 'none' }, a)
+    .fromTo(hop, { v: 0 }, {
+      v: 1, duration: b - a, ease: 'none',
+      onUpdate: () => {
+        const v = hop.v
+        const k = Math.sin(v * Math.PI * steps) * (1 - v)
+        gsap.set(photo, { y: -Math.abs(k) * 18, rotation: k * 4, transformOrigin: '50% 100%' })
+      },
+    }, a)
+    .fromTo(ring, { scale: 0.35, autoAlpha: 0, rotation: -150 }, { scale: 1, autoAlpha: 1, rotation: 0, duration: 0.14, ease: 'none' }, b - 0.06)
+    .to(ring, { rotation: 70 * -dir, duration: 1 - (b + 0.08), ease: 'none' }, b + 0.08)
+    .fromTo(info, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: 'power1.out' }, b - 0.02)
+}
+
+// while the page stays on screen: only the ghot's halo breathes; everything else follows the scroll
 export function idleDate(q) {
   const room = q('dt-decor')
-  if (!room) return []
-  const aura = room.querySelector('.dt-aura')
-  const halo = room.querySelector('.dt-kalash-halo')
-  const out = []
-  if (aura) out.push(gsap.to(aura, { rotation: 360, duration: 48, ease: 'none', repeat: -1 }))
-  if (halo) out.push(gsap.fromTo(halo, { scale: 0.92, opacity: 0.65 }, { scale: 1.08, opacity: 1, duration: 2.8, yoyo: true, repeat: -1, ease: 'sine.inOut' }))
-  return out
+  const halo = room?.parentElement?.querySelector('.dt-kalash-halo')
+  return halo ? [gsap.fromTo(halo, { scale: 0.92, opacity: 0.65 }, { scale: 1.08, opacity: 1, duration: 2.8, yoyo: true, repeat: -1, ease: 'sine.inOut' })] : []
 }

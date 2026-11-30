@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Layer from './Layer.jsx'
 import { artUrl } from '../art/index.js'
 import { makeQ } from '../scenes/motion.js'
@@ -14,6 +15,8 @@ const blinks = (root) => [...root.querySelectorAll('.blink')].map((el, i) => {
   return t
 })
 
+gsap.registerPlugin(ScrollTrigger)
+
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Holds one scene's timeline and idle loops. App decides which scene is on screen.
@@ -26,6 +29,8 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
   const live = useRef(false)
   const [size, setSize] = useState(0)
   const driver = useRef(null)
+  // `pin`: the page stays on screen for a few screens of scroll and its timeline follows the scroll both ways
+  const follows = scene.scroll || scene.pin
 
   // the card is laid out for the screen: build it again when the screen really changes size
   // (not for the few pixels a phone's address bar takes)
@@ -52,8 +57,11 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
       const t = gsap.timeline({ paused: true })
       scene.play(t, makeQ(root.current), root.current)
       t.progress(still() ? 1 : progress)
-      if (live.current && progress < 1 && !scene.scroll) t.play()
+      if (live.current && progress < 1 && !follows) t.play()
       tl.current = t
+      if (scene.pin && !mini && !still()) {
+        ScrollTrigger.create({ trigger: root.current, scroller: root.current.closest('.reel') || undefined, start: 'top top', end: 'bottom bottom', scrub: 0.5, animation: t })
+      }
       idles.current = still() ? [] : [...scene.idle(makeQ(root.current)).filter(Boolean), ...blinks(root.current)]
       if (!live.current) idles.current.forEach((i) => i.pause())
     }, root)
@@ -71,7 +79,7 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
       live.current = true
       root.current.classList.add('is-live')
       idles.current.forEach((i) => i.play())
-      if (scene.scroll) return
+      if (follows) return
       if (restart) tl.current.restart()
       else if (tl.current.progress() < 1) tl.current.play()
     },
@@ -79,10 +87,10 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
       live.current = false
       root.current.classList.remove('is-live')
       idles.current.forEach((i) => i.pause())
-      if (!scene.scroll) tl.current.pause()
+      if (!follows) tl.current.pause()
     },
     reset() { if (!still()) { gsap.killTweensOf(tl.current); tl.current.pause(0) } },
-    finish() { if (!scene.scroll) tl.current.progress(1) },
+    finish() { if (!follows) tl.current.progress(1) },
     scroll: !!scene.scroll,
     // autoplay through the card; returns a function that stops it
     run: (done) => (driver.current ? driver.current.run(done) : (done(), () => {})),
@@ -91,7 +99,7 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
   }), [scene])
 
   return (
-    <section ref={root} id={scene.id} className={`scene${mini ? ' mini' : ''}${scene.scroll ? ' swipe' : ''} tone-${scene.tone}${scene.card === 'right' ? ' card-right' : ''}`} style={{ background: scene.sky }}>
+    <section ref={root} id={scene.id} className={`scene${mini ? ' mini' : ''}${scene.scroll ? ' swipe' : ''}${scene.pin && !mini ? ' pin' : ''} tone-${scene.tone}${scene.card === 'right' ? ' card-right' : ''}`} style={{ background: scene.sky }}>
       <div className="stage">
         <div className="world">
           {scene.stars && <div className="stars" />}

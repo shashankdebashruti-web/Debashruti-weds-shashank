@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { shower } from './petals.js'
 import { EVENTS, WEDDING_AT } from '../content/events.js'
 import { SHLOKAS } from '../content/shlokas.js'
@@ -382,22 +381,6 @@ export function DatePage({ c, lang }) {
       el.removeEventListener('pointerup', up)
       el.removeEventListener('pointercancel', up)
     }
-  }, [])
-
-  // the alponas turn with the scroll: the floor rings open out and spin as the page comes up, the gold ones on the
-  // wall turn behind the families, and scrolling back turns them all back
-  useEffect(() => {
-    const root = page.current
-    const trigger = root.closest('.scene') || root
-    gsap.registerPlugin(ScrollTrigger)
-    const ctx = gsap.context(() => {
-      const st = { trigger, scroller: root.closest('.reel') || undefined, start: 'top bottom', end: 'bottom top', scrub: 0.6 }
-      gsap.timeline({ scrollTrigger: st, defaults: { ease: 'none' } })
-        .fromTo('.dt-fam-ground img', { rotation: -150, scale: 0.45, autoAlpha: 0 }, { rotation: 0, scale: 1, autoAlpha: 1, duration: 1 })
-        .to('.dt-fam-ground img', { rotation: 150, duration: 1 })
-      gsap.fromTo('.dt-fam-wall', { rotation: -90, autoAlpha: 0 }, { rotation: 90, autoAlpha: 1, ease: 'none', scrollTrigger: { ...st, end: 'top top' } })
-    }, root)
-    return () => ctx.revert()
   }, [])
 
   // a tile drops its foil in petals; when all three are open, January opens beside or under them

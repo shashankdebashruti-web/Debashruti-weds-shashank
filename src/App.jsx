@@ -72,8 +72,10 @@ export default function App() {
     if (!open) return
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       const i = scenes.current.findIndex((s) => s.el === e.target)
-      if (e.isIntersecting) { scenes.current[i].enter(); setAt(i) } else scenes.current[i].exit()
-    }), { root: scroller.current, threshold: 0.55 })
+      // a pinned page is taller than the screen, so it can never be 55% visible: it counts once it fills the screen
+      const need = Math.min(0.55, (scroller.current.clientHeight / e.target.offsetHeight) * 0.8)
+      if (e.isIntersecting && e.intersectionRatio >= need) { scenes.current[i].enter(); setAt(i) } else scenes.current[i].exit()
+    }), { root: scroller.current, threshold: [0.3, 0.55] })
     scenes.current.forEach((s) => io.observe(s.el))
     return () => io.disconnect()
   }, [open])
@@ -83,7 +85,8 @@ export default function App() {
   useEffect(() => {
     const sc = scroller.current
     if (!sc || !open) return
-    const startEl = document.getElementById('ceremonies')
+    // the pinned Save the Date page just before them scrolls freely too, so its build follows the finger
+    const startEl = document.getElementById('date') || document.getElementById('ceremonies')
     const endEl = document.getElementById('before')
     if (!startEl || !endEl) return
     let raf = 0

@@ -132,7 +132,7 @@ export const SCENES = [
   {
     // Two Families & Save the Date on the crimson stage (components/Words.jsx DatePage, scenes/date.js);
     // autoplay waits here until the guest has scratched the date open
-    id: 'date', own: true, sky: 'radial-gradient(70% 56% at 50% 42%, #8e172a 0%, #5b0c19 52%, #2c040b 100%)', tone: 'day', text: { top: 0 }, leave: 'cut', hold: 9,
+    id: 'date', own: true, pin: true, sky: 'radial-gradient(70% 56% at 50% 42%, #8e172a 0%, #5b0c19 52%, #2c040b 100%)', tone: 'day', text: { top: 0 }, leave: 'cut', hold: 9,
     layers: [],
     play: (tl, q, root) => playDate(tl, root),
     idle: (q) => idleDate(q),
