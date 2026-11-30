@@ -1,4 +1,5 @@
 import { gsap } from 'gsap'
+import { shower } from '../components/petals.js'
 
 // Save the Date (components/Words.jsx DatePage): a wedding-house courtyard that the guest's own scroll builds.
 // The page is pinned for a few screens (scene `pin`, components/Scene.jsx) and this timeline is scrubbed by the
@@ -10,6 +11,7 @@ import { gsap } from 'gsap'
 export function playDate(tl, root) {
   const $ = (s) => root.querySelector(s)
   const $$ = (s) => [...root.querySelectorAll(s)]
+  let tied = false
 
   tl.set({}, {}, 1) // the timeline is exactly one scroll long
     .fromTo($$('.dt-toran-strip, .dt-toran'), { yPercent: -30, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.1, ease: 'power2.out' }, 0)
@@ -28,7 +30,21 @@ export function playDate(tl, root) {
 
   tl.fromTo($('.dt-kalash-wrap'), { autoAlpha: 0, scale: 0, y: 30 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.1, ease: 'back.out(2)' }, 0.36)
     .fromTo($$('.dt-thali'), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.1, ease: 'power2.out', stagger: 0.02 }, 0.4)
-    .fromTo($$('.dt-save-kicker, .dt-hint, .dt-col'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: 'power2.out', stagger: 0.025 }, 0.5)
+    // a red-and-gold thread runs from one family's hand to the other's and is knotted in the middle; flowers fly
+    .fromTo($('.dt-thread-draw'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.14, ease: 'none' }, 0.46)
+    .fromTo($('.dt-knot'), { autoAlpha: 0, scale: 0, rotation: -140 }, {
+      autoAlpha: 1, scale: 1, rotation: 0, duration: 0.08, ease: 'back.out(2.2)',
+      onUpdate() {
+        const v = this.progress()
+        if (v > 0.98 && !tied) {
+          tied = true
+          const r = $('.dt-knot').getBoundingClientRect()
+          shower(r.left + r.width / 2, r.top + r.height / 2, 26)
+        }
+        if (v < 0.4) tied = false
+      },
+    }, 0.58)
+    .fromTo($$('.dt-save-kicker, .dt-hint, .dt-col'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: 'power2.out', stagger: 0.025 }, 0.66)
 }
 
 // one family walks in from its side with a few hops, stops on an alpona that opens out under its feet, and its

@@ -289,6 +289,30 @@ export function DatePage({ c, lang }) {
   const row = useRef(null)
   const cal = useRef(null)
   const page = useRef(null)
+  const stage = useRef(null)
+  // the red-and-gold thread that ties one family to the other: hand to hand, sagging a little, knotted in the middle
+  const [line, setLine] = useState(null)
+  useLayoutEffect(() => {
+    const root = stage.current
+    const at = (el) => {
+      let x = el.offsetWidth / 2
+      let y = el.offsetHeight / 2
+      for (let n = el; n && n !== root; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop }
+      return { x, y }
+    }
+    const measure = () => {
+      const [a, b] = [...root.querySelectorAll('[data-hand]')].map(at)
+      if (!a || !b) return
+      const d = b.x - a.x
+      const sag = d * 0.16
+      setLine({ d: `M${a.x} ${a.y} C${a.x + d / 3} ${a.y + sag}, ${b.x - d / 3} ${b.y + sag}, ${b.x} ${b.y}`, mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + sag * 0.75 } })
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+    const ro = new ResizeObserver(measure)
+    ro.observe(root)
+    return () => ro.disconnect()
+  }, [wide])
   // `rubbed`: tiles the guest has rubbed open (the scratching stops on them); `shown`: tiles whose foil has
   // already dropped. Two lists on purpose: when they were one, a tile marked rubbed counted as already shown,
   // so its foil never dropped and the guest was left with a half-scratched tile that would not rub any more
@@ -430,6 +454,7 @@ export function DatePage({ c, lang }) {
         <img className="dt-fam-wall" src={alponaGold} alt="" draggable="false" />
         <span className="dt-fam-ground"><img src={alponaRing} alt="" draggable="false" /></span>
         <img className="dt-fam-photo" src={artUrl(art)} alt={name} draggable="false" />
+        <span className="dt-hand" data-hand="" />
       </div>
       <div className="dt-fam-info">
         <span className="dt-side-tag">{sideLbl}</span>
@@ -492,13 +517,31 @@ export function DatePage({ c, lang }) {
           <h2 className="dt-title">{d.title}</h2>
           <p className="dt-sub">{d.sub}</p>
         </header>
-        <div className="dt-stage">
+        <div className="dt-stage" ref={stage}>
           {familySide('dt-side-b', 'date-bride-family', d.brideRole, d.brideSide, d.brideName, d.brideParents)}
           <div className="dt-kalash-wrap">
             <i className="dt-kalash-halo" />
             <img className="dt-kalash" src={artUrl('date-kalash')} alt="" draggable="false" />
           </div>
           {familySide('dt-side-g', 'date-groom-family', d.groomRole, d.groomSide, d.groomName, d.groomParents)}
+          <svg className="dt-thread" aria-hidden="true">
+            <defs>
+              <mask id="dt-thread-mask" maskUnits="userSpaceOnUse">
+                <path className="dt-thread-draw" d={line?.d || 'M0 0'} pathLength="1" />
+              </mask>
+            </defs>
+            <g mask="url(#dt-thread-mask)">
+              <path className="dt-cord" d={line?.d || 'M0 0'} />
+              <path className="dt-cord-twist" d={line?.d || 'M0 0'} />
+            </g>
+          </svg>
+          <span className="dt-knot" style={line ? { left: line.mid.x, top: line.mid.y } : undefined} aria-hidden="true">
+            <svg viewBox="0 0 40 30">
+              <path d="M20 15 C 4 1, -1 27, 20 15 C 36 1, 41 27, 20 15" fill="#F2C14E" stroke="#B3121B" strokeWidth="1.6" />
+              <path d="M20 15 L 12 28 M20 15 L 27 28" stroke="#F2C14E" strokeWidth="3" strokeLinecap="round" />
+              <circle cx="20" cy="15" r="4.4" fill="#B3121B" />
+            </svg>
+          </span>
         </div>
         <div className="dt-save">
           <div className="dt-main">

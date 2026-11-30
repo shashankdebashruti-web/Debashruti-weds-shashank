@@ -742,7 +742,7 @@
   --k: min(100cqw / 430, 100cqh / 844);
   --gold: #e2bd6e;
   --grow: max(0px, (100cqh - 844 * var(--k)) * .75);
-  --horizon: calc(9.2cqh + 134 * var(--k) + var(--grow) * .64);
+  --horizon: calc(9.2cqh + 152 * var(--k) + var(--grow) * .64);
 }
 
 .dt-decor {
@@ -977,6 +977,8 @@
 
 /* Two Families stage: Bride family | Sacred Kalash | Groom family */
 .dt-stage {
+  position: relative;
+  margin-top: calc(18 * var(--k));
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) calc(56 * var(--k)) minmax(0, 1fr);
@@ -1053,6 +1055,71 @@
   max-width: 100%;
   object-fit: contain;
   filter: drop-shadow(0 8px 16px #180205aa);
+}
+
+.dt-hand {
+  position: absolute;
+  top: 52%;
+  width: 2px;
+  height: 2px;
+}
+
+.dt-side-b .dt-hand { right: 10%; }
+.dt-side-g .dt-hand { left: 10%; }
+
+.dt-thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.dt-thread-draw {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 14;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.dt-cord,
+.dt-cord-twist {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: calc(3.4 * var(--k));
+}
+
+.dt-cord {
+  stroke: #f2c14e;
+  filter: drop-shadow(0 2px 2px #28000473);
+}
+
+.dt-cord-twist {
+  stroke: #d0202a;
+  stroke-dasharray: calc(5 * var(--k)) calc(7 * var(--k));
+}
+
+.dt-knot {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  width: calc(46 * var(--k));
+  height: calc(34 * var(--k));
+  margin: calc(-17 * var(--k)) 0 0 calc(-23 * var(--k));
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.dt-knot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px #28000480);
 }
 
 .dt-fam-info {
@@ -1483,7 +1550,7 @@
   .dt {
     --k: min(100cqw / 1360, 100cqh / 760);
     --grow: 0px;
-    --horizon: calc(12.5cqh + 236 * var(--k));
+    --horizon: calc(12.5cqh + 260 * var(--k));
   }
 
   .dt-aura {
@@ -1553,6 +1620,7 @@
   }
 
   .dt-stage {
+    margin-top: calc(24 * var(--k));
     grid-template-columns: minmax(0, 1fr) calc(120 * var(--k)) minmax(0, 1fr);
     align-items: center;
     gap: calc(14 * var(--k));
