@@ -117,6 +117,7 @@ export default forwardRef(function Scene({ scene, lang, children, mini }, ref) {
       // autoplay through the card; returns a function that stops it
       run: (done) => (driver.current ? driver.current.run(done) : (done(), () => { })),
       progress: () => tl.current.progress(),
+      isDone: () => follows || still() || (tl.current?.progress() ?? 0) >= 0.99,
       done: (cb) => { tl.current.eventCallback('onComplete', cb) },
     }
   }, [scene, follows, mini])

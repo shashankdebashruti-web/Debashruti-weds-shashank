@@ -5,6 +5,31 @@ import { gsap } from 'gsap'
 const PER_SCREEN = 2.4 // seconds per screen height of finger travel
 const clamp = gsap.utils.clamp(0, 1)
 
+// Puts the reel back at `y` once, without a fight. Setting scrollTop on every scroll event while a phone's
+// momentum (or a snap, or a finger still dragging) is pushing onward makes the page jolt back and forth, which reads
+// as a shake. Locking the reel's overflow ends that momentum outright, so the page settles in one move. The lock
+// lasts until the finger is lifted (a drag that began on the page before would otherwise carry on the moment the
+// lock ended, get caught again, and so on), then a moment more.
+let fingers = 0
+if (typeof window !== 'undefined') {
+  window.addEventListener('touchstart', (e) => { fingers = e.touches.length }, { passive: true, capture: true })
+  const up = (e) => { fingers = e.touches.length }
+  window.addEventListener('touchend', up, { passive: true, capture: true })
+  window.addEventListener('touchcancel', up, { passive: true, capture: true })
+}
+export function settleAt(sc, y) {
+  sc.scrollTop = y
+  if (sc.dataset.settling) return
+  sc.dataset.settling = '1'
+  sc.style.overflowY = 'hidden'
+  const release = () => {
+    if (fingers > 0) { setTimeout(release, 60); return }
+    sc.style.overflowY = ''
+    delete sc.dataset.settling
+  }
+  setTimeout(release, 160)
+}
+
 export function drive(t, el) {
   const sc = el.closest('.reel')
   const dur = t.duration()
@@ -391,7 +416,7 @@ export function driveDate(t, el) {
     if (['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key) && held()) { e.preventDefault(); nudge() }
   }
   // anything that still slips through (a dragged scrollbar) is put straight back, without a visible slide
-  const hold = () => { if (held() && sc.scrollTop > el.offsetTop + 1) sc.scrollTop = el.offsetTop }
+  const hold = () => { if (held() && sc.scrollTop > el.offsetTop + 1) settleAt(sc, el.offsetTop) }
   sc.addEventListener('wheel', onWheel, { passive: false })
   sc.addEventListener('touchstart', onTouchStart, { passive: true })
   sc.addEventListener('touchmove', onTouchMove, { passive: false })

@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { shower } from './components/petals.js'
 import Scene from './components/Scene.jsx'
 import Gate from './components/Gate.jsx'
+import { settleAt } from './components/drive.js'
 import { Events, Timeline, FRAMED } from './components/Schedule.jsx'
 import { Hero, Family, DatePage, EventWords, Closing } from './components/Words.jsx'
 import { SCENES } from './scenes/scenes.js'
@@ -214,34 +215,45 @@ export default function App() {
     setSceneDone((scenes.current[at]?.progress?.() ?? 0) >= 0.99)
   }, [at])
 
-  // Hold forward scroll on full-screen timed Scene sections until their entrance animation completes (tap skips anytime)
+  // Hold forward scroll on every full-screen timed Scene page until its entrance animation has finished (a tap
+  // skips it anytime). One guard watches all pages at once, not only the active one: the active page is only known
+  // after it fills the screen, and a hard fling used to run past the next page before then. Rules:
+  //  - once an unfinished page is half on screen, wheel / swipe / keys downward are swallowed (nothing moves)
+  //  - if momentum still carries past its top, the page is set back onto it once (settleAt, which also stops the
+  //    momentum) instead of being pulled back on every scroll event, which made the whole page shake
   useEffect(() => {
     const sc = scroller.current
-    const cur = REEL[at]
-    if (!sc || !open || onCover || sceneDone || !cur || cur.scroll || cur.pin || at >= REEL.length - 1) return
-    const sceneEl = scenes.current[at]?.el
-    if (!sceneEl) return
-    const lockY = () => Math.max(0, sceneEl.offsetTop - sc.offsetTop)
-    const inGate = () => {
+    if (!sc || !open || onCover) return
+    const timed = (i) => { const s = REEL[i]; return !!s && !s.scroll && !s.pin && i < REEL.length - 1 }
+    // the unfinished page whose top is nearest the current position, within reach of `below`..`above` screens
+    const gate = (below, above) => {
       const y = sc.scrollTop
-      const ly = lockY()
-      return y >= ly - 3 && y <= ly + sc.clientHeight * 0.45
+      const h = sc.clientHeight
+      for (let i = 0; i < REEL.length; i++) {
+        const s = scenes.current[i]
+        if (!timed(i) || !s?.el || s.isDone?.() !== false) continue
+        if (s.el.offsetHeight > h * 1.2) continue // tall pages scroll on their own
+        const ly = Math.max(0, s.el.offsetTop - sc.offsetTop)
+        if (y >= ly - h * below && y <= ly + h * above) return ly
+      }
+      return -1
     }
     const clampScroll = () => {
-      const ly = lockY()
-      if (sc.scrollTop > ly + 1 && sc.scrollTop <= ly + sc.clientHeight * 0.45) sc.scrollTop = ly
+      const ly = gate(0, 0.9)
+      if (ly >= 0 && sc.scrollTop > ly + 1) settleAt(sc, ly)
     }
-    const onWheel = (e) => { if (e.deltaY > 0 && inGate()) e.preventDefault() }
+    const blocked = () => gate(0.5, 0.9) >= 0
+    const onWheel = (e) => { if (e.deltaY > 0 && blocked()) e.preventDefault() }
     let y0 = null
     const onTouchStart = (e) => { y0 = e.touches[0]?.clientY ?? null }
     const onTouchMove = (e) => {
       if (y0 == null) return
       const dy = y0 - (e.touches[0]?.clientY ?? y0)
-      if (dy > 0 && inGate()) e.preventDefault()
+      if (dy > 0 && blocked()) e.preventDefault()
     }
     const onKey = (e) => {
       if (e.target.closest?.('button,a,input')) return
-      if (['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key) && inGate()) e.preventDefault()
+      if (['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key) && blocked()) e.preventDefault()
     }
     sc.addEventListener('scroll', clampScroll, { passive: true })
     sc.addEventListener('wheel', onWheel, { passive: false })
@@ -255,7 +267,7 @@ export default function App() {
       sc.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('keydown', onKey)
     }
-  }, [open, onCover, at, sceneDone])
+  }, [open, onCover])
 
   // Wiggle unscratched foil tiles when guest tries to scroll past #date Step 2 before revealing the date
   useEffect(() => {
@@ -381,15 +393,26 @@ export default function App() {
   if (import.meta.env.DEV) window.__inv = { scenes: scenes.current, scroller }
 
   // a tap anywhere finishes the scene's entrance, and a few petals float up from the finger and drift slowly down
+  // only a real tap: a swipe that the hold swallowed can still end in a click, and must not skip the animation
+  const touch = useRef(null)
+  const onTouchStart = (e) => { const t = e.touches[0]; touch.current = t ? { x: t.clientX, y: t.clientY, moved: false } : null }
+  const onTouchMove = (e) => {
+    const t = e.touches[0]
+    const s = touch.current
+    if (t && s && Math.hypot(t.clientX - s.x, t.clientY - s.y) > 12) s.moved = true
+  }
   const skip = (e) => {
     if (e.target.closest('a,button,.scratch')) return
+    const swiped = touch.current?.moved
+    touch.current = null
+    if (swiped) return
     scenes.current[at]?.finish()
     shower(e.clientX, e.clientY, 12)
   }
 
   return (
     <>
-      <main className={`reel${hasLang ? '' : ' lock-lang'}`} ref={scroller} tabIndex={-1} onClick={skip}>
+      <main className={`reel${hasLang ? '' : ' lock-lang'}`} ref={scroller} tabIndex={-1} onClick={skip} onTouchStart={onTouchStart} onTouchMove={onTouchMove}>
         <Gate c={c} lang={lang} selected={picked} setLang={pickLang} langs={LANGS.map((l) => [l, NATIVE[l]])}
           names={[c.hero.bride, c.hero.and, c.hero.groom]} />
         {REEL.map((s, i) => [

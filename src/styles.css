@@ -1159,7 +1159,7 @@ button {
 .g-door-frame {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 2;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -1192,10 +1192,10 @@ button {
     linear-gradient(90deg, #0000 30%, #fff1d040 50%, #0000 70%);
 }
 
-/* the two leaves sit exactly in the doorway and turn on their outer hinges */
+/* the two leaves sit exactly in the doorway and swing out toward the guest on their outer hinges, like doors pulled open */
 .g-door {
   position: absolute;
-  z-index: 2;
+  z-index: 3; /* over the frame: the leaves swing out toward the guest, in front of the pillars */
   top: var(--dt);
   width: var(--dw);
   height: var(--dh);
