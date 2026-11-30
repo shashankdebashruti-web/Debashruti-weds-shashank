@@ -12,7 +12,7 @@ export default {
   family: {
     title: 'The Invitation',
     archLine: 'The beginning of our happily ever after',
-    tapOpen: 'Tap to open',
+    tapOpen: 'Tap to Open',
     tapNext: 'Tap for next page',
     request: ['With the blessings of our elders, we invite you', 'to the wedding of'],
     groom: 'Shashank Prasad',
