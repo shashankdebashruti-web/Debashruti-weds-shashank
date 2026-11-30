@@ -7,13 +7,31 @@
 # The doorway, in source pixels, is the box L..R x T..B with a round arch on top. styles.css places the leaves with
 # the same numbers as percentages (printed below). --check writes the outline drawn over each picture.
 import sys
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageEnhance
 
 DOORS = {
     'wide': dict(src='art/raw-door/door-wide.png', L=623, R=1047, T=203, B=789),
     'tall': dict(src='art/raw-door/door-tall.png', L=155, R=697, T=427, B=1456),
 }
 SS = 4  # supersampled mask for a smooth arch edge
+
+
+# The warm, vibrant orange grade the client asked for (their reference: peach-orange light, orange marigolds,
+# the door and the white flowers still light): shadows and midtones get a strong orange push, highlights only
+# a little, blended by brightness.
+def tone(im, sat, r, g, b, con=1.0, lift=0):
+    im = ImageEnhance.Color(im).enhance(sat)
+    R, G, B = im.split()
+    R = R.point(lambda v: min(255, round(v * r + lift)))
+    G = G.point(lambda v: min(255, round(v * g + lift * .6)))
+    B = B.point(lambda v: min(255, round(v * b + lift * .35)))
+    return ImageEnhance.Contrast(Image.merge('RGB', (R, G, B))).enhance(con)
+
+
+def grade(im):
+    light = im.convert('L').point(lambda v: round(255 * (v / 255) ** 1.6))
+    out = Image.composite(tone(im, 1.08, 1.01, 0.93, 0.82, 1.02, 3), tone(im, 1.3, 1.05, 0.82, 0.56, 1.14), light)
+    return ImageEnhance.Brightness(out).enhance(1.03)
 check = sys.argv[sys.argv.index('--check') + 1] if '--check' in sys.argv else None
 
 
@@ -29,7 +47,7 @@ def arch_mask(d, w, h, ox, oy):
 
 
 for kind, d in DOORS.items():
-    im = Image.open(d['src']).convert('RGB')
+    im = grade(Image.open(d['src']).convert('RGB'))
     W, H = im.size
     L, R, T, B = d['L'], d['R'], d['T'], d['B']
     CX = (L + R) // 2
