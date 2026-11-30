@@ -742,7 +742,7 @@
   --k: min(100cqw / 430, 100cqh / 844);
   --gold: #e2bd6e;
   --grow: max(0px, (100cqh - 844 * var(--k)) * .75);
-  --horizon: calc(9.2cqh + 152 * var(--k) + var(--grow) * .64);
+  --horizon: calc(9.2cqh + 172 * var(--k) + var(--grow) * .64);
 }
 
 .dt-decor {
@@ -978,7 +978,7 @@
 /* Two Families stage: Bride family | Sacred Kalash | Groom family */
 .dt-stage {
   position: relative;
-  margin-top: calc(18 * var(--k));
+  margin-top: calc(26 * var(--k));
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) calc(56 * var(--k)) minmax(0, 1fr);
@@ -999,7 +999,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  height: calc(146 * var(--k) + var(--grow));
+  height: calc(166 * var(--k) + var(--grow));
 }
 
 .dt-fam-art::before {
@@ -1187,7 +1187,7 @@
 /* Central Mangal Ghot / Kalash standing right on the 3D horizon line */
 .dt-kalash-wrap {
   position: relative;
-  height: calc(146 * var(--k) + var(--grow));
+  height: calc(166 * var(--k) + var(--grow));
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -2373,4 +2373,11 @@
   .scene.is-live .cl.is-lit .cl-niche {
     animation: none;
   }
+}
+/* short iPhones (SE, mini): the families grow less so the calendar clears the scroll word below it */
+@container (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .dt { --horizon: calc(9.2cqh + 158 * var(--k) + var(--grow) * .64); }
+  .dt-stage { margin-top: calc(20 * var(--k)); }
+  .dt-fam-art,
+  .dt-kalash-wrap { height: calc(150 * var(--k) + var(--grow)); }
 }
