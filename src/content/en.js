@@ -30,10 +30,11 @@ export default {
     tilak: { title: 'Dhanbatti, Tilak,\nMatkor & Madwa', tag: 'The mandap goes up and the wedding begins at home', day: 'Monday', date: '25 January 2027', time: '', venue: ["Hotel De'Hamray", 'New Kalimati Road, Hirasingh Bagan', 'Sakchi, Jamshedpur 831007'] },
     mehendi: { title: 'Mehendi', tag: 'His name, hidden somewhere in her hands', day: 'Monday', date: '25 January 2027', time: 'Evening', venue: [] },
     aiburobhaat: { title: 'Aiburobhaat', tag: 'One last feast as the daughter of the house', day: 'Tuesday', date: '26 January 2027', time: 'Morning', venue: [] },
-    haldi: { title: 'Haldi & Mehendi', tag: 'Turmeric, laughter and nobody left clean', day: 'Tuesday', date: '26 January 2027', time: 'Morning', venue: ["Hotel De'Hamray", 'Sakchi, Jamshedpur'] },
+    groomHaldi: { title: 'Groom Haldi', tag: '', day: 'Tuesday', date: '26 January 2027', time: 'Morning', venue: [] },
+    haldi: { title: 'Haldi', tag: 'Turmeric, laughter and nobody left clean', day: 'Wednesday', date: '27 January 2027', time: 'Morning', venue: ['Telco Club', 'K42, Cross Road Number 14', 'Telco Colony, Jamshedpur 831004'] },
     sangeet: { title: 'Sangeet &\nEngagement', tag: 'Two rings and a floor full of family', day: 'Tuesday', date: '26 January 2027', time: 'Evening', venue: ['Telco Club', 'K42, Cross Road Number 14', 'Telco Colony, Jamshedpur 831004'] },
-    wedding: { title: 'Wedding', tag: 'Seven steps, one fire, every day after', day: 'Wednesday', date: '27 January 2027', time: '5:30 PM onwards', venue: ["Baraat leaves from Hotel De'Hamray, Sakchi", 'Wedding at Telco Club,', 'Telco Colony, Jamshedpur'] },
-    reception: { title: 'Bahubhat\n& Reception', tag: 'The first meal she serves in her new home', day: 'Thursday', date: '28 January 2027', time: '7:30 PM onwards', venue: ["Hotel De'Hamray", 'Sakchi, Jamshedpur'] },
+    wedding: { title: 'Wedding', tag: 'Seven steps, one fire, every day after', day: 'Wednesday', date: '27 January 2027', time: '5:30 PM onwards', venue: ["Baraat leaves from Hotel De'Hamray, Sakchi", 'Wedding at Telco Club,', 'K42, Cross Road Number 14', 'Telco Colony, Jamshedpur 831004'] },
+    reception: { title: 'Bahubhat\n& Reception', tag: 'The first meal she serves in her new home', day: 'Thursday', date: '28 January 2027', time: '7:30 PM onwards', venue: ["Hotel De'Hamray", 'New Kalimati Road, Hirasingh Bagan', 'Sakchi, Jamshedpur 831007'] },
   },
   closing: {
     lines: ['Come as you are.', 'Stay till the last song.'],
@@ -60,7 +61,7 @@ export default {
     parts: ['Day', 'Month', 'Year'],
     add: 'Add to calendar',
     apps: ['Google', 'Apple', 'Outlook'],
-    place: 'Telco Club, Telco Colony, Jamshedpur',
+    place: 'Telco Club, K42, Cross Road Number 14, Telco Colony, Jamshedpur 831004',
   },
   ui: { scratch: 'Scratch to see the date', play: 'Play', pause: 'Pause', sound: 'Music', replay: 'Watch again', light: 'Tap to light the lamp' },
 }

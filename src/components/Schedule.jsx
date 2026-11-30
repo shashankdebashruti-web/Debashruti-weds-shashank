@@ -13,6 +13,7 @@ gsap.registerPlugin(ScrollTrigger)
 // of arched gold frames, each with that ceremony's own scenery living inside it (its entrance, idle motion
 // and blinks), then a maroon page with the diya timeline that lights up as the guest scrolls down.
 export const FRAMED = ['briddhi', 'tilak', 'aiburobhaat']
+const TIMELINE = [...FRAMED, 'groomHaldi']
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const reelOf = (el) => el?.closest('.reel') || undefined
@@ -246,7 +247,7 @@ export function Timeline({ c, lang }) {
       <Head kicker={c.schedule.beforeKicker} title={c.schedule.before} />
       <ol className="tl">
         <span className="tl__line" aria-hidden="true"><span className="tl__fill" /></span>
-        {FRAMED.map((id) => {
+        {TIMELINE.map((id) => {
           const e = c.events[id]
           return (
             <li className="tl__item" key={id}>
@@ -263,8 +264,8 @@ export function Timeline({ c, lang }) {
               <div className="tl__card">
                 <h3 className="foil">{e.title}</h3>
                 <p className="tl__date">{e.date}</p>
-                <p>{e.tag}</p>
-                {e.venue.length > 0 && <p className="tl__venue">{e.venue.join(', ')}</p>}
+                {e.tag && <p>{e.tag}</p>}
+                {e.venue?.length > 0 && <p className="tl__venue">{e.venue.join(', ')}</p>}
               </div>
             </li>
           )

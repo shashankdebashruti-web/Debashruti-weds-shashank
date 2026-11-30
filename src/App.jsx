@@ -50,8 +50,6 @@ export default function App() {
   // the cover is the first page of the scroll, so the invitation is open from the start
   const open = true
   const [started, setStarted] = useState(false)
-  const [playing, setPlaying] = useState(false)
-  const [sound, setSound] = useState(true)
   const [at, setAt] = useState(0)
   const [onCover, setOnCover] = useState(true)
   const [cardDone, setCardDone] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -309,7 +307,7 @@ export default function App() {
     if (started) return
     const tryPlay = () => {
       const a = audio.current
-      if (!a || !sound || !song) { setStarted(true); return }
+      if (!a || !song) { setStarted(true); return }
       if (trying.current) return
       trying.current = true
       prevSong.current = song
@@ -333,48 +331,23 @@ export default function App() {
     return () => { on.forEach(([ev, f]) => window.removeEventListener(ev, f)); sc?.removeEventListener('scroll', onScroll) }
   }) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the sound button dances only while the song is really playing
-  useEffect(() => {
-    const a = audio.current
-    if (!a) return
-    const on = () => setPlaying(true)
-    const off = () => setPlaying(false)
-    a.addEventListener('playing', on)
-    a.addEventListener('pause', off)
-    a.addEventListener('ended', off)
-    return () => { a.removeEventListener('playing', on); a.removeEventListener('pause', off); a.removeEventListener('ended', off) }
-  }, [song])
-
-  const startSound = () => {
-    setStarted(true)
-    const a = audio.current
-    if (!a || !sound || !song) return
-    prevSong.current = song
-    fadeIn(a).catch(() => setSound(false))
-  }
-
   useEffect(() => {
     const a = audio.current
     if (!a || !started || !song) return
     const changed = prevSong.current !== song
     prevSong.current = song
     if (changed) a.load()
-    if (sound) {
-      if (a.paused || changed) fadeIn(a).catch(() => setSound(false))
-    } else {
-      gsap.killTweensOf(a)
-      a.pause()
-    }
+    if (a.paused || changed) fadeIn(a).catch(() => { })
     const hide = () => {
       if (document.hidden) a.pause()
-      else if (sound) {
+      else {
         try { a.volume = 1 } catch { /* read-only on some mobile browsers */ }
         a.play().catch(() => { })
       }
     }
     document.addEventListener('visibilitychange', hide)
     return () => document.removeEventListener('visibilitychange', hide)
-  }, [sound, started, song])
+  }, [started, song])
 
   if (import.meta.env.DEV) window.__inv = { scenes: scenes.current, scroller }
 
@@ -398,15 +371,6 @@ export default function App() {
         ])}
       </main>
 
-      {open && (
-        <nav className="bar">
-          <div className="langs small" role="group">
-            {LANGS.map((l) => <button key={l} lang={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{NATIVE[l]}</button>)}
-          </div>
-          {song && <button className={`round snd${playing ? ' on' : ''}`} aria-label={c.ui.sound} aria-pressed={sound && playing}
-            onClick={() => (sound && !playing ? startSound() : setSound(!sound))}><i className="eq"><b /><b /><b /><b /></i></button>}
-        </nav>
-      )}
       {/* a faint word at the foot of every page, so the guest knows there is more below; hidden until card pages / date reveal / entrance finishes */}
       {open && (() => {
         const cur = REEL[at]

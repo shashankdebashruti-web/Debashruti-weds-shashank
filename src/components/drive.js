@@ -205,7 +205,7 @@ export function driveTap(t, el) {
   let x0 = 0; let y0 = 0; let y = 0; let mine = false; let lastTouchTap = 0
   const start = (e) => {
     if (e.touches.length !== 1 || open() || !aligned()) return
-    if (e.target.closest('a,button,.bar')) return
+    if (e.target.closest('a,button')) return
     mine = true
     x0 = e.touches[0].clientX
     y0 = y = e.touches[0].clientY
@@ -233,7 +233,7 @@ export function driveTap(t, el) {
   // Desktop / returned-envelope click / tap (scrolls to next section once card has returned to the envelope)
   const onClick = (e) => {
     if (performance.now() - lastTouchTap < 480) return
-    if (!aligned() || e.target.closest('a,button,.bar')) return
+    if (!aligned() || e.target.closest('a,button')) return
     if (open()) { forward(); return }
     advance()
   }

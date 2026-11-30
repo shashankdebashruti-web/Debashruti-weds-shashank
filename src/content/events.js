@@ -5,7 +5,7 @@ export const EVENTS = [
   { id: 'tilak', side: 'groom' },
   { id: 'mehendi', side: 'bride' },
   { id: 'aiburobhaat', side: 'bride' },
-  { id: 'haldi', side: 'groom' },
+  { id: 'haldi', side: '' },
   { id: 'sangeet', side: 'both' },
   { id: 'wedding', side: 'both' },
   { id: 'reception', side: 'groom' },

@@ -14,13 +14,6 @@ import petal3 from '../opening/petal-3.webp'
 import petal5 from '../opening/petal-5.webp'
 import petal7 from '../opening/petal-7.webp'
 
-// phone number and home addresses live outside git, see .gitignore
-// the family's phone and home addresses stay out of the public repository: on this computer they come from
-// src/content/contact.js (not in git), on Vercel from the VITE_CONTACT environment variable (the same object as JSON)
-const fromEnv = () => { try { return import.meta.env.VITE_CONTACT ? JSON.parse(import.meta.env.VITE_CONTACT) : null } catch { return null } }
-const contact = Object.values(import.meta.glob('../content/contact.js', { eager: true }))[0]?.CONTACT ?? fromEnv()
-
-
 // every number in the reader's own digits
 const DIGITS = { bn: '০১২৩৪৫৬৭৮৯', hi: '०१२३४५६७८९' }
 const digits = (s, lang) => (DIGITS[lang] ? s.replace(/[0-9]/g, (d) => DIGITS[lang][d]) : s)
@@ -220,7 +213,7 @@ export function EventWords({ c, id, lang }) {
   const e = c.events[id]
   const meta = EVENTS.find((x) => x.id === id)
   return <>
-    <p className="side" data-t="0">{c.side[meta.side]}</p>
+    {meta.side && <p className="side" data-t="0">{c.side[meta.side]}</p>}
     <h2 className="title" data-t="0.2">{e.title}</h2>
     <p className="tag" data-t="1.4">{e.tag}</p>
     <div className="when">
@@ -489,7 +482,7 @@ export function DatePage({ c, lang }) {
   const familySide = (cls, art, role, sideLbl, name, parents) => (
     <div className={`dt-side ${cls}`}>
       <div className="dt-fam-art">
-        <img className="dt-fam-wall" src={alponaGold} alt="" draggable="false" />
+        <span className="dt-fam-wall-box" aria-hidden="true"><img className="dt-fam-wall" src={alponaGold} alt="" draggable="false" /></span>
         <span className="dt-fam-ground"><img src={alponaRing} alt="" draggable="false" /></span>
         <img className="dt-fam-photo" src={artUrl(art)} alt={name} draggable="false" />
         <span className="dt-hand" data-hand="" />
@@ -794,15 +787,11 @@ export function Closing({ c, lang }) {
         <Countdown c={c} lang={lang} lit={lit} />
         <p className="cl-until" data-r>{k.until}</p>
         {kin}
-        {/* on a phone these follow on under the names; on a wide screen they stand at the two sides of the arch */}
-        {contact && <div className="cl-side cl-side-l" data-r>
-          <p><em>{k.rsvp}</em><a href={`tel:${contact.phone.replace(/-/g, '')}`}>{k.call} {digits(contact.phone, lang)}</a></p>
-          <p><em>{k.homes[0]}</em><span>{contact.homes[lang][0]}</span></p>
-        </div>}
-        <div className="cl-side cl-side-r" data-r>
-          {contact && <p><em>{k.homes[1]}</em><span>{contact.homes[lang][1]}</span></p>}
-          <Shloka id="closing" t="0" lang={lang} />
-        </div>
+        {SHLOKAS[lang]?.closing && (
+          <div className="cl-shloka" data-r>
+            <Shloka id="closing" t="0" lang={lang} />
+          </div>
+        )}
       </div>
     </div>
   )
