@@ -1,5 +1,5 @@
 // From the family's information sheet: Devanagari for Hindi, Bengali script for Bangla.
-// English shows none, so the English card has no Hindi or Bangla on it.
+// English includes the transliterated Ganesh mantra on Hero; Devanagari/Bangla show full ceremony shlokas.
 export const SHLOKAS = {
   hi: {
     hero: ['वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।', 'निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥'],
@@ -19,5 +19,7 @@ export const SHLOKAS = {
     sangeet: ['ছন্দে গানে ভরে উঠুক এই দুটি মন', 'নতুন সুরে সুর বাঁধার এই তো আয়োজন'],
     closing: ['সখা সপ্তপদা ভব। সখায়ৌ সপ্তপদা বভূব।', 'সখ্যং তে গমেয়ম্। সখ্যাৎ তে মায়োষম্॥'],
   },
-  en: {},
+  en: {
+    hero: ['Vakratunda Mahakaya Suryakoti Samaprabha', 'Nirvighnam Kuru Me Deva Sarva-Kaaryeshu Sarvada॥'],
+  },
 }

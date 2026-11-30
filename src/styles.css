@@ -410,6 +410,14 @@ button {
   font-family: 'Tiro Bangla', serif;
 }
 
+.shloka:lang(en) {
+  font-family: var(--body);
+  font-style: italic;
+  font-size: calc(28 * var(--u));
+  line-height: 1.38;
+  margin: calc(8 * var(--u)) 0;
+}
+
 .request {
   font-size: calc(40 * var(--u));
 }
@@ -1429,6 +1437,10 @@ button {
 @container (max-aspect-ratio: 1/1) {
   #hero [data-l$='-w'] {
     display: none;
+  }
+
+  #hero .words {
+    top: calc(52 * var(--u) + max(0px, (100cqh - 1920 * var(--u)) / 4));
   }
 }
 
