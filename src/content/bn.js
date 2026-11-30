@@ -39,9 +39,9 @@ export default {
     until: 'বিয়ের বাকি',
   },
   date: {
-    title: 'দুই বাড়ি',
+    title: 'দিনটা মনে রাখবেন',
     sub: 'দুই পরিবারের মিলনের এই শুভ দিন',
-    save: 'শুভ দিন',
+    save: 'বিয়ের দিন',
     brideSide: 'কনেপক্ষ',
     brideRole: 'শুভপাত্রী',
     brideName: 'দেবশ্রুতি',

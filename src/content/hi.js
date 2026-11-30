@@ -39,9 +39,9 @@ export default {
     until: 'विवाह में शेष',
   },
   date: {
-    title: 'दो परिवार',
+    title: 'यह दिन याद रखें',
     sub: 'दो परिवारों के मिलन का शुभ दिन',
-    save: 'शुभ तिथि',
+    save: 'विवाह की तिथि',
     brideSide: 'वधू पक्ष',
     brideRole: 'शुभ वधू',
     brideName: 'देबाश्रुति',

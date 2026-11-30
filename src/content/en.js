@@ -39,9 +39,9 @@ export default {
     until: 'until the wedding',
   },
   date: {
-    title: 'Two Families',
-    sub: 'Save the Date · A union of two homes',
-    save: 'Save the Date',
+    title: 'Save the Date',
+    sub: 'A union of two homes',
+    save: 'The Wedding Day',
     brideSide: "Bride's Family",
     brideRole: 'Bride',
     brideName: 'Debashruti',

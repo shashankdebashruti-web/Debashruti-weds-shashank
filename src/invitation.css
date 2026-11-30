@@ -789,6 +789,7 @@
 }
 
 .dt-aura {
+  display: none;
   position: absolute;
   z-index: 1;
   left: 50%;
@@ -877,7 +878,7 @@
   top: 0;
   bottom: 0;
   height: 100%;
-  width: calc(46 * var(--k));
+  width: calc(62 * var(--k));
   object-fit: fill;
   opacity: .96;
   filter: drop-shadow(0 6px 14px #1d0206bb);
@@ -899,13 +900,14 @@
 .dt-toran {
   position: absolute;
   z-index: 4;
-  left: 50%;
+  left: -1cqw;
+  right: -1cqw;
+  margin: 0 auto;
   top: calc(-4 * var(--k));
   width: 102cqw;
   max-height: 11.4cqh;
   height: auto;
   object-fit: contain;
-  translate: -50% 0;
   filter: drop-shadow(0 6px 12px #1c0206cc);
 }
 
@@ -913,7 +915,7 @@
   position: absolute;
   z-index: 4;
   bottom: max(.8cqh, 4px);
-  width: calc(82 * var(--k));
+  width: calc(118 * var(--k));
   height: auto;
   opacity: .96;
   filter: drop-shadow(0 6px 14px #1a0205cc);
@@ -930,8 +932,8 @@
 .dt-body {
   position: absolute;
   z-index: 5;
-  left: 4cqw;
-  right: 4cqw;
+  left: max(4cqw, calc(52 * var(--k)));
+  right: max(4cqw, calc(52 * var(--k)));
   top: 9.2cqh;
   bottom: max(9.4cqh, 68px);
   display: flex;
@@ -1007,6 +1009,19 @@
   bottom: 8%;
   z-index: 0;
   background: radial-gradient(closest-side, #ffd68c66, #ffb45a24 58%, #0000);
+  pointer-events: none;
+}
+
+.dt-fam-wall {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 46%;
+  width: calc(190 * var(--k));
+  height: calc(190 * var(--k));
+  margin: calc(-95 * var(--k)) 0 0 calc(-95 * var(--k));
+  max-width: none;
+  opacity: .5;
   pointer-events: none;
 }
 
@@ -1500,6 +1515,8 @@
   }
 
   .dt-toran {
+    left: 0;
+    right: 0;
     top: calc(-5 * var(--k));
     width: auto;
     height: 19cqh;
@@ -1507,7 +1524,7 @@
   }
 
   .dt-thali {
-    width: calc(175 * var(--k));
+    width: calc(245 * var(--k));
     bottom: max(1.2cqh, 8px);
   }
 
@@ -1562,6 +1579,12 @@
 
   .dt-fam-ground {
     width: calc(270 * var(--k));
+  }
+
+  .dt-fam-wall {
+    width: calc(300 * var(--k));
+    height: calc(300 * var(--k));
+    margin: calc(-150 * var(--k)) 0 0 calc(-150 * var(--k));
   }
 
   .dt-fam-info {
