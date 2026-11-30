@@ -814,7 +814,7 @@ export function Closing({ c, lang }) {
           <img className="cl-lamp-art" src={artUrl('closing-diya')} alt="" draggable="false" />
           <span className="cl-flame"><img src={artUrl('closing-flame-c')} alt="" draggable="false" /></span>
         </button>
-        <p className="cl-hint"><span className="cl-hint-in"><i /><span className="cl-hint-text">{c.ui.light}&nbsp;&rarr;</span><i /></span></p>
+        <p className="cl-hint"><span className="cl-hint-in"><i /><span className="cl-hint-text">{c.ui.light}</span><i /></span></p>
       </div>
       <div className="cl-body" aria-hidden={!lit}>
         <p className="cl-line" data-r>{k.lines.map((l) => <span key={l}>{l}</span>)}</p>

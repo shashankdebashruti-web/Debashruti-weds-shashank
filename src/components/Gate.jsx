@@ -116,6 +116,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     let ready = false
     let stage = ''
     let opening = null
+    let unpin = null
     const sc = el.closest('.reel')
     const setReady = (on) => {
       ready = on
@@ -150,7 +151,14 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
       }
       // the drawing on screen (wide or tall); the other one is not displayed
       const stage = [...doors.querySelectorAll('.g-door-stage')].find((s) => s.offsetWidth) || doors.querySelector('.g-door-stage')
-      opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); t.progress(0); setStage(''); opening = null } })
+      // until the doors have finished opening the guest stays on this first page: the door layer keeps catching
+      // every swipe, wheel and key (a swipe right after the tap used to carry the page straight past it)
+      doors.dataset.opening = '1' // a data flag, not a class: React rewrites the class when the page changes under it
+      const pin = () => { if (next && Math.abs(sc.scrollTop - next.offsetTop) > 1) sc.scrollTop = next.offsetTop }
+      sc.addEventListener('scroll', pin, { passive: true })
+      const done = () => { sc.removeEventListener('scroll', pin); delete doors.dataset.opening; unpin = null }
+      unpin = done
+      opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); t.progress(0); setStage(''); opening = null; done() } })
         .add(() => {
           if (!next) return
           delete next.dataset.holdEnter
@@ -158,7 +166,14 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
         }, 0.02)
         .to(stage.querySelector('.g-door-l'), { rotationY: -100, duration: 1.7, ease: 'power2.inOut' }, 0.1)
         .to(stage.querySelector('.g-door-r'), { rotationY: 100, duration: 1.7, ease: 'power2.inOut' }, 0.1)
+        // a beam of warm light pours out of the seam as the doors part, then clears onto the scene behind them,
+        // and a soft glow blooms over the doorway and fades away with the frame
+        .fromTo(stage.querySelector('.g-light'), { autoAlpha: 0, scaleX: 0.06 }, { autoAlpha: 1, scaleX: 1, duration: 0.75, ease: 'power2.out' }, 0.1)
+        .to(stage.querySelector('.g-light'), { autoAlpha: 0, duration: 0.85, ease: 'power1.inOut' }, 0.85)
+        .fromTo(stage.querySelector('.g-beam'), { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 0.85, scale: 1, duration: 0.9, ease: 'power2.out' }, 0.2)
+        .to(stage.querySelector('.g-beam'), { autoAlpha: 0, duration: 1.1, ease: 'power1.inOut' }, 1.3)
         .to(doors, { autoAlpha: 0, duration: 0.7, ease: 'power1.inOut' }, 1.75)
+        .set([stage.querySelector('.g-light'), stage.querySelector('.g-beam')], { clearProps: 'all' })
     }
     const closeBack = () => {
       if (!ready || opening) return
@@ -175,7 +190,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     const onDoorTouchStart = (e) => { doorY0 = e.touches[0]?.clientY ?? null }
     // the closed doors open on a tap ("Tap to enter"), and also on a swipe up, the wheel or a key;
     // a swipe down or the wheel back closes the way again
-    const onDoorTouchMove = (e) => { if (ready) e.preventDefault() }
+    const onDoorTouchMove = (e) => { if (ready || opening) e.preventDefault() }
     const onDoorTouchEnd = (e) => {
       const y = e.changedTouches[0]?.clientY
       if (doorY0 != null && y != null && y - doorY0 > 35) closeBack()
@@ -183,11 +198,15 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
       doorY0 = null
     }
     const onDoorWheel = (e) => {
+      if (opening) { e.preventDefault(); return }
       if (!ready) return
       if (e.deltaY < -10) { e.preventDefault(); closeBack() } else if (e.deltaY > 10) { e.preventDefault(); open() }
     }
     const onDoorClick = () => open()
-    const onDoorKey = (e) => { if (ready && ['Enter', ' ', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); open() } }
+    const onDoorKey = (e) => {
+      if (opening && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'End', 'Home'].includes(e.key)) { e.preventDefault(); return }
+      if (ready && ['Enter', ' ', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); open() }
+    }
     doors.addEventListener('click', onDoorClick)
     doors.addEventListener('touchstart', onDoorTouchStart, { passive: true })
     doors.addEventListener('touchmove', onDoorTouchMove, { passive: false })
@@ -207,6 +226,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
       doors.removeEventListener('wheel', onDoorWheel)
       window.removeEventListener('keydown', onDoorKey)
       opening?.kill()
+      unpin?.()
       t.kill()
       gsap.set(doors, { clearProps: 'all' })
     }
@@ -223,12 +243,13 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
               <div className={`g-door-stage is-${kind}`} key={kind}>
                 <img className="g-door-frame" src={frame} alt="" draggable="false" />
                 <div className="g-light" />
+                <div className="g-beam" />
                 <img className="g-door g-door-l" src={leafL} alt="" draggable="false" />
                 <img className="g-door g-door-r" src={leafR} alt="" draggable="false" />
               </div>
             ))}
           </div>
-          <p className="g-door-tap" lang={lang}><span>{c.gate.tap}</span><b aria-hidden="true">&rarr;</b></p>
+          <p className="g-door-tap" lang={lang}><span>{c.gate.tap}</span></p>
         </div>,
         document.body,
       )}

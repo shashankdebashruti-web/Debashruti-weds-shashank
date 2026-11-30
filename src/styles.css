@@ -1049,6 +1049,11 @@ button {
   cursor: pointer;
 }
 
+/* while the doors swing open the layer still catches swipes and the wheel, so the page cannot be scrolled away */
+.g-doorway[data-opening] {
+  pointer-events: auto;
+}
+
 .g-door-tap {
   position: absolute;
   z-index: 3;
@@ -1075,14 +1080,6 @@ button {
 .g-door-tap:lang(en) {
   text-transform: uppercase;
   letter-spacing: .08em;
-}
-
-.g-door-tap b {
-  flex: none;
-  font-weight: 400;
-  color: #f3c96a;
-  font-size: 1.15em;
-  line-height: 1;
 }
 
 .g-doorway.is-ready .g-door-tap {
@@ -1169,6 +1166,7 @@ button {
   user-select: none;
 }
 
+/* the beam of light behind the doors (seen through the seam as they part) */
 .g-light {
   position: absolute;
   left: var(--dl);
@@ -1178,7 +1176,20 @@ button {
   z-index: 1;
   visibility: hidden;
   border-radius: 50% 50% 0 0 / 30% 30% 0 0;
-  background: radial-gradient(60% 55% at 50% 55%, #fff4cfe6, #ffe3a000 75%);
+  background: linear-gradient(90deg, #ffd9a000, #fff3d6f2 30%, #fffaf0 50%, #fff3d6f2 70%, #ffd9a000), #fff1d0;
+}
+
+/* the glow that blooms over the doorway as the light comes through, and fades away with the frame */
+.g-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  visibility: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(calc(var(--dw) * 1.6) 42% at 50% 52%, #fff6dcf0, #ffd9a066 55%, #ffd9a000 100%),
+    linear-gradient(90deg, #0000 30%, #fff1d040 50%, #0000 70%);
 }
 
 /* the two leaves sit exactly in the doorway and turn on their outer hinges */

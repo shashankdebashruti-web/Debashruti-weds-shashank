@@ -16,8 +16,8 @@ DOORS = {
 SS = 4  # supersampled mask for a smooth arch edge
 
 
-# The warm, vibrant orange grade the client asked for (their reference: peach-orange light, orange marigolds,
-# the door and the white flowers still light): shadows and midtones get a strong orange push, highlights only
+# A gentle warm grade, the client's reference (peach light, orange-peach marigolds, the door and the white
+# flowers light; an earlier stronger orange was too much): shadows and midtones get a strong orange push, highlights only
 # a little, blended by brightness.
 def tone(im, sat, r, g, b, con=1.0, lift=0):
     im = ImageEnhance.Color(im).enhance(sat)
@@ -30,7 +30,7 @@ def tone(im, sat, r, g, b, con=1.0, lift=0):
 
 def grade(im):
     light = im.convert('L').point(lambda v: round(255 * (v / 255) ** 1.6))
-    out = Image.composite(tone(im, 1.08, 1.01, 0.93, 0.82, 1.02, 3), tone(im, 1.3, 1.05, 0.82, 0.56, 1.14), light)
+    out = Image.composite(tone(im, 1.02, 1.0, 0.97, 0.93, 1.0, 2), tone(im, 1.12, 1.03, 0.9, 0.74, 1.08), light)
     return ImageEnhance.Brightness(out).enhance(1.03)
 check = sys.argv[sys.argv.index('--check') + 1] if '--check' in sys.argv else None
 
