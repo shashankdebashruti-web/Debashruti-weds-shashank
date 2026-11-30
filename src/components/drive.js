@@ -371,6 +371,32 @@ export function driveDate(t, el) {
     if (above && t.progress() > 0 && el.dataset.dateDone !== '1') { t.pause(0); emit() } else if (!live() && t.isActive()) t.pause()
   }
   sc.addEventListener('scroll', onScroll, { passive: true })
+
+  // Until the date is scratched, a push onward does not move the page at all (letting it slide and snap back read
+  // as the whole page shaking). Once the date is up the foil tiles shake instead, to point at the scratch; while
+  // the families are still walking in the push just waits. Back stays free.
+  const held = () => live() && el.dataset.dateDone !== '1' && Math.abs(sc.scrollTop - el.offsetTop) < el.clientHeight * 0.5
+  const nudge = () => { if (el.classList.contains('dt-ready')) el.dispatchEvent(new CustomEvent('date-shake')) }
+  const onWheel = (e) => { if (e.deltaY > 0 && held()) { e.preventDefault(); nudge() } }
+  let y0 = null
+  const onTouchStart = (e) => { y0 = e.target.closest?.('.dt-tile') ? null : e.touches[0]?.clientY ?? null }
+  const onTouchMove = (e) => {
+    if (y0 == null || !held()) return
+    const dy = y0 - (e.touches[0]?.clientY ?? y0)
+    if (dy > 0) e.preventDefault()
+    if (dy > 14) { nudge(); y0 = e.touches[0].clientY }
+  }
+  const onKey = (e) => {
+    if (e.target.closest?.('button,a,input,textarea,select')) return
+    if (['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key) && held()) { e.preventDefault(); nudge() }
+  }
+  // anything that still slips through (a dragged scrollbar) is put straight back, without a visible slide
+  const hold = () => { if (held() && sc.scrollTop > el.offsetTop + 1) sc.scrollTop = el.offsetTop }
+  sc.addEventListener('wheel', onWheel, { passive: false })
+  sc.addEventListener('touchstart', onTouchStart, { passive: true })
+  sc.addEventListener('touchmove', onTouchMove, { passive: false })
+  sc.addEventListener('scroll', hold, { passive: true })
+  window.addEventListener('keydown', onKey)
   emit()
 
   return {
@@ -386,6 +412,11 @@ export function driveDate(t, el) {
       t.eventCallback('onComplete', null)
       el.classList.remove('dt-ready')
       sc.removeEventListener('scroll', onScroll)
+      sc.removeEventListener('wheel', onWheel)
+      sc.removeEventListener('touchstart', onTouchStart)
+      sc.removeEventListener('touchmove', onTouchMove)
+      sc.removeEventListener('scroll', hold)
+      window.removeEventListener('keydown', onKey)
     },
   }
 }
