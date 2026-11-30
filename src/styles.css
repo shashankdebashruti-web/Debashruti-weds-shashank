@@ -1113,7 +1113,6 @@ button {
   overflow: hidden;
   container-type: size;
   pointer-events: none;
-  background: #3a1d0c;
 }
 
 /* The picture fills the screen like a cover photo (centred, trimmed at one pair of edges); both drawings keep the

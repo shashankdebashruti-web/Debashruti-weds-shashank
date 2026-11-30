@@ -139,7 +139,10 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
     const open = () => {
       if (!ready || opening) return
       setReady(false)
-      // the reel steps onto #hero behind the closed doors, then its parallax rises right as the doors part
+      // The reel steps onto #hero behind the closed doors and its evening scene starts rising at once, so the
+      // sun, the skyline and the couple come up behind the doors as they part: the guest looks through the
+      // doorway into the scene, then the door frame fades away around it. (If the page is not live yet, its own
+      // entrance plays it the moment it is, since the hold is already lifted.)
       const next = el.nextElementSibling
       if (next) {
         next.dataset.holdEnter = '1'
@@ -147,18 +150,15 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
       }
       // the drawing on screen (wide or tall); the other one is not displayed
       const stage = [...doors.querySelectorAll('.g-door-stage')].find((s) => s.offsetWidth) || doors.querySelector('.g-door-stage')
-      opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); gsap.set(stage, { scale: 1 }); t.progress(0); setStage(''); opening = null } })
-        // the guest steps in a little as the doors part
-        .fromTo(stage, { scale: 1 }, { scale: 1.12, duration: 1.75, ease: 'power1.in', force3D: true }, 0.15)
-        .to(stage.querySelector('.g-door-l'), { rotationY: -104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
-        .to(stage.querySelector('.g-door-r'), { rotationY: 104, duration: 1.5, ease: 'power2.inOut' }, 0.15)
+      opening = gsap.timeline({ onComplete: () => { gsap.set(doors, { autoAlpha: 0 }); gsap.set(doors.querySelectorAll('.g-door'), { rotationY: 0 }); t.progress(0); setStage(''); opening = null } })
         .add(() => {
           if (!next) return
           delete next.dataset.holdEnter
           next.dispatchEvent(new CustomEvent('door-reveal'))
-        }, 0.36)
-        .fromTo(stage.querySelector('.g-light'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.2)
-        .to(doors, { autoAlpha: 0, duration: 0.4 }, 1.5)
+        }, 0.02)
+        .to(stage.querySelector('.g-door-l'), { rotationY: -100, duration: 1.7, ease: 'power2.inOut' }, 0.1)
+        .to(stage.querySelector('.g-door-r'), { rotationY: 100, duration: 1.7, ease: 'power2.inOut' }, 0.1)
+        .to(doors, { autoAlpha: 0, duration: 0.7, ease: 'power1.inOut' }, 1.75)
     }
     const closeBack = () => {
       if (!ready || opening) return
