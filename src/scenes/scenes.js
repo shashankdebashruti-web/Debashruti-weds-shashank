@@ -225,7 +225,7 @@ export const SCENES = [
       L('sangeet-stage-small', 1250, 668, { y: 330, z: 2 }),
       L('candle-l', 200, 763, { art: 'sangeet-candles', ax: 'l', x: 6, y: 70, z: 4 }),
       L('candle-r', 200, 763, { art: 'sangeet-candles', ax: 'r', x: 6, y: 70, z: 4, flip: true }),
-      person('sangeet-groom', 450, 692, -150, 130, 5), person('sangeet-bride', 658, 684, 160, 118, 6),
+      person('sangeet-groom', 450, 692, -150, 130, 5), person('sangeet-bride', 579, 602, 198, 118, 6),
       ...flowers('flowers-white'),
     ],
     play(tl, q, root) {
