@@ -440,6 +440,8 @@
 }
 
 .leaf-back {
+  /* the turn shows it halfway through; iPhone browsers would otherwise paint it over the front */
+  visibility: hidden;
   transform: rotateY(180deg);
   border-radius: 5px 2px 2px 5px;
 }

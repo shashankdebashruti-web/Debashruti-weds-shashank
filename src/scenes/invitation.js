@@ -32,6 +32,12 @@ export function playInvitation(tl, root) {
   tl.set(book, { rotation: -90, x: 0, y: 0, scale: 1, autoAlpha: 1, rotationX: 0, willChange: 'auto' }, 0)
   tl.set(leaves, { rotationY: 0, z: 0, autoAlpha: 1, '--sh': 0, willChange: 'auto' }, 0)
   leaves.forEach((l, i) => tl.set(l, { zIndex: leaves.length - i + 1 }, 0))
+  // iPhone browsers ignore backface-visibility on these pages and paint the blank back over the front,
+  // so each page shows exactly one face, swapped when it stands edge-on halfway through a turn
+  const face = (leaf, side) => leaf.querySelector(`:scope > .leaf-${side}`)
+  const showFront = (leaf, at) => tl.set(face(leaf, 'front'), { visibility: 'inherit' }, at).set(face(leaf, 'back'), { visibility: 'hidden' }, at)
+  const showBack = (leaf, at) => tl.set(face(leaf, 'front'), { visibility: 'hidden' }, at).set(face(leaf, 'back'), { visibility: 'inherit' }, at)
+  leaves.forEach((l) => showFront(l, 0))
   tl.set('.env-flap', { zIndex: 4 }, 0)
 
   tl.to({}, { duration: 0.3 })
@@ -61,6 +67,7 @@ export function playInvitation(tl, root) {
       .to(leaf, { z: 40, '--sh': 1, duration: turn / 2, ease: 'power1.out' }, t)
       .to(leaf, { z: 0, '--sh': 0, duration: turn / 2, ease: 'power1.in' }, t + turn / 2)
       .set(leaf, { zIndex: 10 + i }, t + turn)
+    showBack(leaf, t + turn / 2)
     // desktop: the opening cover slides the book over, so the open spread sits in the middle
     if (wide && i === 0) tl.to(book, { x: (PW / 2) * S, duration: turn, ease: 'power1.inOut' }, t)
     // phone: a turned page leaves the screen
@@ -81,6 +88,7 @@ export function playInvitation(tl, root) {
       .to(leaf, { z: 36, '--sh': 1, duration: turnBack / 2, ease: 'power1.out' }, ft)
       .to(leaf, { z: 0, '--sh': 0, duration: turnBack / 2, ease: 'power1.in' }, ft + turnBack / 2)
       .set(leaf, { zIndex: leaves.length - j + 1 }, ft + turnBack)
+    showFront(leaf, ft + turnBack / 2)
     if (wide && j === 0) tl.to(book, { x: 0, duration: turnBack, ease: 'power1.inOut' }, ft)
   })
   const tShut = tl.duration()
