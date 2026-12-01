@@ -39,7 +39,7 @@ export default {
     haldi: { title: 'Haldi', tag: 'Turmeric, laughter and nobody left clean', day: 'Wednesday', date: '27 January 2027', time: 'Morning', venue: TELCO },
     sangeet: { title: 'Sangeet &\nEngagement', tag: 'Two rings and a floor full of family', day: 'Tuesday', date: '26 January 2027', time: 'Evening', venue: TELCO },
     wedding: { title: 'Wedding', tag: 'Seven steps, one fire, every day after', day: 'Wednesday', date: '27 January 2027', time: '5:30 PM onwards', venue: [["Baraat leaves from Hotel De'Hamray,", 'New Kalimati Road, Hirasingh Bagan,', 'Sakchi, Jamshedpur, Jharkhand 831007'], ['Wedding at Telco Club,', 'K42, Cross Road Number 14,', 'Telco Colony, Jamshedpur, Jharkhand 831004']] },
-    reception: { title: 'Reception', tag: 'The first meal she serves in her new home', day: 'Thursday', date: '28 January 2027', time: '7:30 PM onwards', venue: DEHAMRAY },
+    reception: { title: 'Reception', tag: 'An evening celebrating the newlyweds.', day: 'Thursday', date: '28 January 2027', time: '7:30 PM onwards', venue: DEHAMRAY },
   },
   closing: {
     lines: ['Come as you are.', 'Stay till the last song.'],

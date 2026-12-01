@@ -80,7 +80,6 @@ export function Family({ c, lang }) {
           </div>
           <h2 className="cv-title">{c.gate.seal.join(' ')}</h2>
           <p className="cv-names"><span>{c.hero.bride}</span><small>{c.hero.and}</small><span>{c.hero.groom}</span></p>
-          <p className="cv-date">{c.gate.date}</p>
         </div>
         {frame}
       </div>
@@ -121,7 +120,6 @@ export function Family({ c, lang }) {
           <i className="cp-orn" />
           <span className="cp-crest"><Mono /></span>
           <p className="cp-word">{c.hero.invocation}</p>
-          <p className="req">{c.gate.date}</p>
           <i className="cp-orn" />
         </div>
         {frame}

@@ -325,8 +325,8 @@ export const SCENES = [
       L('reception-drape', 1700, 848, { y: 110, z: 4 }),
       L('urn-l', 260, 404, { art: 'reception-urn', x: -440, y: 100, z: 5 }),
       L('urn-r', 260, 404, { art: 'reception-urn', x: 440, y: 100, z: 5, flip: true }),
+      // (the low table of food in front of them was taken out once the bahubhaat was dropped)
       person('reception-groom', 380, 760, -170, 110, 5), person('reception-bride', 354, 760, 170, 110, 6),
-      L('reception-table', 620, 300, { y: 40, z: 7 }),
       ...flowers('flowers-white'),
     ],
     play(tl, q, root) {
@@ -337,7 +337,6 @@ export const SCENES = [
       slide(tl, q, 'urn-r', 'right', 0.15, 0.55)
       slide(tl, q, 'reception-bride', 'right', 0.25, 0.6)
       slide(tl, q, 'reception-groom', 'left', 0.3, 0.6)
-      slide(tl, q, 'reception-table', 'down', 0.4, 0.55)
       lines(tl, root, 0.45)
     },
     idle: (q) => [...petals(q), idle.breathe(q, 'reception-groom'), idle.lean(q, 'reception-bride', -0.7, 2)],

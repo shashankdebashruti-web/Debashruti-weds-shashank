@@ -57,7 +57,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
       tl.from('.g-title span', { y: 14, autoAlpha: 0, duration: 0.7, stagger: 0.18, ease: 'power2.out' }, 1.1)
       tl.from('.g-bed-l', { xPercent: -110, duration: 1.3, ease: 'power3.out' }, 1.1)
       tl.from('.g-bed-r', { xPercent: 110, duration: 1.3, ease: 'power3.out' }, 1.25)
-      tl.from(['.g-ganesh', '.g-inv', '.g-names', '.g-date'], { y: 14, autoAlpha: 0, duration: 0.8, stagger: 0.15, ease: 'power2.out' }, 1.4)
+      tl.from(['.g-ganesh', '.g-inv', '.g-names'], { y: 14, autoAlpha: 0, duration: 0.8, stagger: 0.15, ease: 'power2.out' }, 1.4)
       tl.from('.g-lang-box', { autoAlpha: 0, duration: 0.8 }, 2)
       tl.from('.g-alp', { autoAlpha: 0, duration: 1.6 }, 0.8)
       idles.push(
@@ -101,7 +101,7 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
       .to($('.g-flowers'), { yPercent: 110, duration: 1, ease: 'power2.in' }, 0.25)
       .to($$('.g-alp'), { autoAlpha: 0, duration: 0.8 }, 0.2)
       .to($$('.g-names, .g-weds'), { color: '#f1cf7c', duration: 0.5 }, 0.8)
-      .to($$('.g-inv, .g-date'), { color: '#fff1d6', duration: 0.5 }, 0.8)
+      .to($$('.g-inv'), { color: '#fff1d6', duration: 0.5 }, 0.8)
       // the maroon Ganesh mark snaps to gold once flooded instead of scrubbing a 3-stage CSS filter per frame
       .set($('.g-ganesh'), { filter: 'brightness(2.6) sepia(1) saturate(1.6)' }, 1.1)
       .to($('.g-seal'), { scale: 1.08, duration: 1.6, ease: 'power1.inOut' }, 0.2)
@@ -282,7 +282,6 @@ export default function Gate({ c, lang, selected, langs, names, setLang }) {
             <span className="g-title" lang={lang}>{c.gate.seal.map((w) => <span key={w}>{w}</span>)}</span>
           </div>
           <h1 className="g-names">{names.map((n, i) => <span key={i} className={i === 1 ? 'g-weds' : undefined}>{n}</span>)}</h1>
-          <p className="g-date">{c.gate.date}</p>
           <div className={`g-lang-box${hasLang ? ' is-chosen' : ''}`}>
             <p className="g-choose">{c.gate.choose}</p>
             <div className="g-langs" role="group" aria-label={c.gate.choose}>
