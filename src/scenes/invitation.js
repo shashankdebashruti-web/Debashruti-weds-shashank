@@ -29,27 +29,21 @@ export function playInvitation(tl, root) {
     : clamp(0.5, 4, Math.min((0.74 * H) / (PH * fit), (0.88 * W) / (PW * fit)))
   const off = env.offsetTop + env.offsetHeight / 2 - H / 2
 
-  tl.set(book, { rotation: -90, x: 0, y: 0, scale: 1, autoAlpha: 1, rotationX: 0, willChange: 'auto' }, 0)
-  tl.set(leaves, { rotationY: 0, z: 0, autoAlpha: 1, '--sh': 0, willChange: 'auto' }, 0)
-  leaves.forEach((l, i) => tl.set(l, { zIndex: leaves.length - i + 1 }, 0))
-  // iPhone browsers ignore backface-visibility on these pages and paint the blank back over the front,
-  // so each page shows exactly one face, swapped when it stands edge-on halfway through a turn
+  tl.set(book, { rotation: -90, x: 0, y: 0, scale: 1, autoAlpha: 1, rotationX: 0 }, 0)
+  tl.set(leaves, { rotationY: 0, autoAlpha: 1, '--sh': 0 }, 0)
+  leaves.forEach((l, i) => tl.set(l, { zIndex: leaves.length - i + 1, z: (leaves.length - i) * 1 }, 0))
+  // Safari WebKit can flicker/bleed coplanar backface layers during 3D turns; keep both faces decoded (opacity 0.001 <-> 1)
+  // separated slightly in Z and swap at edge-on midpoint without toggling visibility or will-change raster caches
   const face = (leaf, side) => leaf.querySelector(`:scope > .leaf-${side}`)
-  const showFront = (leaf, at) => tl.set(face(leaf, 'front'), { visibility: 'inherit' }, at).set(face(leaf, 'back'), { visibility: 'hidden' }, at)
-  const showBack = (leaf, at) => tl.set(face(leaf, 'front'), { visibility: 'hidden' }, at).set(face(leaf, 'back'), { visibility: 'inherit' }, at)
+  const showFront = (leaf, at) => tl.set(face(leaf, 'front'), { opacity: 1, pointerEvents: 'auto' }, at).set(face(leaf, 'back'), { opacity: 0.001, pointerEvents: 'none' }, at)
+  const showBack = (leaf, at) => tl.set(face(leaf, 'front'), { opacity: 0.001, pointerEvents: 'none' }, at).set(face(leaf, 'back'), { opacity: 1, pointerEvents: 'auto' }, at)
   leaves.forEach((l) => showFront(l, 0))
-  tl.set('.env-flap', { zIndex: 4 }, 0)
+  tl.set('.env-flap', { zIndex: 4, transformPerspective: 2000 }, 0)
 
   tl.to({}, { duration: 0.3 })
   tl.to('.env-seal', { scale: 0.4, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 0.3)
-    .to('.env-flap', { rotationX: 180, duration: 1.1, ease: 'power2.inOut' }, 0.55)
+    .to('.env-flap', { rotationX: 180, transformPerspective: 2000, duration: 1.1, ease: 'power2.inOut' }, 0.55)
     .set('.env-flap', { zIndex: 1 }, 1.1)
-    // while the card moves and grows, the phone slides one finished picture of it around instead of
-    // drawing it again every frame; once it stands still it is drawn again, sharp, at its full size,
-    // and from then on each page is its own picture for the turns
-    .set(book, { willChange: 'transform' }, 1.5)
-    .set(book, { willChange: 'auto' }, 4.45)
-    .set(leaves, { willChange: 'transform' }, 4.45)
     // the card slides out lying on its side...
     .to(book, { y: -235, duration: 1.4, ease: 'power2.out' }, 1.55)
     .to('.inv-head', { autoAlpha: 0, y: -40, duration: 0.6 }, 0.45)
@@ -63,9 +57,9 @@ export function playInvitation(tl, root) {
     const turn = 1.3
     tl.set(leaf, { zIndex: 100 }, t)
       .to(leaf, { rotationY: -180, duration: turn, ease: 'power1.inOut' }, t)
-      // the page lifts off the stack while it turns, and the light falls across it
-      .to(leaf, { z: 40, '--sh': 1, duration: turn / 2, ease: 'power1.out' }, t)
-      .to(leaf, { z: 0, '--sh': 0, duration: turn / 2, ease: 'power1.in' }, t + turn / 2)
+      // the page lifts off the stack while it turns, and the light falls across it; step settled Z monotonically for WebKit
+      .to(leaf, { z: 36, '--sh': 1, duration: turn / 2, ease: 'power1.out' }, t)
+      .to(leaf, { z: (i + 1) * 1, '--sh': 0, duration: turn / 2, ease: 'power1.in' }, t + turn / 2)
       .set(leaf, { zIndex: 10 + i }, t + turn)
     showBack(leaf, t + turn / 2)
     // desktop: the opening cover slides the book over, so the open spread sits in the middle
@@ -79,14 +73,13 @@ export function playInvitation(tl, root) {
   const tPack = tl.duration()
   const turnBack = 0.65
   const rev = [...leaves].reverse()
-  tl.set(book, { willChange: 'transform' }, tPack)
   rev.forEach((leaf, s) => {
     const j = leaves.length - 1 - s
     const ft = tPack + s * 0.16
     tl.set(leaf, { zIndex: 100 + s }, ft)
       .to(leaf, { rotationY: 0, autoAlpha: 1, duration: turnBack, ease: 'power1.inOut' }, ft)
       .to(leaf, { z: 36, '--sh': 1, duration: turnBack / 2, ease: 'power1.out' }, ft)
-      .to(leaf, { z: 0, '--sh': 0, duration: turnBack / 2, ease: 'power1.in' }, ft + turnBack / 2)
+      .to(leaf, { z: (leaves.length - j) * 1, '--sh': 0, duration: turnBack / 2, ease: 'power1.in' }, ft + turnBack / 2)
       .set(leaf, { zIndex: leaves.length - j + 1 }, ft + turnBack)
     showFront(leaf, ft + turnBack / 2)
     if (wide && j === 0) tl.to(book, { x: 0, duration: turnBack, ease: 'power1.inOut' }, ft)
@@ -96,11 +89,9 @@ export function playInvitation(tl, root) {
     .to(['.env-back', '.env-front', '.env-flap'], { y: 0, autoAlpha: 1, duration: 0.8, ease: 'power2.out' }, tShut + 0.25)
     .to(book, { y: 0, duration: 0.85, ease: 'power2.in' }, tShut + 0.85)
     .set('.env-flap', { zIndex: 4 }, tShut + 1.7)
-    .to('.env-flap', { rotationX: 0, duration: 0.7, ease: 'power2.inOut' }, tShut + 1.7)
+    .to('.env-flap', { rotationX: 0, transformPerspective: 2000, duration: 0.7, ease: 'power2.inOut' }, tShut + 1.7)
     .to('.inv-head', { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, tShut + 1.95)
     .to('.env-seal', { scale: 1, autoAlpha: 1, duration: 0.35, ease: 'back.out(1.6)' }, tShut + 2.15)
-    .set(book, { willChange: 'auto' }, tShut + 2.55)
-    .set(leaves, { willChange: 'auto' }, tShut + 2.55)
     .addLabel('rest-done', tShut + 2.55)
 
   // as on the red-rose card: the white alpona behind the card blooms in as the card faces you,

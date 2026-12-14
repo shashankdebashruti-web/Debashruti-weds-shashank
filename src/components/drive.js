@@ -53,7 +53,7 @@ export function drive(t, el) {
     return to(r, gsap.utils.clamp(0.35, 2.4, (Math.abs(r - p) * dur) / speed), 'power2.out')
   }
   const step = (dy) => (dy / el.clientHeight) * PER_SCREEN / dur
-  const back = () => { const prev = el.previousElementSibling; if (prev) sc.scrollTo({ top: prev.offsetTop, behavior: 'smooth' }) }
+  const back = () => { const prev = el.previousElementSibling; if (prev) sc.scrollTo({ top: prev.offsetTop - sc.offsetTop, behavior: 'smooth' }) }
   const next = () => { const nxt = el.nextElementSibling; if (nxt) sc.scrollTo({ top: nxt.offsetTop, behavior: 'smooth' }) }
 
   const needLang = () => el.dataset.lockLang === '1'
@@ -180,7 +180,11 @@ export function driveTap(t, el) {
   // resting points, as progress: 0 (closed envelope), rest-out (cover open), each rest-<i> page, 1 (returned to envelope)
   const raw = [0, ...Object.entries(t.labels).filter(([k]) => k.startsWith('rest')).map(([, v]) => v / dur), 1].sort((a, b) => a - b)
   const rests = raw.filter((v, i) => i === 0 || v - raw[i - 1] > 1e-3)
-  const aligned = () => Math.abs(sc.scrollTop - el.offsetTop) < 30 || (el.classList.contains('is-live') && Math.abs(sc.scrollTop - el.offsetTop) < el.clientHeight * 0.35)
+  const topOf = () => el.offsetTop - sc.offsetTop
+  const aligned = () => {
+    const d = Math.abs(sc.scrollTop - topOf())
+    return d < 40 || (el.classList.contains('is-live') && d < el.clientHeight * 0.35)
+  }
   const open = () => t.progress() > 0.998 && el.dataset.lock !== 'door'
   let tw = null
   let targetP = t.progress()
@@ -215,7 +219,7 @@ export function driveTap(t, el) {
 
   const forward = () => {
     const next = el.nextElementSibling
-    if (next) sc.scrollTo({ top: next.offsetTop, behavior: 'smooth' })
+    if (next) sc.scrollTo({ top: next.offsetTop - sc.offsetTop, behavior: 'smooth' })
   }
 
   // Advance to the next resting step on tap
@@ -234,7 +238,7 @@ export function driveTap(t, el) {
     to(nextRest, animDur, 'power2.inOut')
   }
 
-  const back = () => { const prev = el.previousElementSibling; if (prev) sc.scrollTo({ top: prev.offsetTop, behavior: 'smooth' }) }
+  const back = () => { const prev = el.previousElementSibling; if (prev) sc.scrollTo({ top: prev.offsetTop - sc.offsetTop, behavior: 'smooth' }) }
 
   const stepBack = () => {
     const now = performance.now()
@@ -250,37 +254,42 @@ export function driveTap(t, el) {
   }
 
   // Touch handling: intercept downward scroll while unread; allow upward swipe back to Hero; treat taps as advance(); swipe right goes back a page
-  let x0 = 0; let y0 = 0; let y = 0; let mine = false; let lastTouchTap = 0
+  let x0 = 0; let y0 = 0; let x = 0; let y = 0; let t0 = 0; let mine = false; let lastTouchTap = 0
   const start = (e) => {
     if (e.touches.length !== 1 || open() || !aligned()) return
     if (e.target.closest('a,button')) return
     mine = true
-    x0 = e.touches[0].clientX
+    x0 = x = e.touches[0].clientX
     y0 = y = e.touches[0].clientY
+    t0 = performance.now()
   }
   const move = (e) => {
     if (!mine) return
     e.preventDefault()
-    y = e.touches[0].clientY
+    const touch = e.touches[0]
+    if (touch) { x = touch.clientX; y = touch.clientY }
   }
   const end = (e) => {
     if (!mine) return
     mine = false
-    const dy = y0 - (e.changedTouches[0]?.clientY ?? y)
-    const dx = x0 - (e.changedTouches[0]?.clientX ?? x0)
-    if (Math.abs(dy) < 12 && Math.abs(dx) < 12) {
+    const cx = e.changedTouches[0]?.clientX ?? x
+    const cy = e.changedTouches[0]?.clientY ?? y
+    const dx = x0 - cx
+    const dy = y0 - cy
+    const dist = Math.hypot(dx, dy)
+    if (dist < 22 || (performance.now() - t0 < 280 && dist < 30)) {
       lastTouchTap = performance.now()
       advance()
       return
     }
     if (dx < -36 && Math.abs(dx) > Math.abs(dy)) { stepBack(); return }
-    if (dy < -36) { back(); return }
-    if (dy > 24 && !open()) pulseHint()
+    if (dy < -36 && Math.abs(dy) > Math.abs(dx)) { back(); return }
+    if (dy > 24 && Math.abs(dy) > Math.abs(dx) && !open()) pulseHint()
   }
 
   // Desktop / returned-envelope click / tap (scrolls to next section once card has returned to the envelope)
   const onClick = (e) => {
-    if (performance.now() - lastTouchTap < 480) return
+    if (performance.now() - lastTouchTap < 600) return
     if (!aligned() || e.target.closest('a,button')) return
     if (open()) { forward(); return }
     advance()
@@ -325,7 +334,7 @@ export function driveTap(t, el) {
 
   // After scrolling back above the card to Hero, reset card back to a closed envelope
   const onScroll = () => {
-    if (sc.scrollTop <= el.offsetTop - el.clientHeight + 2 && t.progress() > 0) {
+    if (sc.scrollTop <= topOf() - el.clientHeight + 2 && t.progress() > 0) {
       gsap.killTweensOf(t)
       t.progress(0)
       targetP = 0
@@ -390,9 +399,10 @@ export function driveDate(t, el) {
   t.eventCallback('onComplete', emit)
   const live = () => el.classList.contains('is-live')
   const play = () => { if (live() && t.progress() < 0.998) t.play() }
+  const topOf = () => el.offsetTop - sc.offsetTop
   // above the page (back on the previous one): start again from the empty courtyard; below it: keep it built
   const onScroll = () => {
-    const above = sc.scrollTop <= el.offsetTop - el.clientHeight * 0.9
+    const above = sc.scrollTop <= topOf() - el.clientHeight * 0.9
     if (above && t.progress() > 0 && el.dataset.dateDone !== '1') { t.pause(0); emit() } else if (!live() && t.isActive()) t.pause()
   }
   sc.addEventListener('scroll', onScroll, { passive: true })
@@ -400,11 +410,11 @@ export function driveDate(t, el) {
   // Until the date is scratched, a push onward does not move the page at all (letting it slide and snap back read
   // as the whole page shaking). Once the date is up the foil tiles shake instead, to point at the scratch; while
   // the families are still walking in the push just waits. Back stays free.
-  const held = () => live() && el.dataset.dateDone !== '1' && Math.abs(sc.scrollTop - el.offsetTop) < el.clientHeight * 0.5
+  const held = () => live() && el.dataset.dateDone !== '1' && Math.abs(sc.scrollTop - topOf()) < el.clientHeight * 0.5
   const nudge = () => { if (el.classList.contains('dt-ready')) el.dispatchEvent(new CustomEvent('date-shake')) }
   const onWheel = (e) => { if (e.deltaY > 0 && held()) { e.preventDefault(); nudge() } }
   let y0 = null
-  const onTouchStart = (e) => { y0 = e.target.closest?.('.dt-tile') ? null : e.touches[0]?.clientY ?? null }
+  const onTouchStart = (e) => { y0 = e.target.closest?.('.dt-tile:not(.open), .dt-tiles:not(.done)') ? null : e.touches[0]?.clientY ?? null }
   const onTouchMove = (e) => {
     if (y0 == null || !held()) return
     const dy = y0 - (e.touches[0]?.clientY ?? y0)
@@ -416,7 +426,7 @@ export function driveDate(t, el) {
     if (['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key) && held()) { e.preventDefault(); nudge() }
   }
   // anything that still slips through (a dragged scrollbar) is put straight back, without a visible slide
-  const hold = () => { if (held() && sc.scrollTop > el.offsetTop + 1) settleAt(sc, el.offsetTop) }
+  const hold = () => { if (held() && sc.scrollTop > topOf() + 1) settleAt(sc, topOf()) }
   sc.addEventListener('wheel', onWheel, { passive: false })
   sc.addEventListener('touchstart', onTouchStart, { passive: true })
   sc.addEventListener('touchmove', onTouchMove, { passive: false })

@@ -263,6 +263,18 @@ const AT = ['20270127T120000Z', '20270127T180000Z'] // 5:30 to 11:30 in the even
 // gold foil with fine glitter, an inner line and a small star in the middle, the same every time
 const foilDpr = () => Math.min(window.devicePixelRatio || 1, 1.5)
 
+function rrect(g, x, y, w, h, r) {
+  if (g.roundRect) { g.beginPath(); g.roundRect(x, y, w, h, r); return }
+  const c = Math.min(r, w / 2, h / 2)
+  g.beginPath()
+  g.moveTo(x + c, y)
+  g.arcTo(x + w, y, x + w, y + h, c)
+  g.arcTo(x + w, y + h, x, y + h, c)
+  g.arcTo(x, y + h, x, y, c)
+  g.arcTo(x, y, x + w, y, c)
+  g.closePath()
+}
+
 function foil(cv) {
   const r = cv.getBoundingClientRect()
   const d = foilDpr()
@@ -277,13 +289,13 @@ function foil(cv) {
   const f = g.createLinearGradient(0, 0, W, H)
   f.addColorStop(0, '#b4822c'); f.addColorStop(0.3, '#f5d98c'); f.addColorStop(0.5, '#c8963a'); f.addColorStop(0.72, '#f7df9c'); f.addColorStop(1, '#a8761f')
   g.fillStyle = f
-  g.beginPath(); g.roundRect(0, 0, W, H, m * 0.14); g.fill()
+  rrect(g, 0, 0, W, H, m * 0.14); g.fill()
   for (let i = 0; i < 150; i++) {
     g.fillStyle = i % 3 ? '#fff6d455' : '#7a4f1240'
     g.fillRect(((i * 97) % 1000) / 1000 * W, ((i * 61 + 17) % 1000) / 1000 * H, d * 1.4, d * 1.4)
   }
   g.strokeStyle = '#fff3cf99'; g.lineWidth = d * 1.5
-  g.beginPath(); g.roundRect(d * 5, d * 5, W - d * 10, H - d * 10, m * 0.1); g.stroke()
+  rrect(g, d * 5, d * 5, W - d * 10, H - d * 10, m * 0.1); g.stroke()
   const x = W / 2
   const y = H / 2
   const k = m * 0.12
@@ -376,28 +388,44 @@ export function DatePage({ c, lang }) {
   // already dropped. Two lists on purpose: when they were one, a tile marked rubbed counted as already shown,
   // so its foil never dropped and the guest was left with a half-scratched tile that would not rub any more
   const rubbed = useRef([false, false, false])
+  const dirty = useRef([false, false, false])
   const shown = useRef([false, false, false])
   const revealed = useRef(false)
   const revealTl = useRef(null)
   const [open, setOpen] = useState([false, false, false])
   const all = open.every(Boolean)
 
-  // the foil on every tile still closed (painted again when its size changes); only direct touches inside unscratched tiles after Step 2 rub foil
+  // the foil on every tile still closed (painted again when its size changes, preserving existing scratches);
+  // direct touch/pointer tracking keeps Safari scroll/pointercancel from interrupting strokes across tiles
   useEffect(() => {
     const el = row.current
     const cvs = [...el.querySelectorAll('canvas')]
     const gone = rubbed.current
+    const touched = dirty.current
     const stillMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const isReady = () => stillMotion() || !!el.closest('#date.dt-ready')
     let last = null
     let start = null
+    let activeId = null
     let moved = false
-    let moves = 0
+    let touchLock = false
+    const lastCheck = [0, 0, 0]
     const paint = () => cvs.forEach((cv, i) => {
       const r = cv.getBoundingClientRect()
-      if (!r.width || !r.height) return
+      if (!r.width || !r.height || gone[i]) return
       const d = foilDpr()
-      if (!gone[i] && (cv.width !== Math.round(r.width * d) || cv.height !== Math.round(r.height * d))) foil(cv)
+      const w = Math.round(r.width * d)
+      const h = Math.round(r.height * d)
+      if (!cv.width || !cv.height) { foil(cv); return }
+      if (Math.abs(cv.width - w) <= 2 && Math.abs(cv.height - h) <= 2) return
+      if (!touched[i]) { foil(cv); return }
+      const tmp = document.createElement('canvas')
+      tmp.width = cv.width
+      tmp.height = cv.height
+      tmp.getContext('2d')?.drawImage(cv, 0, 0)
+      cv.width = w
+      cv.height = h
+      cv.getContext('2d', { willReadFrequently: true })?.drawImage(tmp, 0, 0, w, h)
     })
     const clearTile = (i) => {
       if (gone[i]) return
@@ -414,37 +442,61 @@ export function DatePage({ c, lang }) {
     }
     const rub = (ev) => {
       if (!start) return
-      if (!(ev.buttons || ev.pointerType === 'touch' || ev.type === 'pointerdown')) return
+      if (activeId != null && ev.pointerId != null && ev.pointerId !== activeId) return
+      if (ev.pointerType === 'mouse' && ev.buttons === 0 && ev.type !== 'pointerdown') return
       const p = [ev.clientX, ev.clientY]
       if (Math.hypot(p[0] - start[0], p[1] - start[1]) > 8) moved = true
       const a = last || p
-      const check = ++moves % 2 === 0
+      const now = performance.now()
+      const minX = Math.min(a[0], p[0])
+      const maxX = Math.max(a[0], p[0])
+      const minY = Math.min(a[1], p[1])
+      const maxY = Math.max(a[1], p[1])
       cvs.forEach((cv, i) => {
         if (gone[i] || !cv.width || !cv.height) return
         const r = cv.getBoundingClientRect()
         if (!r.width || !r.height) return
         const k = cv.width / r.width
-        const g = cv.getContext('2d', { willReadFrequently: true })
         const w = Math.min(cv.width, cv.height) * 0.42
+        const pad = w / k
+        if (maxX < r.left - pad || minX > r.right + pad || maxY < r.top - pad || minY > r.bottom + pad) return
+        const g = cv.getContext('2d', { willReadFrequently: true })
         g.globalCompositeOperation = 'destination-out'
         g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = w
         g.beginPath(); g.moveTo((a[0] - r.left) * k, (a[1] - r.top) * k); g.lineTo((p[0] - r.left) * k, (p[1] - r.top) * k); g.stroke()
-        const near = p[0] > r.left - w / k && p[0] < r.right + w / k && p[1] > r.top - w / k && p[1] < r.bottom + w / k
-        if (check && near) checkDone(cv, i)
+        touched[i] = true
+        if (now - lastCheck[i] >= 70) {
+          lastCheck[i] = now
+          checkDone(cv, i)
+        }
       })
       last = p
     }
+    const endStroke = () => {
+      touchLock = false
+      window.removeEventListener('pointermove', rub)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+    }
     const down = (ev) => {
-      if (!isReady() || !ev.target.closest?.('.dt-tile:not(.open)')) return
+      if (!isReady() || !ev.target.closest?.('.dt-tile:not(.open), .dt-tiles:not(.done)')) return
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return
       last = null
       start = [ev.clientX, ev.clientY]
+      activeId = ev.pointerId ?? null
       moved = false
-      el.setPointerCapture?.(ev.pointerId)
+      touchLock = ev.pointerType === 'touch'
+      try { el.setPointerCapture?.(ev.pointerId) } catch { /* Safari may reject capture on transient pointers */ }
+      window.addEventListener('pointermove', rub)
+      window.addEventListener('pointerup', up)
+      window.addEventListener('pointercancel', up)
       rub(ev)
     }
-    const up = (ev) => {
+    function up(ev) {
       if (!start) return
-      cvs.forEach((cv, i) => checkDone(cv, i))
+      if (activeId != null && ev.pointerId != null && ev.pointerId !== activeId) return
+      try { if (activeId != null) el.releasePointerCapture?.(activeId) } catch { /* ignore */ }
+      cvs.forEach((cv, i) => { if (touched[i]) checkDone(cv, i) })
       if (ev.type === 'pointerup' && !moved) {
         const idx = cvs.findIndex((cv) => {
           const r = cv.getBoundingClientRect()
@@ -454,20 +506,31 @@ export function DatePage({ c, lang }) {
       }
       last = null
       start = null
+      activeId = null
+      endStroke()
     }
+    const tStart = (ev) => {
+      if (!isReady() || ev.touches.length !== 1) return
+      if (ev.target.closest?.('.dt-tile:not(.open), .dt-tiles:not(.done)')) touchLock = true
+    }
+    const tMove = (ev) => { if (touchLock && ev.cancelable) ev.preventDefault() }
+    const tEnd = () => { touchLock = false }
     paint()
     const ro = new ResizeObserver(paint)
     ro.observe(el)
     el.addEventListener('pointerdown', down)
-    el.addEventListener('pointermove', rub)
-    el.addEventListener('pointerup', up)
-    el.addEventListener('pointercancel', up)
+    el.addEventListener('touchstart', tStart, { passive: true })
+    el.addEventListener('touchmove', tMove, { passive: false })
+    el.addEventListener('touchend', tEnd, { passive: true })
+    el.addEventListener('touchcancel', tEnd, { passive: true })
     return () => {
       ro.disconnect()
+      endStroke()
       el.removeEventListener('pointerdown', down)
-      el.removeEventListener('pointermove', rub)
-      el.removeEventListener('pointerup', up)
-      el.removeEventListener('pointercancel', up)
+      el.removeEventListener('touchstart', tStart)
+      el.removeEventListener('touchmove', tMove)
+      el.removeEventListener('touchend', tEnd)
+      el.removeEventListener('touchcancel', tEnd)
     }
   }, [])
 

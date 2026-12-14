@@ -10,6 +10,10 @@
   z-index: 20;
   overflow: hidden;
   --gold: #b4873c;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
 }
 
 .inv-decor {
@@ -69,7 +73,7 @@
   top: 50%;
   width: 15.5%;
   height: auto;
-  translate: -50% -50%;
+  transform: translate(-50%, -50%);
   color: #f6dfa0;
   opacity: .9;
 }
@@ -118,7 +122,7 @@
 
 .iv-drape-r {
   right: 0;
-  scale: -1 1;
+  transform: scaleX(-1);
 }
 
 .iv-fab {
@@ -206,7 +210,6 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 1px #280a0073);
 }
 
 .inv-head::after {
@@ -294,7 +297,6 @@
 .env {
   position: absolute;
   inset: 0;
-  perspective: 2000px;
 }
 
 .env-back,
@@ -303,7 +305,6 @@
   position: absolute;
   left: 0;
   right: 0;
-  will-change: transform;
 }
 
 .env-back {
@@ -345,8 +346,8 @@
   height: 58%;
   z-index: 4;
   transform-origin: 50% 0;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
-  will-change: transform;
 }
 
 .env-flap-face,
@@ -360,6 +361,7 @@
 
 .env-flap-face {
   background: linear-gradient(180deg, #fff8e8, #f0e1bf 70%, #e2cd9f);
+  transform: translate3d(0, 0, .1px);
 }
 
 .env-flap-face::after {
@@ -370,7 +372,7 @@
 }
 
 .env-flap-back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translate3d(0, 0, .1px);
   background: linear-gradient(#3c081259, #3c081259), url(./opening/damask-light.webp) 50% 0 / 160px, linear-gradient(180deg, #6b1121, #3d0a15);
 }
 
@@ -418,6 +420,7 @@
 .leaves {
   position: absolute;
   inset: 0;
+  -webkit-perspective: 1500px;
   perspective: 1500px;
 }
 
@@ -425,6 +428,7 @@
   position: absolute;
   inset: 0;
   transform-origin: 0 50%;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   --sh: 0;
 }
@@ -435,14 +439,14 @@
   overflow: hidden;
   box-shadow: 0 16px 22px -6px #0f010459;
   border-radius: 2px 5px 5px 2px;
-  backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, .25px);
 }
 
 .leaf-back {
-  /* the turn shows it halfway through; iPhone browsers would otherwise paint it over the front */
-  visibility: hidden;
-  transform: rotateY(180deg);
+  /* rotation + slight Z separation keeps front and back distinct in Safari WebKit */
+  transform: rotateY(180deg) translate3d(0, 0, .25px);
   border-radius: 5px 2px 2px 5px;
 }
 
@@ -531,19 +535,19 @@
 .cp-c-tr {
   right: 5px;
   top: 5px;
-  scale: -1 1;
+  transform: scale(-1, 1);
 }
 
 .cp-c-bl {
   left: 5px;
   bottom: 5px;
-  scale: 1 -1;
+  transform: scale(1, -1);
 }
 
 .cp-c-br {
   right: 5px;
   bottom: 5px;
-  scale: -1 -1;
+  transform: scale(-1, -1);
 }
 
 .cp-in {
@@ -959,7 +963,7 @@
   width: calc(280 * var(--k));
   height: auto;
   aspect-ratio: 1;
-  translate: -50% -50%;
+  transform: translate(-50%, -50%);
   opacity: .16;
   transform: translate3d(0, 0, 0);
 }
@@ -1501,9 +1505,12 @@
   -webkit-user-select: none;
 }
 
-/* only touches directly inside unscratched foil tiles after Step 2 capture touch-action so surrounding swipes scroll smoothly */
-#date.dt-ready .dt-tile:not(.open) {
+/* only touches inside unscratched scratch card area capture touch-action so surrounding swipes scroll smoothly */
+#date.dt-ready .dt-tiles:not(.done),
+#date.dt-ready .dt-tile:not(.open),
+#date.dt-ready .dt-tile:not(.open) canvas {
   touch-action: none;
+  -webkit-touch-callout: none;
   cursor: grab;
 }
 
@@ -1529,6 +1536,8 @@
 .dt-tile {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  -webkit-touch-callout: none;
   width: calc(74 * var(--k));
   height: calc(66 * var(--k));
   display: grid;
@@ -1591,9 +1600,13 @@
 .dt-tile canvas {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   border-radius: inherit;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .dt-tile.open canvas {
@@ -1653,19 +1666,19 @@
 .dt-cn-tr {
   top: calc(2 * var(--k));
   right: calc(2 * var(--k));
-  scale: -1 1;
+  transform: scale(-1, 1);
 }
 
 .dt-cn-bl {
   bottom: calc(2 * var(--k));
   left: calc(2 * var(--k));
-  scale: 1 -1;
+  transform: scale(1, -1);
 }
 
 .dt-cn-br {
   bottom: calc(2 * var(--k));
   right: calc(2 * var(--k));
-  scale: -1 -1;
+  transform: scale(-1, -1);
 }
 
 .dt-mh {
@@ -1705,7 +1718,7 @@
   width: 130%;
   height: auto;
   aspect-ratio: 40 / 30;
-  translate: -50% -50%;
+  transform: translate(-50%, -50%);
   overflow: visible;
   pointer-events: none;
 }
