@@ -30,14 +30,21 @@ export function playInvitation(tl, root) {
   const off = env.offsetTop + env.offsetHeight / 2 - H / 2
 
   tl.set(book, { rotation: -90, x: 0, y: 0, scale: 1, autoAlpha: 1, rotationX: 0 }, 0)
-  tl.set(leaves, { rotationY: 0, autoAlpha: 1, '--sh': 0 }, 0)
-  leaves.forEach((l, i) => tl.set(l, { zIndex: leaves.length - i + 1, z: (leaves.length - i) * 1 }, 0))
+  // phone: no 3D at all. iPhone Safari drops 3D-turned pages (the whole card vanished, only the alpona behind it
+  // showed), so on a phone a page folds flat at its spine and leaves; only the desktop spread turns in 3D
+  if (wide) {
+    tl.set(leaves, { rotationY: 0, autoAlpha: 1, '--sh': 0 }, 0)
+    leaves.forEach((l, i) => tl.set(l, { zIndex: leaves.length - i + 1, z: (leaves.length - i) * 1 }, 0))
+  } else {
+    tl.set(leaves, { scaleX: 1, skewY: 0, autoAlpha: 1, '--sh': 0, force3D: false }, 0)
+    leaves.forEach((l, i) => tl.set(l, { zIndex: leaves.length - i + 1 }, 0))
+  }
   // Safari WebKit can flicker/bleed coplanar backface layers during 3D turns; keep both faces decoded (opacity 0.001 <-> 1)
   // separated slightly in Z and swap at edge-on midpoint without toggling visibility or will-change raster caches
   const face = (leaf, side) => leaf.querySelector(`:scope > .leaf-${side}`)
   const showFront = (leaf, at) => tl.set(face(leaf, 'front'), { opacity: 1, pointerEvents: 'auto' }, at).set(face(leaf, 'back'), { opacity: 0.001, pointerEvents: 'none' }, at)
   const showBack = (leaf, at) => tl.set(face(leaf, 'front'), { opacity: 0.001, pointerEvents: 'none' }, at).set(face(leaf, 'back'), { opacity: 1, pointerEvents: 'auto' }, at)
-  leaves.forEach((l) => showFront(l, 0))
+  if (wide) leaves.forEach((l) => showFront(l, 0))
   tl.set('.env-flap', { zIndex: 4, transformPerspective: 2000 }, 0)
 
   tl.to({}, { duration: 0.3 })
@@ -55,6 +62,17 @@ export function playInvitation(tl, root) {
   leaves.forEach((leaf, i) => {
     const t = Math.max(4.5, tl.duration())
     const turn = 1.3
+    if (!wide) {
+      // the page folds toward its spine, the light falls across it, and it is gone
+      tl.set(leaf, { zIndex: 100 }, t)
+        .to(leaf, { scaleX: 0.02, skewY: -5, duration: turn * 0.8, ease: 'power2.in', force3D: false }, t)
+        .to(leaf, { '--sh': 1, duration: turn * 0.8, ease: 'power1.in' }, t)
+        .set(leaf, { autoAlpha: 0, zIndex: 10 + i }, t + turn * 0.8)
+        // hold until the rest, so the next page (or the fold back) starts after the guest's tap, not before it
+        .set({}, {}, t + turn)
+      tl.addLabel(`rest-${i}`, t + turn)
+      return
+    }
     tl.set(leaf, { zIndex: 100 }, t)
       .to(leaf, { rotationY: -180, duration: turn, ease: 'power1.inOut' }, t)
       // the page lifts off the stack while it turns, and the light falls across it; step settled Z monotonically for WebKit
@@ -64,8 +82,6 @@ export function playInvitation(tl, root) {
     showBack(leaf, t + turn / 2)
     // desktop: the opening cover slides the book over, so the open spread sits in the middle
     if (wide && i === 0) tl.to(book, { x: (PW / 2) * S, duration: turn, ease: 'power1.inOut' }, t)
-    // phone: a turned page leaves the screen
-    if (!wide) tl.to(leaf, { autoAlpha: 0, duration: turn * 0.3 }, t + turn * 0.7)
     tl.addLabel(`rest-${i}`, t + turn)
   })
 
@@ -76,6 +92,12 @@ export function playInvitation(tl, root) {
   rev.forEach((leaf, s) => {
     const j = leaves.length - 1 - s
     const ft = tPack + s * 0.16
+    if (!wide) {
+      tl.set(leaf, { zIndex: 100 + s, autoAlpha: 1 }, ft)
+        .to(leaf, { scaleX: 1, skewY: 0, '--sh': 0, duration: turnBack, ease: 'power2.out', force3D: false }, ft)
+        .set(leaf, { zIndex: leaves.length - j + 1 }, ft + turnBack)
+      return
+    }
     tl.set(leaf, { zIndex: 100 + s }, ft)
       .to(leaf, { rotationY: 0, autoAlpha: 1, duration: turnBack, ease: 'power1.inOut' }, ft)
       .to(leaf, { z: 36, '--sh': 1, duration: turnBack / 2, ease: 'power1.out' }, ft)

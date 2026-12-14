@@ -465,6 +465,28 @@
   background: linear-gradient(270deg, #280a0080, #280a0014 45%, #fff0d240 80%, #0000);
 }
 
+/* phone: the card is flat, no 3D for iPhone Safari to drop; a page folds at its spine (scripts/invitation.js)
+   and only its front is ever seen */
+.book:not(.book-wide) .leaves {
+  -webkit-perspective: none;
+  perspective: none;
+}
+
+.book:not(.book-wide) .leaf {
+  -webkit-transform-style: flat;
+  transform-style: flat;
+}
+
+.book:not(.book-wide) .leaf-face {
+  -webkit-backface-visibility: visible;
+  backface-visibility: visible;
+  transform: none;
+}
+
+.book:not(.book-wide) .leaf-back {
+  display: none;
+}
+
 .book-wide .leaf-front::before,
 .book-wide .leaf-back::before {
   content: '';
